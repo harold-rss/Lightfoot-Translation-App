@@ -11,7 +11,12 @@ and the app's Sync reads that folder from `main`, read-only.
 - Harold is learning: explain changes in plain language. Times are UTC+2.
 - Personal repo: Claude may merge its own branches into `main`.
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
-- One fixed light theme: beige, grey, light purple (the Lightfoot portal's colours).
+- Two themes: light (beige, grey, light purple, the Lightfoot portal's colours) and dark
+  (charcoal grey with beige text, owner's request 2026-12-06), switched in the menu.
+  Colours live only in the CSS variables at the top of `css/app.css`.
+- Names of God in the text are tappable; their meanings come from `names.md`
+  (the bold terms). Words there that are not names of God are listed in `NOT_NAMES`
+  in `js/app.js`; `ONLY_IN` limits a name to some books (Elah: Ezra, Daniel).
 - The text stays plain (the owner's decision): no headings; chapter and verse numbers
   only when the switch is on. Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.

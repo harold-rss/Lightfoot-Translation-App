@@ -16,7 +16,58 @@ const st = {
 };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmt = (t) => esc(t).replace(/\[\^(\d+)\]/g, '<sup class="fn" data-n="$1">$1</sup>');
+const fmt = (t) => {
+  let h = esc(t);
+  if (names.re) h = h.replace(names.re, (w) => (ONLY_IN[w] && !ONLY_IN[w].includes(st.file) ? w : `<span class="nm" data-k="${w}">${w}</span>`));
+  return h.replace(/\[\^(\d+)\]/g, '<sup class="fn" data-n="$1">$1</sup>');
+};
+
+// ---------- names of God (tappable in the text) ----------
+// Read from names.md: every **bold** term with its meaning. Words on that page
+// that are not names of God are left plain.
+const NOT_NAMES = new Set(['messenger', 'Torah', 'Azazel', 'ruach', 'elohim', 'el', 'elim']);
+// Elah is God only in the Aramaic chapters; elsewhere it is a man or a valley.
+const ONLY_IN = { Elah: ['15-ezra', '27-daniel'] };
+const names = { map: new Map(), re: null };
+
+function parseNames(md) {
+  const map = new Map();
+  for (const line of md.split('\n')) {
+    const li = line.match(/^\s*[-*] (.*)/);
+    if (!li) continue;
+    const parts = li[1].split(/\*\*(.+?)\*\*/); // text, term, text, term, text ...
+    const items = [];
+    for (let k = 1; k < parts.length; k += 2) {
+      let rest = parts[k + 1] || '';
+      let he = '';
+      const hm = rest.match(/^\s*\(\*([^*]+)\*\)/);
+      if (hm) { he = hm[1]; rest = rest.slice(hm[0].length); }
+      const colon = /^\s*:/.test(rest);
+      let def = rest.replace(/^\s*[:,]\s*/, '').replace(/\*/g, '').trim();
+      // "**ruach**: wind ...; **Ruach** where it is ...": carry the meaning over.
+      if (!colon && def && items.length) def = `${items[items.length - 1].def} ${parts[k]} ${def}`;
+      items.push({ term: parts[k], he, def });
+    }
+    // "**El Elyon**, **Elyon**: ..." share one meaning.
+    for (let k = items.length - 2; k >= 0; k--) if (!items[k].def) items[k].def = items[k + 1].def;
+    for (const it of items) if (!NOT_NAMES.has(it.term) && !map.has(it.term)) map.set(it.term, it);
+  }
+  names.map = map;
+  const alts = [...map.keys()].sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  names.re = alts.length ? new RegExp(`(?<![\\w'’-])(${alts.join('|')})(?![\\w-])`, 'g') : null;
+}
+async function loadNames() {
+  const md = await file('names.md');
+  if (md) parseNames(md); else { names.map = new Map(); names.re = null; }
+}
+function openName(term) {
+  const it = names.map.get(term);
+  if (!it) return;
+  $('#name-term').textContent = it.term;
+  $('#name-he').textContent = it.he;
+  $('#name-text').textContent = it.def;
+  openSheet('#name-sheet');
+}
 
 function toast(msg, ms = 2600) {
   const t = $('#toast');
@@ -30,6 +81,8 @@ function show(id) {
   for (const s of ['#reader', '#names', '#setup']) $(s).classList.toggle('hidden', s !== id);
   $('#bar').classList.toggle('hidden', id === '#setup');
   $('#bar').classList.remove('away');
+  $('#pos-btn').classList.toggle('hidden', id !== '#reader');
+  $('#rail').classList.toggle('hidden', id !== '#reader');
 }
 
 async function file(name) {
@@ -84,6 +137,9 @@ function bookHTML(d) {
 }
 
 let current = null; // parsed book JSON
+let spans = [];     // the verse pieces on screen, in order
+
+const chapterWord = (c) => (st.file === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
 
 async function openBook(name, place = null) {
   const text = await file(`${name}.json`);
@@ -91,6 +147,7 @@ async function openBook(name, place = null) {
   current = JSON.parse(text);
   st.file = name;
   $('#reader').innerHTML = bookHTML(current);
+  spans = [...document.querySelectorAll('#reader .v')];
   $('#bar-title').textContent = current.english;
   show('#reader');
   await db.meta.set('book', name);
@@ -100,6 +157,7 @@ async function openBook(name, place = null) {
     const el = $(`.v[data-i="${pos}"]`);
     if (el) el.scrollIntoView({ block: 'start' });
   }
+  updatePos();
   return true;
 }
 
@@ -131,7 +189,133 @@ window.addEventListener('scroll', () => {
   else if (y < lastY - 6 || y < 60) bar.classList.remove('away');
   lastY = y;
   rememberPlace();
+  if (!posQueued) { posQueued = true; requestAnimationFrame(() => { posQueued = false; updatePos(); }); }
+  railWake();
 }, { passive: true });
+
+// ---------- where am I: the c:v pill in the bar ----------
+let posQueued = false;
+function updatePos() {
+  if (!current || $('#reader').classList.contains('hidden')) return;
+  const v = current.verses[Number(posVerse()?.dataset.i ?? 0)];
+  if (v) $('#pos-btn').textContent = `${v.c}:${v.v}`;
+}
+// Like topVerse, but if a new verse starts on the first line, that verse counts.
+function posVerse() {
+  const barH = $('#bar').offsetHeight; // its height, not where the slide animation has it now
+  let k = topIndex(barH + 6);
+  if (k < 0) return null;
+  const y = barH + 22;
+  while (k + 1 < spans.length && spans[k + 1].getBoundingClientRect().top < y) k++;
+  return spans[k];
+}
+
+// ---------- go to chapter and verse ----------
+function chapterList() {
+  const out = [];
+  current.verses.forEach((v, i) => { if (!out.length || out[out.length - 1].c !== v.c) out.push({ c: v.c, i }); });
+  return out;
+}
+function jumpChapters() {
+  const el = posVerse();
+  const curC = el ? current.verses[Number(el.dataset.i)].c : null;
+  $('#jump-title').textContent = current.english;
+  $('#jump-back').classList.add('hidden');
+  $('#jump-grid').innerHTML = chapterList().map((ch) => `<button data-c="${esc(ch.c)}" class="${ch.c === curC ? 'cur' : ''}">${esc(ch.c)}</button>`).join('');
+  $('#jump-grid .cur')?.scrollIntoView({ block: 'center' });
+}
+function jumpVerses(c) {
+  $('#jump-title').textContent = chapterWord(c);
+  $('#jump-back').classList.remove('hidden');
+  $('#jump-grid').innerHTML = current.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('');
+  $('#jump-sheet').scrollTop = 0;
+}
+function goVerse(i) {
+  closeSheets();
+  const el = $(`#reader .v[data-i="${i}"]`);
+  if (!el) return;
+  // Exactly under the bar (scrollIntoView adds the page's scroll padding and lands a line low).
+  window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - $('#bar').offsetHeight - 14);
+  lastY = window.scrollY;               // so the bar stays put after the jump
+  $('#bar').classList.remove('away');
+  updatePos();
+  const all = document.querySelectorAll(`#reader .v[data-i="${i}"]`);
+  all.forEach((s) => s.classList.add('flash'));
+  setTimeout(() => all.forEach((s) => s.classList.remove('flash')), 700);
+}
+$('#pos-btn').addEventListener('click', () => {
+  if (!current) return;
+  $('#jump-in').value = '';
+  openSheet('#jump-sheet');
+  jumpChapters();
+});
+$('#jump-back').addEventListener('click', jumpChapters);
+$('#jump-grid').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.c) jumpVerses(b.dataset.c);
+  else goVerse(Number(b.dataset.i));
+});
+$('#jump-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const m = $('#jump-in').value.match(/^\s*(\d+)(?:\D+(\d+))?\s*$/);
+  if (!m) return;
+  const i = current.verses.findIndex((v) => v.c === m[1] && (!m[2] || v.v === m[2]));
+  if (i < 0) { toast(`No ${m[1]}${m[2] ? `:${m[2]}` : ''} in ${current.english}`); return; }
+  $('#jump-in').blur();
+  goVerse(i);
+});
+
+// ---------- fast scroll rail: drag the thumb on the right edge ----------
+const rail = $('#rail');
+const thumb = $('#thumb');
+const bubble = $('#bubble');
+let railTimer;
+let dragging = false;
+const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+function placeThumb() {
+  const span = rail.clientHeight - thumb.offsetHeight;
+  const top = maxScroll() ? (window.scrollY / maxScroll()) * span : 0;
+  thumb.style.top = `${top}px`;
+  return top + thumb.offsetHeight / 2;
+}
+function railWake() {
+  if ($('#reader').classList.contains('hidden')) return;
+  if (maxScroll() < window.innerHeight * 4) { rail.classList.remove('on'); return; } // short books need no rail
+  rail.classList.add('on');
+  placeThumb();
+  clearTimeout(railTimer);
+  railTimer = setTimeout(() => { if (!dragging) rail.classList.remove('on'); }, 1600);
+}
+function railMove(e) {
+  const r = rail.getBoundingClientRect();
+  const span = r.height - thumb.offsetHeight;
+  const f = Math.max(0, Math.min(1, (e.clientY - r.top - thumb.offsetHeight / 2) / span));
+  window.scrollTo(0, f * maxScroll());
+  const el = posVerse();
+  const v = el ? current.verses[Number(el.dataset.i)] : null;
+  bubble.textContent = v ? chapterWord(v.c) : '';
+  bubble.style.top = `${placeThumb()}px`;
+}
+rail.addEventListener('pointerdown', (e) => {
+  if (!current) return;
+  e.preventDefault();
+  dragging = true;
+  rail.setPointerCapture(e.pointerId);
+  rail.classList.add('drag');
+  bubble.classList.remove('hidden');
+  railMove(e);
+});
+rail.addEventListener('pointermove', (e) => { if (dragging) railMove(e); });
+const railEnd = () => {
+  if (!dragging) return;
+  dragging = false;
+  rail.classList.remove('drag');
+  bubble.classList.add('hidden');
+  railWake();
+};
+rail.addEventListener('pointerup', railEnd);
+rail.addEventListener('pointercancel', railEnd);
 
 $('#reader').addEventListener('click', (e) => {
   const fn = e.target.closest('.fn');
@@ -144,6 +328,8 @@ $('#reader').addEventListener('click', (e) => {
     openSheet('#note-sheet');
     return;
   }
+  const nm = e.target.closest('.nm');
+  if (nm) { openName(nm.dataset.k); return; }
   const nav = e.target.closest('[data-book]');
   if (nav) { openBook(nav.dataset.book, 0); return; }
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
@@ -199,6 +385,7 @@ async function openNames() {
   $('#names-back').addEventListener('click', () => openBook(st.file));
 }
 $('#names-link').addEventListener('click', openNames);
+$('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
 
 // ---------- menu: numbers, size ----------
@@ -212,6 +399,17 @@ $('#nums-toggle').addEventListener('click', () => {
   setNums(!document.body.classList.contains('nums')).then(() => keepVerse(y));
 });
 
+// Dark mode: charcoal grey with beige text. Kept in localStorage too, so the
+// page starts dark before anything else loads (no white flash).
+function setDark(on) {
+  document.documentElement.classList.toggle('dark', on);
+  $('#dark-toggle').setAttribute('aria-checked', String(on));
+  try { localStorage.dark = on ? '1' : '0'; } catch (e) { /* private mode */ }
+  $('#theme-color').content = on ? '#2A2A2D' : '#EFEAE1';
+  document.querySelector('meta[name="color-scheme"]').content = on ? 'dark' : 'light';
+}
+$('#dark-toggle').addEventListener('click', () => setDark(!document.documentElement.classList.contains('dark')));
+
 let sizeAt = 2;
 async function setSize(i) {
   sizeAt = Math.max(0, Math.min(SIZES.length - 1, i));
@@ -221,11 +419,20 @@ async function setSize(i) {
 $('#size-down').addEventListener('click', () => { const y = topVerse(); setSize(sizeAt - 1).then(() => keepVerse(y)); });
 $('#size-up').addEventListener('click', () => { const y = topVerse(); setSize(sizeAt + 1).then(() => keepVerse(y)); });
 
-// Keep the same verse at the top when the layout changes.
-function topVerse() {
-  const y = $('#bar').getBoundingClientRect().bottom + 6;
-  return [...document.querySelectorAll('#reader .v')].find((v) => v.getBoundingClientRect().bottom > y) || null;
+// The first verse piece below the bar (a quick halving search, since books are long).
+function topIndex(y = $('#bar').getBoundingClientRect().bottom + 6) {
+  if (!spans.length || $('#reader').classList.contains('hidden')) return -1;
+  let lo = 0;
+  let hi = spans.length - 1;
+  if (spans[hi].getBoundingClientRect().bottom <= y) return hi;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid].getBoundingClientRect().bottom > y) hi = mid; else lo = mid + 1;
+  }
+  return lo;
 }
+function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
+// Keep the same verse at the top when the layout changes.
 function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
 
 $('#menu-btn').addEventListener('click', async () => {
@@ -251,6 +458,7 @@ async function runSync({ quiet = false } = {}) {
     const res = await sync(st.cfg, (n, total) => { if (total > 1) toast(`Downloading ${n} of ${total}`, 60000); });
     await db.meta.set('syncedAt', Date.now());
     await loadIndex();
+    await loadNames();
     const books = res.changed.filter((n) => /^\d\d-/.test(n)).length;
     if (res.changed.length || res.removed.length) {
       toast(books ? `Updated: ${books} book${books === 1 ? '' : 's'}` : 'Updated');
@@ -310,10 +518,14 @@ async function start() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const cfg = await db.meta.get('cfg');
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
+  let dark = false;
+  try { dark = localStorage.dark === '1'; } catch (e) { /* private mode */ }
+  setDark(dark);
   await setNums(Boolean(await db.meta.get('nums')));
   const size = await db.meta.get('size');
   await setSize(size ?? 2);
   await loadIndex();
+  await loadNames();
   if (!st.cfg) { openSetup(false); return; }
   const last = await db.meta.get('book');
   if (st.books.length) await openBook(st.books.some((b) => b.file === last) ? last : st.books[0].file);

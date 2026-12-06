@@ -7,7 +7,10 @@ install from the browser.
 
 - One plain text per book, as printed; a switch shows chapter and verse numbers
 - Footnotes (tap the small number), who-speaks labels, the names of God page
-- Remembers where you stopped in every book; text size
+- Tap a name of God in the text to see what it means
+- Go to any chapter and verse: tap the 3:14 pill in the top bar (grid, or type `3.14`);
+  or drag the rail on the right edge to fly through a long book
+- Remembers where you stopped in every book; text size; dark mode (charcoal and beige)
 - Sync pulls the translation as far as it is built (`output/app/` on `main` of the
   private translation repo) with a read-only token; reads offline after that
 
