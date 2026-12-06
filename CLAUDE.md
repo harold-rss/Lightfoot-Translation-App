@@ -1,0 +1,37 @@
+# CLAUDE.md: lightfoot-app
+
+Harold's reader for the Lightfoot Translation (a PWA, like `harold-rss/notes-app`).
+**Public repo: never commit the translation's text, tokens or personal data here.**
+The text lives in the private repo `harold-rss/Lightfoot-Translation`; its
+`scripts/render.py` writes `output/app/` (one JSON per book, `index.json`, `names.md`),
+and the app's Sync reads that folder from `main`, read-only.
+
+## Rules
+- Plain HTML/CSS/ES modules, no build step and no dependencies. Keep it that way.
+- Harold is learning: explain changes in plain language. Times are UTC+2.
+- Personal repo: Claude may merge its own branches into `main`.
+- **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
+- One fixed light theme: beige, grey, light purple (the Lightfoot portal's colours).
+- The text stays plain (the owner's decision): no headings; chapter and verse numbers
+  only when the switch is on. Footnote markers are small raised numbers.
+- The data format is made by `render.py` in the translation repo. Change both together.
+
+## Data format (`output/app/NN-book.json`)
+`{file, english, name, page, verses: [{c, v, s: [{t} | {p: 1, l: label|null, t}]}], notes: ["Genesis 18:22: ..."]}`
+`s` are the verse's pieces; `p` starts a new paragraph (who speaks), `l` its label.
+Footnote markers sit in the text as `[^n]`, `n` counting from 1 per book.
+
+## Layout
+```
+index.html            reader, names page, setup, sheets
+css/app.css           the one theme
+js/app.js             reading, books, menu, names page, setup
+js/sync.js            read-only sync with GitHub (contents list + blobs, by sha)
+js/db.js              IndexedDB wrapper (files, meta)
+sw.js                 offline cache of app files and fonts
+```
+
+## Testing locally
+`python3 -m http.server 8000` in this folder. To test without the real repo, run a fake
+GitHub API that serves `/repos/<repo>/contents/output/app` and `/git/blobs/<sha>`, and set
+`localStorage.apiBase` to it before connecting.
