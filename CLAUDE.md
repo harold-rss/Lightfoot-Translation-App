@@ -1,4 +1,4 @@
-# CLAUDE.md: lightfoot-app
+# CLAUDE.md: Lightfoot-Translation-App
 
 Harold's reader for the Lightfoot Translation (a PWA, like `harold-rss/notes-app`).
 **Public repo: never commit the translation's text, tokens or personal data here.**
