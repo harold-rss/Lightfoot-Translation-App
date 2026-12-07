@@ -13,9 +13,10 @@ and the app's Sync reads that folder from `main`, read-only.
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
 - **Name every push** in `js/version.js`: `RELEASE = {name, at}`: a short, quirky name that says
   what the push did ("Ghost Five", "Name Tag") and its date and time (UTC+2). The menu shows it
-  at the bottom so the owner sees at a glance which version the phone runs (owner, 2026-12-07).
+  in the Update row so the owner sees at a glance which version the phone runs (owner, 2026-12-07).
 - The menu's Update row syncs the text, then checks `js/version.js` online and reloads into a
-  newer app. There is no sync button in the top bar.
+  newer app. The menu stays open while it runs: the icon spins and the row's right side shows
+  the progress, then the version again (owner, 2026-12-07). There is no sync button in the top bar.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
   (charcoal grey with beige text, owner's request 2026-12-06), switched in the menu.
   Colours live only in the CSS variables at the top of `css/app.css`.
@@ -29,7 +30,8 @@ and the app's Sync reads that folder from `main`, read-only.
   Poetry books (Psalms, Proverbs, Lamentations, Song of Songs: `POETRY` in `js/app.js`)
   put each verse on its own line, left-aligned with a hanging indent (owner, 2026-12-07).
   The go-to sheet has one fixed height (72vh), whatever list it shows.
-  The menu keeps each row to one line; its last row reads "App version <name>" and the time.
+  The menu keeps each row to one line. Update and the app version share one row: "Update" on
+  the left, the release name and time on the right (owner, 2026-12-07).
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
   chips "Psalms ⌄" (to the book list) and "Psalm 23 ⌄" (to the chapter grid), and a box that takes "ps 23 4", "Gen 3.14",
   "3.14" (owner, 2026-12-07: book and verse selector as one button).

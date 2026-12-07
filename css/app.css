@@ -208,11 +208,10 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 /* ---- menu: update row and the release tag ---- */
 .row.update { justify-content: flex-start; }
 .row.update svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--lilac-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.upd { margin-left: auto; font-size: .8rem; white-space: nowrap; }
-.release { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 2px 2px;
-  font-size: .8rem; color: var(--soft); }
-.release > span { white-space: nowrap; }
-.release b { margin-left: 4px; font: italic 600 .95rem var(--display); color: var(--lilac-ink); }
+/* One line: Update on the left; the app version (or the update's progress) on the right. */
+.upd { margin-left: auto; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-size: .8rem; color: var(--soft); }
+.upd b { font: italic 600 .95rem var(--display); color: var(--lilac-ink); }
+.row.update.busy svg { animation: spin 1s linear infinite; }
 
 /* ---- poetry books: one verse per line ---- */
 .text.poetry p { text-align: left; hyphens: manual; -webkit-hyphens: manual; margin-bottom: .45em; padding-left: 1.2em; text-indent: -1.2em; }

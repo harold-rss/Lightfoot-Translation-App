@@ -653,12 +653,8 @@ function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
 function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
 
 const whenShort = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const when = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 $('#menu-btn').addEventListener('click', async () => {
-  const at = await db.meta.get('syncedAt');
-  $('#sync-info').textContent = at ? `synced ${whenShort(at)}` : '';
-  $('#rel-name').textContent = RELEASE.name;
-  $('#rel-at').textContent = whenShort(RELEASE.at);
+  if (!updating) showVersion();
   openSheet('#menu-sheet');
 });
 // Tapping outside the go-to sheet after picking a book or chapter: read from there.
@@ -674,25 +670,25 @@ async function loadIndex() {
   st.books = text ? JSON.parse(text).books.filter((b) => have.has(`${b.file}.json`)) : [];
 }
 
-async function runSync({ quiet = false } = {}) {
+async function runSync({ quiet = false, say = toast } = {}) {
   if (st.syncing || !st.cfg) return;
   st.syncing = true;
   try {
-    const res = await sync(st.cfg, (n, total) => { if (total > 1) toast(`Downloading ${n} of ${total}`, 60000); });
+    const res = await sync(st.cfg, (n, total) => { if (total > 1) say(`Downloading ${n} of ${total}`, 60000); });
     await db.meta.set('syncedAt', Date.now());
     await loadIndex();
     await loadNames();
     const books = res.changed.filter((n) => /^\d\d-/.test(n)).length;
     if (res.changed.length || res.removed.length) {
-      toast(books ? `Updated: ${books} book${books === 1 ? '' : 's'}` : 'Updated');
+      say(books ? `Updated: ${books} book${books === 1 ? '' : 's'}` : 'Updated');
       if (st.file && st.books.some((b) => b.file === st.file)) {
         const y = topVerse();
         await openBook(st.file, y ? Number(y.dataset.i) : null);
       } else if (st.books.length) await openBook(st.books[0].file, 0);
-    } else if (!quiet) toast('Up to date');
+    } else if (!quiet) say('Up to date');
     return true;
   } catch (err) {
-    toast(navigator.onLine === false ? 'Offline. Reading the copy on this phone.' : err.message, 4000);
+    say(navigator.onLine === false ? 'Offline. Reading the copy on this phone.' : err.message, 4000);
     throw err;
   } finally {
     st.syncing = false;
@@ -700,20 +696,39 @@ async function runSync({ quiet = false } = {}) {
 }
 // Update: the text from the translation repo, then the app itself. If a newer
 // app is online (its release name differs from this one's), reload into it.
+// The Update row: the menu stays open; the row's right side shows the progress,
+// then the app version again (owner, 2026-12-07).
+let updating = false;
+function showVersion() {
+  $('#upd-status').innerHTML = '<b id="rel-name"></b><span id="rel-at"></span>';
+  $('#rel-name').textContent = RELEASE.name;
+  $('#rel-at').textContent = whenShort(RELEASE.at);
+}
+function rowSay(msg) { $('#upd-status').textContent = msg; }
 async function update() {
-  try { await runSync(); } catch (e) { return; }
+  if (updating) return;
+  updating = true;
+  const row = $('#menu-sync');
+  row.classList.add('busy');
+  rowSay('Checking...');
+  let reload = false;
   try {
+    await runSync({ say: rowSay });
     const src = await (await fetch(`js/version.js?${Date.now()}`, { cache: 'no-store' })).text();
     const name = src.match(/name: '([^']*)'/)?.[1];
     if (name && name !== RELEASE.name) {
-      toast(`New app: ${name}`);
+      rowSay(`New app: ${name}`);
+      reload = true;
       const reg = await navigator.serviceWorker?.getRegistration();
       await reg?.update().catch(() => {});
       setTimeout(() => location.reload(), 900);
     }
-  } catch (e) { /* offline: keep this version */ }
+  } catch (e) { /* the row already says what went wrong, or offline: keep this version */ }
+  row.classList.remove('busy');
+  updating = false;
+  if (!reload) setTimeout(() => { if (!updating) showVersion(); }, 2200);
 }
-$('#menu-sync').addEventListener('click', () => { dismiss(); update(); });
+$('#menu-sync').addEventListener('click', update);
 
 // ---------- setup ----------
 function openSetup(cancelable) {
