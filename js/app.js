@@ -138,7 +138,6 @@ window.addEventListener('popstate', async (e) => {
   const away = $('#reader').classList.contains('hidden');
   if (s.book !== st.file || away) {
     await openBook(s.book, s.i, !away);
-    if (!away) landmark(current.english);
   } else if (Number(posVerse()?.dataset.i ?? 0) !== s.i) {
     if (s.i === 0) await animScroll(0); else await scrollToVerse(s.i, true);
     updatePos();
@@ -174,18 +173,29 @@ function animScroll(y) {
     requestAnimationFrame(step);
   });
 }
-// A big label that pops up under the bar for a moment: "Ezra", "Psalm 23", "Ezra 5:3".
-function landmark(label) {
-  const m = $('#landmark');
-  m.textContent = label;
-  // In the middle of the text you can see, so it doesn't cover the verse at the top.
-  const top = $('#bar').offsetHeight;
-  const sheet = document.querySelector('.sheet:not(.hidden)');
-  const bottom = sheet ? sheet.getBoundingClientRect().top : window.innerHeight;
-  m.style.top = `${Math.round(top + (bottom - top) * 0.5)}px`;
-  m.classList.remove('hidden', 'go');
-  void m.offsetWidth; // restart the animation
-  m.classList.add('go');
+// Where a chapter starts: a big purple number appears behind the text there,
+// the way a printed Bible starts a chapter, and fades away (the text stays plain).
+// With numbers on, the chapter's own number swells instead. Psalms: the "Psalm N" label swells.
+function markChapter(i) {
+  const el = $(`#reader .v[data-i="${i}"]`);
+  if (!el) return;
+  const para = el.parentElement;
+  const label = para.firstElementChild === el && para.previousElementSibling?.classList.contains('psalm')
+    ? para.previousElementSibling : null;
+  if (label) { pulse(label); return; }
+  if (document.body.classList.contains('nums')) { pulse(el.querySelector('.cn')); return; }
+  const reader = $('#reader');
+  reader.querySelector('.ghost')?.remove();
+  const g = document.createElement('div');
+  g.className = 'ghost';
+  g.textContent = current.verses[i].c;
+  const r = el.getClientRects()[0]; // the verse's first line, where the chapter starts
+  const box = reader.getBoundingClientRect();
+  const text = reader.querySelector('.text').getBoundingClientRect();
+  g.style.top = `${r.top - box.top}px`;
+  g.style.left = `${Math.min(r.left, text.right - 90) - box.left}px`;
+  reader.append(g);
+  g.addEventListener('animationend', () => g.remove());
 }
 function pulse(el) {
   if (!el) return;
@@ -372,7 +382,6 @@ async function pickBook(f) {
     if (f !== st.file && saved) resume = saved;
     if (!(await openBook(f, 0, true))) return;
     go.moved = true;
-    landmark(st.books.find((b) => b.file === f)?.english || '');
   }
   goChapters(f, resume);
 }
@@ -397,11 +406,7 @@ function goVerses(c) {
   const first = go.data.verses.findIndex((v) => v.c === c);
   if (go.file === st.file && !one) {
     go.moved = true;
-    landmark(chapterWord(c, go.file));
-    scrollToVerse(first, true).then((el) => {
-      pulse(el?.parentElement.previousElementSibling?.classList.contains('psalm') ? el.parentElement.previousElementSibling : null);
-      flash(first);
-    });
+    scrollToVerse(first, true).then(() => { markChapter(first); flash(first); });
   }
   $('#go-body').innerHTML = `<div class="grid">${go.data.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('')}</div>`;
   $('#go-sheet').scrollTop = 0;
@@ -429,8 +434,6 @@ function flash(i) {
 }
 async function goVerse(i) {
   closeSheets();
-  const v = current.verses[i];
-  if (v) landmark(`${current.file === '19-psalms' ? 'Psalm' : current.english} ${v.c}:${v.v}`);
   if (!(await scrollToVerse(i, true))) return;
   flash(i);
   commit();
@@ -553,7 +556,7 @@ $('#reader').addEventListener('click', (e) => {
   const nm = e.target.closest('.nm');
   if (nm) { openName(nm.dataset.k); return; }
   const nav = e.target.closest('[data-book]');
-  if (nav) { stamp(); openBook(nav.dataset.book, 0, true).then(() => { landmark(current.english); commit(); }); return; }
+  if (nav) { stamp(); openBook(nav.dataset.book, 0, true).then(() => commit()); return; }
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
 });
 

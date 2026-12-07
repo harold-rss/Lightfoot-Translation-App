@@ -185,20 +185,22 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .resume { margin-bottom: 12px; }
 
 /* ---- landing: where a jump arrived ---- */
-.landmark { position: fixed; z-index: 22; left: 50%; top: 40%; margin-top: -1.2em;
-  padding: 6px 20px; border-radius: 16px; background: var(--card); color: var(--lilac-ink); white-space: nowrap;
-  font: 600 1.7rem var(--display); box-shadow: 0 6px 22px rgba(var(--shade), .22); pointer-events: none; opacity: 0;
-  transform: translateX(-50%); }
-.landmark.go { animation: land 1.5s ease forwards; }
-@keyframes land {
-  0% { opacity: 0; transform: translateX(-50%) scale(.6); }
-  16% { opacity: 1; transform: translateX(-50%) scale(1.1); }
-  28% { transform: translateX(-50%) scale(1); }
-  72% { opacity: 1; transform: translateX(-50%) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(.96); }
+.reader { position: relative; }
+/* A big chapter number behind the text where the chapter starts; it fades away. */
+.ghost { position: absolute; z-index: -1; pointer-events: none; margin: -.05em 0 0 -.04em;
+  font: 700 6.5rem/1 var(--display); color: var(--lilac); opacity: 0; transform-origin: left top;
+  animation: ghost 2.4s ease forwards; }
+@keyframes ghost {
+  0% { opacity: 0; transform: scale(.7); }
+  20% { opacity: .65; transform: scale(1.04); }
+  32% { transform: scale(1); }
+  65% { opacity: .65; }
+  100% { opacity: 0; }
 }
 .pulse { animation: pulse 1s .15s ease-in-out; }
 @keyframes pulse { 40% { transform: scale(1.18); color: var(--lilac-ink); } }
 .psalm.pulse { animation-name: pulse-psalm; }
 @keyframes pulse-psalm { 40% { transform: scale(1.6); } }
-@media (prefers-reduced-motion: reduce) { .landmark.go, .pulse { animation-duration: .01s; } }
+body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
+@keyframes pulse-cn { 40% { transform: scale(1.8); } }
+@media (prefers-reduced-motion: reduce) { .ghost, .pulse { animation-duration: .01s; } }

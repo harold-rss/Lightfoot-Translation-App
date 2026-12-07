@@ -26,8 +26,10 @@ and the app's Sync reads that folder from `main`, read-only.
   "3.14" (owner, 2026-12-07: book and verse selector as one button).
   Picking a book or chapter moves the reader behind the sheet at once (book opens at its
   top, chapter scrolls to its start); tapping outside the sheet reads from there (owner, 2026-12-07).
-  Jumps glide (a long way is cut to the last 1.5 screens), a new book slides in, and a big
-  label ("Psalm 23", "Ezra 5:3") pops up in the middle of the visible text with the verse lit up.
+  Jumps glide (a long way is cut to the last 1.5 screens) and a new book slides in. No popups
+  (owner, 2026-12-07): attention goes to the text itself. Book: its title swells purple.
+  Chapter: a big purple number appears behind the text where it starts and fades (numbers on:
+  the chapter number swells; Psalms: the "Psalm N" label swells). The landing verse lights up.
 - The phone's Back button walks the history (`history.pushState`): a sheet is a step
   (Back closes it; Back after previewing in the go-to sheet cancels to where you were),
   every jump and the names/setup pages are steps. At the first step Back leaves the app. Footnote markers are small raised numbers.
