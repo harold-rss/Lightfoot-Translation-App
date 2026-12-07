@@ -1,10 +1,10 @@
 /* Light theme: beige paper, warm greys, light purple accents (the Lightfoot
    portal's colours). Dark theme (html.dark): charcoal grey with beige text. */
 :root {
-  --bg: #EFEAE1; --card: #F8F5EF; --paper: #FFFDF8; --ink: #2F2C33; --soft: #6C6870;
-  --line: #DAD3C7; --stone: #B4ADA2;
+  --bg: #F7F4EE; --card: #FCFAF6; --paper: #FFFEFB; --ink: #2F2C33; --soft: #6C6870;
+  --line: #E4DED3; --stone: #B4ADA2;
   --lilac: #9C8BD0; --lilac-ink: #5B4796; --lilac-soft: #E6E0F2;
-  --bar-bg: rgba(239, 234, 225, .94); --accent: #5B4796; --err: #9A3B3B; --shade: 47, 44, 51;
+  --bar-bg: rgba(247, 244, 238, .94); --accent: #5B4796; --err: #9A3B3B; --shade: 47, 44, 51;
   --display: Spectral, Georgia, "Times New Roman", serif;
   --body: Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
   --fs: 1.15rem;
@@ -40,6 +40,8 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .book-btn { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; padding: 8px 6px; text-align: left;
   font: 500 1.15rem var(--display); }
 .book-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-btn .bar-pos { flex: none; margin-left: 6px; padding: 3px 9px; border-radius: 12px; background: var(--lilac-soft);
+  color: var(--lilac-ink); font: 700 .8rem var(--body); font-variant-numeric: tabular-nums; }
 .book-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--lilac-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; }
 .icon-btn:active { background: var(--lilac-soft); }
@@ -63,6 +65,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .psalm::before { content: ""; display: block; width: 28px; height: 1px; margin: 0 auto 1.1em; background: var(--lilac); }
 .text > .psalm:first-child { margin-top: 0; }
 .text > .psalm:first-child::before { display: none; }
+.ptitle { text-align: center !important; font: italic .9em/1.55 var(--display); color: var(--soft); margin: 0 auto 1em !important; max-width: 30em; }
 .cn, .vn { display: none; }
 body.nums .cn { display: inline; font: 700 1.05em var(--display); color: var(--lilac-ink); margin-right: .3em; }
 body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone); vertical-align: .55em; margin-right: .2em; }
@@ -144,10 +147,6 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30;
   padding: 10px 16px; border-radius: 20px; background: var(--ink); color: var(--paper); font-size: .9rem; max-width: 90vw; text-align: center; }
 
-/* ---- position pill in the bar ---- */
-.pos-btn { flex: none; min-width: 52px; height: 32px; padding: 0 10px; border-radius: 16px; background: var(--lilac-soft);
-  color: var(--lilac-ink); font: 700 .85rem var(--body); font-variant-numeric: tabular-nums; }
-
 /* ---- name sheet ---- */
 .name-term { font-size: 1.6rem; margin-top: 6px; }
 .name-he { font: italic 1rem var(--display); color: var(--soft); min-height: .5em; }
@@ -175,3 +174,10 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .rail.drag .thumb { background: var(--lilac-ink); }
 .bubble { position: absolute; right: 30px; transform: translateY(-50%); white-space: nowrap; padding: 8px 14px; border-radius: 12px;
   background: var(--ink); color: var(--bg); font: 600 1rem var(--display); box-shadow: 0 4px 14px rgba(var(--shade), .25); }
+
+/* ---- go-to sheet: crumbs Books › Book › Chapter ---- */
+.crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 2px 0 12px; font: 500 1.25rem var(--display); }
+.crumbs button { color: var(--lilac-ink); font: inherit; padding: 2px 0; }
+.crumbs .sep { color: var(--stone); }
+.crumbs b { font-weight: 600; }
+.resume { margin-bottom: 12px; }

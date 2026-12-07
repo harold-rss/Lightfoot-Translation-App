@@ -11,7 +11,7 @@ and the app's Sync reads that folder from `main`, read-only.
 - Harold is learning: explain changes in plain language. Times are UTC+2.
 - Personal repo: Claude may merge its own branches into `main`.
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
-- Two themes: light (beige, grey, light purple, the Lightfoot portal's colours) and dark
+- Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
   (charcoal grey with beige text, owner's request 2026-12-06), switched in the menu.
   Colours live only in the CSS variables at the top of `css/app.css`.
 - Names of God in the text are tappable; their meanings come from `names.md`
@@ -19,7 +19,11 @@ and the app's Sync reads that folder from `main`, read-only.
   in `js/app.js`; `ONLY_IN` limits a name to some books (Elah: Ezra, Daniel).
 - The text stays plain (the owner's decision): no headings; chapter and verse numbers
   only when the switch is on. Exception: Psalms, 150 separate poems, each start on their
-  own with a small "Psalm N" label (owner, 2026-12-07); no chapter number there. Footnote markers are small raised numbers.
+  own with a small "Psalm N" label (owner, 2026-12-07); no chapter number there.
+  A psalm's title (`{h: 1}` piece, from `render.py`) stands on its own line in italics.
+- One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
+  crumbs Books › Book › Chapter to step back, and a box that takes "ps 23 4", "Gen 3.14",
+  "3.14" (owner, 2026-12-07: book and verse selector as one button). Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.
 
 ## Data format (`output/app/NN-book.json`)

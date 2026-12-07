@@ -81,7 +81,7 @@ function show(id) {
   for (const s of ['#reader', '#names', '#setup']) $(s).classList.toggle('hidden', s !== id);
   $('#bar').classList.toggle('hidden', id === '#setup');
   $('#bar').classList.remove('away');
-  $('#pos-btn').classList.toggle('hidden', id !== '#reader');
+  $('#bar-pos').classList.toggle('hidden', id !== '#reader');
   $('#rail').classList.toggle('hidden', id !== '#reader');
 }
 
@@ -113,6 +113,11 @@ function bookHTML(d) {
     v.s.forEach((s, k) => {
       const newPoem = poems && k === 0 && v.c !== lastC;
       if (newPoem) h += `</p><div class="psalm" id="psalm-${esc(v.c)}">Psalm ${esc(v.c)}</div><p>`;
+      if (s.h) { // a psalm's title: its own line, in italics
+        h += `</p><p class="ptitle"><span class="v" data-i="${i}" data-c="${esc(v.c)}">${fmt(s.t)}</span></p><p>`;
+        lastC = v.c;
+        return;
+      }
       if (s.p && !newPoem) h += '</p>' + (s.l ? `<div class="speaker">${esc(s.l)}</div>` : '') + '<p>';
       else if (s.p && s.l) h += `</p><div class="speaker">${esc(s.l)}</div><p>`;
       let num = '';
@@ -145,7 +150,7 @@ function bookHTML(d) {
 let current = null; // parsed book JSON
 let spans = [];     // the verse pieces on screen, in order
 
-const chapterWord = (c) => (st.file === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
+const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
 
 async function openBook(name, place = null) {
   const text = await file(`${name}.json`);
@@ -204,7 +209,7 @@ let posQueued = false;
 function updatePos() {
   if (!current || $('#reader').classList.contains('hidden')) return;
   const v = current.verses[Number(posVerse()?.dataset.i ?? 0)];
-  if (v) $('#pos-btn').textContent = `${v.c}:${v.v}`;
+  if (v) $('#bar-pos').textContent = `${v.c}:${v.v}`;
 }
 // Like topVerse, but if a new verse starts on the first line, that verse counts.
 function posVerse() {
@@ -216,32 +221,64 @@ function posVerse() {
   return spans[k];
 }
 
-// ---------- go to chapter and verse ----------
-function chapterList() {
+// ---------- go to: one button for book, chapter and verse ----------
+// The bar shows "Psalms 23:4". Tapping it opens one sheet: the chapters of
+// this book; the crumbs on top (Books › Psalms › Psalm 23) step back up.
+// Or type: "ps 23 4", "Gen 3.14", "3.14", "23".
+const go = { file: null, data: null };
+
+function chapterList(d = current) {
   const out = [];
-  current.verses.forEach((v, i) => { if (!out.length || out[out.length - 1].c !== v.c) out.push({ c: v.c, i }); });
+  d.verses.forEach((v, i) => { if (!out.length || out[out.length - 1].c !== v.c) out.push({ c: v.c, i }); });
   return out;
 }
-function jumpChapters() {
-  const el = posVerse();
-  const curC = el ? current.verses[Number(el.dataset.i)].c : null;
-  $('#jump-title').textContent = current.english;
-  $('#jump-back').classList.add('hidden');
-  $('#jump-grid').innerHTML = chapterList().map((ch) => `<button data-c="${esc(ch.c)}" class="${ch.c === curC ? 'cur' : ''}">${esc(ch.c)}</button>`).join('');
-  $('#jump-grid .cur')?.scrollIntoView({ block: 'center' });
+async function bookData(f) {
+  if (f === st.file && current) return current;
+  const t = await file(`${f}.json`);
+  return t ? JSON.parse(t) : null;
 }
-function jumpVerses(c) {
-  $('#jump-title').textContent = chapterWord(c);
-  $('#jump-back').classList.remove('hidden');
-  $('#jump-grid').innerHTML = current.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('');
-  $('#jump-sheet').scrollTop = 0;
+function crumbs(parts) {
+  $('#go-crumbs').innerHTML = parts.map((p, k) => (k === parts.length - 1 ? `<b>${esc(p.label)}</b>`
+    : `<button type="button" data-act="${p.act}">${esc(p.label)}</button><span class="sep">›</span>`)).join('');
+}
+function goBooks() {
+  crumbs([{ label: 'Books' }]);
+  $('#go-body').innerHTML = '<button class="names-link" data-act="names">The names of God</button>'
+    + `<div class="sheet-head sect"><span class="eyebrow">Old Testament</span><span class="soft">${st.books.length} of 66</span></div>`
+    + '<ul class="books">' + st.books.map((b) => `<li><button data-book="${b.file}" class="${b.file === st.file ? 'cur' : ''}">`
+      + `<span class="en">${esc(b.english)}</span><span class="he">${esc(b.name)}</span></button></li>`).join('') + '</ul>';
+  $('#go-body .cur')?.scrollIntoView({ block: 'center' });
+}
+async function goChapters(f) {
+  const d = await bookData(f);
+  if (!d) return;
+  go.file = f;
+  go.data = d;
+  const chs = chapterList(d);
+  if (chs.length === 1) { goVerses(chs[0].c); return; }
+  crumbs([{ label: 'Books', act: 'books' }, { label: d.english }]);
+  const curC = f === st.file ? current.verses[Number(posVerse()?.dataset.i ?? 0)].c : null;
+  $('#go-body').innerHTML = (f !== st.file ? `<button class="names-link resume" data-act="resume">Open ${esc(d.english)} where you left off</button>` : '')
+    + `<div class="grid">${chs.map((ch) => `<button data-c="${esc(ch.c)}" class="${ch.c === curC ? 'cur' : ''}">${esc(ch.c)}</button>`).join('')}</div>`;
+  $('#go-body .cur')?.scrollIntoView({ block: 'center' });
+}
+function goVerses(c) {
+  const one = chapterList(go.data).length === 1;
+  crumbs([{ label: 'Books', act: 'books' }].concat(one ? [{ label: go.data.english }]
+    : [{ label: go.data.english, act: 'chap' }, { label: chapterWord(c, go.file) }]));
+  $('#go-body').innerHTML = `<div class="grid">${go.data.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('')}</div>`;
+  $('#go-sheet').scrollTop = 0;
 }
 function goVerse(i) {
   closeSheets();
   const el = $(`#reader .v[data-i="${i}"]`);
   if (!el) return;
+  // At the start of a psalm, show its "Psalm N" label too.
+  const para = el.parentElement;
+  const label = para.firstElementChild === el && para.previousElementSibling?.classList.contains('psalm')
+    ? para.previousElementSibling : null;
   // Exactly under the bar (scrollIntoView adds the page's scroll padding and lands a line low).
-  window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - $('#bar').offsetHeight - 14);
+  window.scrollTo(0, window.scrollY + (label || el).getBoundingClientRect().top - $('#bar').offsetHeight - 14);
   lastY = window.scrollY;               // so the bar stays put after the jump
   $('#bar').classList.remove('away');
   updatePos();
@@ -249,27 +286,57 @@ function goVerse(i) {
   all.forEach((s) => s.classList.add('flash'));
   setTimeout(() => all.forEach((s) => s.classList.remove('flash')), 700);
 }
-$('#pos-btn').addEventListener('click', () => {
-  if (!current) return;
-  $('#jump-in').value = '';
-  openSheet('#jump-sheet');
-  jumpChapters();
-});
-$('#jump-back').addEventListener('click', jumpChapters);
-$('#jump-grid').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.c) jumpVerses(b.dataset.c);
-  else goVerse(Number(b.dataset.i));
-});
-$('#jump-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const m = $('#jump-in').value.match(/^\s*(\d+)(?:\D+(\d+))?\s*$/);
-  if (!m) return;
-  const i = current.verses.findIndex((v) => v.c === m[1] && (!m[2] || v.v === m[2]));
-  if (i < 0) { toast(`No ${m[1]}${m[2] ? `:${m[2]}` : ''} in ${current.english}`); return; }
-  $('#jump-in').blur();
+async function goTo(f, i) {
+  closeSheets();
+  if (f !== st.file) await openBook(f, 0);
   goVerse(i);
+}
+
+$('#book-btn').addEventListener('click', () => {
+  $('#go-in').value = '';
+  openSheet('#go-sheet');
+  if (current && !$('#reader').classList.contains('hidden')) goChapters(st.file); else goBooks();
+});
+$('#go-sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.closest('form')) return;
+  const act = b.dataset.act;
+  if (act === 'books') goBooks();
+  else if (act === 'chap') goChapters(go.file);
+  else if (act === 'names') openNames();
+  else if (act === 'resume') { closeSheets(); openBook(go.file); }
+  else if (b.dataset.book) goChapters(b.dataset.book);
+  else if (b.dataset.c) goVerses(b.dataset.c);
+  else if (b.dataset.i) goTo(go.file, Number(b.dataset.i));
+});
+
+// "1 sam 3:4" -> {book: "1sam", c: "3", v: "4"}; any part may be missing.
+function parseGo(q) {
+  const m = q.trim().toLowerCase().match(/^(\d?\s*[a-z][a-z\s]*?)?\s*(\d+)?(?:\s*[^\da-z\s]\s*|\s+)?(\d+)?$/);
+  if (!m || (!m[1] && !m[2])) return null;
+  return { book: m[1] ? m[1].replace(/\s+/g, '') : null, c: m[2] || null, v: m[3] || null };
+}
+function findBook(key) {
+  const k = (s) => s.toLowerCase().replace(/\s+/g, '');
+  return st.books.find((b) => k(b.english).startsWith(key)) || st.books.find((b) => k(b.name).startsWith(key));
+}
+$('#go-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = parseGo($('#go-in').value);
+  if (!q) return;
+  let f = go.file || st.file;
+  if (q.book) {
+    const b = findBook(q.book);
+    if (!b) { toast(`No book "${$('#go-in').value.trim()}"`); return; }
+    f = b.file;
+  }
+  $('#go-in').blur();
+  if (!q.c) { goChapters(f); return; }
+  const d = await bookData(f);
+  const i = d.verses.findIndex((v) => v.c === q.c && (!q.v || v.v === q.v));
+  if (i < 0) { toast(`No ${q.c}${q.v ? `:${q.v}` : ''} in ${d.english}`); return; }
+  go.file = f;
+  goTo(f, i);
 });
 
 // ---------- fast scroll rail: drag the thumb on the right edge ----------
@@ -341,24 +408,6 @@ $('#reader').addEventListener('click', (e) => {
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
 });
 
-// ---------- books ----------
-function fillBooks() {
-  $('#books-list').innerHTML = st.books.map((b) => `<li><button data-book="${b.file}" class="${b.file === st.file ? 'cur' : ''}">`
-    + `<span class="en">${esc(b.english)}</span><span class="he">${esc(b.name)}</span></button></li>`).join('');
-  $('#books-count').textContent = `${st.books.length} of 66`;
-}
-$('#book-btn').addEventListener('click', () => {
-  fillBooks();
-  openSheet('#books-sheet');
-  $('#books-list .cur')?.scrollIntoView({ block: 'center' });
-});
-$('#books-list').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-book]');
-  if (!b) return;
-  closeSheets();
-  openBook(b.dataset.book);
-});
-
 // ---------- names page ----------
 function mdHTML(md) {
   const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
@@ -386,11 +435,11 @@ async function openNames() {
   $('#names').innerHTML = '<button class="back" id="names-back">&larr; Back to reading</button>'
     + (md ? mdHTML(md) : '<p class="soft">Not synced yet.</p>');
   $('#bar-title').textContent = 'The names of God';
+  $('#bar-pos').textContent = '';
   show('#names');
   window.scrollTo(0, 0);
   $('#names-back').addEventListener('click', () => openBook(st.file));
 }
-$('#names-link').addEventListener('click', openNames);
 $('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
 

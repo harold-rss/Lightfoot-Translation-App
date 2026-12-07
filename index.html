@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#EFEAE1" id="theme-color">
+  <meta name="theme-color" content="#F7F4EE" id="theme-color">
   <meta name="color-scheme" content="light">
   <script>try { if (localStorage.dark === '1') document.documentElement.classList.add('dark'); } catch (e) {}</script>
   <title>Lightfoot</title>
@@ -18,11 +18,10 @@
 <body>
   <!-- Top bar -->
   <header id="bar" class="bar hidden">
-    <button id="book-btn" class="book-btn" aria-label="Choose a book">
-      <span id="bar-title">Lightfoot</span>
+    <button id="book-btn" class="book-btn" aria-label="Go to a book, chapter or verse">
+      <span id="bar-title">Lightfoot</span><span id="bar-pos" class="bar-pos hidden"></span>
       <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
     </button>
-    <button id="pos-btn" class="pos-btn hidden" aria-label="Go to chapter and verse">1:1</button>
     <button id="sync-btn" class="icon-btn" aria-label="Sync">
       <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
     </button>
@@ -57,12 +56,14 @@
 
   <!-- Sheets -->
   <div id="scrim" class="scrim hidden"></div>
-  <section id="books-sheet" class="sheet hidden" aria-label="Books">
+  <section id="go-sheet" class="sheet hidden" aria-label="Go to">
     <div class="grip"></div>
-    <div class="sheet-head"><h2>Books</h2><span id="books-count" class="soft"></span></div>
-    <button id="names-link" class="names-link">The names of God</button>
-    <div class="eyebrow sect">Old Testament</div>
-    <ul id="books-list" class="books"></ul>
+    <form id="go-form" class="jump-form" autocomplete="off">
+      <input id="go-in" placeholder="Psalm 23, Gen 3.14, or 3.14" enterkeyhint="go" aria-label="Book, chapter and verse">
+      <button class="go">Go</button>
+    </form>
+    <nav id="go-crumbs" class="crumbs"></nav>
+    <div id="go-body"></div>
   </section>
 
   <section id="menu-sheet" class="sheet hidden" aria-label="Menu">
@@ -97,16 +98,6 @@
     <div id="name-he" class="name-he"></div>
     <p id="name-text" class="note-text"></p>
     <button id="name-all" class="names-link">All the names</button>
-  </section>
-
-  <section id="jump-sheet" class="sheet hidden" aria-label="Go to">
-    <div class="grip"></div>
-    <div class="sheet-head"><h2 id="jump-title">Go to</h2><button id="jump-back" class="jump-back hidden">&larr; Chapters</button></div>
-    <form id="jump-form" class="jump-form" autocomplete="off">
-      <input id="jump-in" inputmode="decimal" placeholder="Type 3.14 or 3 14" aria-label="Chapter and verse">
-      <button class="go">Go</button>
-    </form>
-    <div id="jump-grid" class="grid"></div>
   </section>
 
   <div id="toast" class="toast hidden"></div>
