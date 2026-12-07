@@ -1,6 +1,6 @@
 // Service worker: keeps a copy of the app's own files (and its fonts) so
 // it opens offline. Bump VERSION whenever app files change.
-const VERSION = 'lightfoot-v10';
+const VERSION = 'lightfoot-v11';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/db.js', 'js/sync.js', 'js/version.js',
@@ -31,7 +31,8 @@ self.addEventListener('fetch', (e) => {
   // GitHub API calls are never cached (the text lives in IndexedDB).
   if (url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache: always ask the server, so the page and its scripts never come from two versions.
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(e.request, copy));

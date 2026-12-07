@@ -152,21 +152,21 @@ function closeSheets() {
 // ---------- motion: glide to a place, then show where you landed ----------
 const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let autoScroll = false; // true while the app itself is scrolling
-// Glide to y. A long way is cut short: it jumps to 1.5 screens before the
+// Glide to y. A long way is cut short: it jumps to 1 screen before the
 // target and glides the rest, so the eye still sees the move.
 function animScroll(y) {
   y = Math.max(0, Math.min(maxScroll(), y));
   const start = window.scrollY;
   if (!motionOK() || Math.abs(y - start) < 4) { window.scrollTo(0, y); lastY = y; return Promise.resolve(); }
-  const reach = window.innerHeight * 1.5;
+  const reach = window.innerHeight;
   const from = Math.abs(y - start) > reach ? y - Math.sign(y - start) * reach : start;
-  const dur = 520;
+  const dur = 300;
   autoScroll = true;
   return new Promise((res) => {
     const t0 = performance.now();
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; // ease in and out
+      const e = 1 - (1 - k) ** 3; // fast start, soft landing
       window.scrollTo(0, from + (y - from) * e);
       lastY = window.scrollY;
       if (k < 1) requestAnimationFrame(step); else { autoScroll = false; res(); }
@@ -269,7 +269,7 @@ async function openBook(name, place = null, anim = false) {
   let out = null;
   if (moving) {
     out = reader.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-28 * dir}px)` }],
-      { duration: 170, easing: 'ease-in', fill: 'forwards' });
+      { duration: 100, easing: 'ease-in', fill: 'forwards' });
     await out.finished;
   }
   current = JSON.parse(text);
@@ -288,7 +288,7 @@ async function openBook(name, place = null, anim = false) {
   $('#bar').classList.remove('away');
   if (moving) {
     reader.animate([{ opacity: 0, transform: `translateY(${48 * dir}px)` }, { opacity: 1, transform: 'none' }],
-      { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
     out.cancel();
   }
   if (anim && (place == null || place === 0)) pulse($('#reader .book-head h1'));
@@ -653,9 +653,9 @@ function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
 function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
 
 const whenShort = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-$('#menu-btn').addEventListener('click', async () => {
+$('#menu-btn').addEventListener('click', () => {
+  openSheet('#menu-sheet'); // first, so the menu always opens
   if (!updating) showVersion();
-  openSheet('#menu-sheet');
 });
 // Tapping outside the go-to sheet after picking a book or chapter: read from there.
 $('#scrim').addEventListener('click', () => {
@@ -700,11 +700,12 @@ async function runSync({ quiet = false, say = toast } = {}) {
 // then the app version again (owner, 2026-12-07).
 let updating = false;
 function showVersion() {
+  if (!$('#upd-status')) return; // an older page still on screen: the next reload brings the row
   $('#upd-status').innerHTML = '<b id="rel-name"></b><span id="rel-at"></span>';
   $('#rel-name').textContent = RELEASE.name;
   $('#rel-at').textContent = whenShort(RELEASE.at);
 }
-function rowSay(msg) { $('#upd-status').textContent = msg; }
+function rowSay(msg) { const el = $('#upd-status'); if (el) el.textContent = msg; else toast(msg); }
 async function update() {
   if (updating) return;
   updating = true;

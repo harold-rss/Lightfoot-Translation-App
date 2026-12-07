@@ -11,6 +11,8 @@ and the app's Sync reads that folder from `main`, read-only.
 - Harold is learning: explain changes in plain language. Times are UTC+2.
 - Personal repo: Claude may merge its own branches into `main`.
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
+  The service worker fetches app files with `cache: 'no-cache'` so a phone never mixes an old
+  page with new scripts (that broke the menu once, 2026-12-07).
 - **Name every push** in `js/version.js`: `RELEASE = {name, at}`: a short, quirky name that says
   what the push did ("Ghost Five", "Name Tag") and its date and time (UTC+2). The menu shows it
   in the Update row so the owner sees at a glance which version the phone runs (owner, 2026-12-07).
@@ -37,7 +39,8 @@ and the app's Sync reads that folder from `main`, read-only.
   "3.14" (owner, 2026-12-07: book and verse selector as one button).
   Picking a book or chapter moves the reader behind the sheet at once (book opens at its
   top, chapter scrolls to its start); tapping outside the sheet reads from there (owner, 2026-12-07).
-  Jumps glide (a long way is cut to the last 1.5 screens) and a new book slides in. No popups
+  Jumps glide (a long way is cut to the last screen; 0.3 s, fast start) and a new book slides in.
+  Motion is short and crisp (owner, 2026-12-07): number ~1.2 s, swells ~0.45 s, sheets 0.13 s. No popups
   (owner, 2026-12-07): attention goes to the text itself. Book: its title swells purple.
   Chapter: a big purple number appears in front of the text where it starts and fades (owner, 2026-12-07) (numbers on:
   the chapter number swells; Psalms: the "Psalm N" label swells). The landing verse lights up.
