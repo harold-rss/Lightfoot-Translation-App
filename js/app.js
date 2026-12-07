@@ -636,6 +636,17 @@ async function setSize(i) {
 $('#size-down').addEventListener('click', () => { const y = topVerse(); setSize(sizeAt - 1).then(() => keepVerse(y)); });
 $('#size-up').addEventListener('click', () => { const y = topVerse(); setSize(sizeAt + 1).then(() => keepVerse(y)); });
 
+// Line spacing, under Text size (owner, 2026-12-07).
+const SPACINGS = [1.45, 1.6, 1.72, 1.9, 2.1];
+let lhAt = 2;
+async function setSpacing(i) {
+  lhAt = Math.max(0, Math.min(SPACINGS.length - 1, i));
+  document.documentElement.style.setProperty('--lh', String(SPACINGS[lhAt]));
+  await db.meta.set('lh', lhAt);
+}
+$('#lh-down').addEventListener('click', () => { const y = topVerse(); setSpacing(lhAt - 1).then(() => keepVerse(y)); });
+$('#lh-up').addEventListener('click', () => { const y = topVerse(); setSpacing(lhAt + 1).then(() => keepVerse(y)); });
+
 // The first verse piece below the bar (a quick halving search, since books are long).
 function topIndex(y = $('#bar').getBoundingClientRect().bottom + 6) {
   if (!spans.length || $('#reader').classList.contains('hidden')) return -1;
@@ -652,7 +663,10 @@ function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
 // Keep the same verse at the top when the layout changes.
 function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
 
-const whenShort = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const whenShort = (t) => { // "7 Dec 21:10"
+  const d = new Date(t);
+  return `${d.getDate()} ${d.toLocaleString('en', { month: 'short' })} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 $('#menu-btn').addEventListener('click', () => {
   openSheet('#menu-sheet'); // first, so the menu always opens
   if (!updating) showVersion();
@@ -777,6 +791,7 @@ async function start() {
   await setNums(Boolean(await db.meta.get('nums')));
   const size = await db.meta.get('size');
   await setSize(size ?? 2);
+  await setSpacing((await db.meta.get('lh')) ?? 2);
   await loadIndex();
   await loadNames();
   if (!st.cfg) { openSetup(false); return; }

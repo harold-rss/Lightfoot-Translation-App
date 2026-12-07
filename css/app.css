@@ -8,6 +8,7 @@
   --display: Spectral, Georgia, "Times New Roman", serif;
   --body: Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
   --fs: 1.15rem;
+  --lh: 1.72;
   --bar-h: 52px;
 }
 html.dark {
@@ -58,7 +59,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .book-head h1 { font-size: 2.1rem; line-height: 1.15; margin-top: 6px; }
 .book-head .meaning { font: italic 1.05rem var(--display); color: var(--soft); margin: 6px 0 0; }
 .book-head::after { content: ""; display: block; width: 44px; height: 2px; margin: 22px auto 0; background: var(--lilac); border-radius: 2px; }
-.text { font: var(--fs)/1.72 var(--display); hyphens: auto; -webkit-hyphens: auto; }
+.text { font: var(--fs)/var(--lh) var(--display); hyphens: auto; -webkit-hyphens: auto; }
 .text p { margin: 0 0 1em; text-align: justify; text-wrap: pretty; }
 .speaker { font: 600 .72rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--lilac-ink); margin: 1.4em 0 .3em; }
 .psalm { text-align: center; font: 700 .72rem var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--lilac-ink); margin: 2.4em 0 .9em; }
@@ -144,6 +145,7 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .sizer { display: flex; gap: 6px; }
 .sizer button { min-width: 44px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-weight: 700; color: var(--lilac-ink); }
 .note-text { font: 1.08rem/1.6 var(--display); margin: 6px 0 8px; }
+.sizer svg { width: 20px; height: 20px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30;
   padding: 10px 16px; border-radius: 20px; background: var(--ink); color: var(--paper); font-size: .9rem; max-width: 90vw; text-align: center; }
@@ -208,8 +210,9 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .row.update { justify-content: flex-start; }
 .row.update svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--lilac-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* One line: Update on the left; the app version (or the update's progress) on the right. */
-.upd { margin-left: auto; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-size: .8rem; color: var(--soft); }
-.upd b { font: italic 600 .95rem var(--display); color: var(--lilac-ink); }
+.upd { margin-left: auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-size: .8rem; color: var(--soft); }
+.upd b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: italic 600 .95rem var(--display); color: var(--lilac-ink); }
+.upd span { flex: none; }
 .row.update.busy svg { animation: spin 1s linear infinite; }
 
 /* ---- poetry books: one verse per line ---- */

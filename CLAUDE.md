@@ -14,7 +14,9 @@ and the app's Sync reads that folder from `main`, read-only.
   The service worker fetches app files with `cache: 'no-cache'` so a phone never mixes an old
   page with new scripts (that broke the menu once, 2026-12-07).
 - **Name every push** in `js/version.js`: `RELEASE = {name, at}`: a short, quirky name that says
-  what the push did ("Ghost Five", "Name Tag") and its date and time (UTC+2). The menu shows it
+  what the push did ("Ghost Five", "Lines Breathe Now") and its date and time (UTC+2).
+  Names may run to about 3-4 words / 20 characters (what fits a 360px phone) for detail and quirk (owner, 2026-12-07);
+  the row cuts anything longer with "..." The menu shows it
   in the Update row so the owner sees at a glance which version the phone runs (owner, 2026-12-07).
 - The menu's Update row syncs the text, then checks `js/version.js` online and reloads into a
   newer app. The menu stays open while it runs: the icon spins and the row's right side shows
@@ -32,6 +34,7 @@ and the app's Sync reads that folder from `main`, read-only.
   Poetry books (Psalms, Proverbs, Lamentations, Song of Songs: `POETRY` in `js/app.js`)
   put each verse on its own line, left-aligned with a hanging indent (owner, 2026-12-07).
   The go-to sheet has one fixed height (72vh), whatever list it shows.
+  The menu has Text size and, under it, Line spacing (5 steps, `SPACINGS`, saved per phone).
   The menu keeps each row to one line. Update and the app version share one row: "Update" on
   the left, the release name and time on the right (owner, 2026-12-07).
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
