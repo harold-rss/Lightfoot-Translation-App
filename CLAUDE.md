@@ -26,6 +26,10 @@ and the app's Sync reads that folder from `main`, read-only.
   only when the switch is on. Exception: Psalms, 150 separate poems, each start on their
   own with a small "Psalm N" label (owner, 2026-12-07); no chapter number there.
   A psalm's title (`{h: 1}` piece, from `render.py`) stands on its own line in italics.
+  Poetry books (Psalms, Proverbs, Lamentations, Song of Songs: `POETRY` in `js/app.js`)
+  put each verse on its own line, left-aligned with a hanging indent (owner, 2026-12-07).
+  The go-to sheet has one fixed height (72vh), whatever list it shows.
+  The menu keeps each row to one line; its last row reads "App version <name>" and the time.
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
   chips "Psalms ⌄" (to the book list) and "Psalm 23 ⌄" (to the chapter grid), and a box that takes "ps 23 4", "Gen 3.14",
   "3.14" (owner, 2026-12-07: book and verse selector as one button).
@@ -33,7 +37,7 @@ and the app's Sync reads that folder from `main`, read-only.
   top, chapter scrolls to its start); tapping outside the sheet reads from there (owner, 2026-12-07).
   Jumps glide (a long way is cut to the last 1.5 screens) and a new book slides in. No popups
   (owner, 2026-12-07): attention goes to the text itself. Book: its title swells purple.
-  Chapter: a big purple number appears behind the text where it starts and fades (numbers on:
+  Chapter: a big purple number appears in front of the text where it starts and fades (owner, 2026-12-07) (numbers on:
   the chapter number swells; Psalms: the "Psalm N" label swells). The landing verse lights up.
 - The phone's Back button walks the history (`history.pushState`): a sheet is a step
   (Back closes it; Back after previewing in the go-to sheet cancels to where you were),

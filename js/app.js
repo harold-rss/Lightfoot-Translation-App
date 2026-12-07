@@ -174,7 +174,7 @@ function animScroll(y) {
     requestAnimationFrame(step);
   });
 }
-// Where a chapter starts: a big purple number appears behind the text there,
+// Where a chapter starts: a big purple number appears in front of the text there,
 // the way a printed Bible starts a chapter, and fades away (the text stays plain).
 // With numbers on, the chapter's own number swells instead. Psalms: the "Psalm N" label swells.
 function markChapter(i) {
@@ -206,12 +206,15 @@ function pulse(el) {
 }
 
 // ---------- reading ----------
+const POETRY = /^\d+-(psalms|proverbs|lamentations|song)/;
 function bookHTML(d) {
   let h = `<header class="book-head"><div class="eyebrow">${esc(d.name)}</div><h1>${esc(d.english)}</h1>`
-    + (d.page ? `<p class="meaning">${esc(d.page)}</p>` : '') + '</header><div class="text"><p>';
+    + (d.page ? `<p class="meaning">${esc(d.page)}</p>` : '') + `</header><div class="text${POETRY.test(d.file) ? ' poetry' : ''}"><p>`;
   let lastC = null;
   // Psalms are 150 separate poems: each starts on its own with a small label.
   const poems = d.file === '19-psalms';
+  // Poetry books read line by line: each verse starts on its own line (owner, 2026-12-07).
+  const poetry = POETRY.test(d.file);
   d.verses.forEach((v, i) => {
     v.s.forEach((s, k) => {
       const newPoem = poems && k === 0 && v.c !== lastC;
@@ -223,6 +226,7 @@ function bookHTML(d) {
       }
       if (s.p && !newPoem) h += '</p>' + (s.l ? `<div class="speaker">${esc(s.l)}</div>` : '') + '<p>';
       else if (s.p && s.l) h += `</p><div class="speaker">${esc(s.l)}</div><p>`;
+      if (poetry && k === 0 && !h.endsWith('<p>')) h += '</p><p>';
       let num = '';
       if (k === 0) {
         if (v.c !== lastC) num = poems ? '' : `<b class="cn">${esc(v.c)}</b>`;
@@ -648,12 +652,13 @@ function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
 // Keep the same verse at the top when the layout changes.
 function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
 
+const whenShort = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const when = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 $('#menu-btn').addEventListener('click', async () => {
   const at = await db.meta.get('syncedAt');
-  $('#sync-info').textContent = at ? `Text synced ${when(at)}` : 'Text and app';
+  $('#sync-info').textContent = at ? `synced ${whenShort(at)}` : '';
   $('#rel-name').textContent = RELEASE.name;
-  $('#rel-at').textContent = when(RELEASE.at);
+  $('#rel-at').textContent = whenShort(RELEASE.at);
   openSheet('#menu-sheet');
 });
 // Tapping outside the go-to sheet after picking a book or chapter: read from there.

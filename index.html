@@ -53,7 +53,7 @@
 
   <!-- Sheets -->
   <div id="scrim" class="scrim hidden"></div>
-  <section id="go-sheet" class="sheet hidden" aria-label="Go to">
+  <section id="go-sheet" class="sheet go-sheet hidden" aria-label="Go to">
     <div class="grip"></div>
     <form id="go-form" class="jump-form" autocomplete="off">
       <input id="go-in" placeholder="Psalm 23, Gen 3.14, or 3.14" enterkeyhint="go" aria-label="Book, chapter and verse">
@@ -80,10 +80,10 @@
     <button id="menu-names" class="row link">The names of God</button>
     <button id="menu-sync" class="row link update">
       <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
-      <span class="upd"><span>Update</span><small id="sync-info" class="soft"></small></span>
+      <span>Update</span><small id="sync-info" class="soft upd"></small>
     </button>
     <button id="menu-settings" class="row link">Connection</button>
-    <div class="release"><span id="rel-name"></span><span id="rel-at"></span></div>
+    <div class="release"><span>App version <b id="rel-name"></b></span><span id="rel-at"></span></div>
   </section>
 
   <section id="note-sheet" class="sheet hidden" aria-label="Footnote">
