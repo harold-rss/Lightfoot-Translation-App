@@ -92,14 +92,106 @@ async function file(name) {
 
 // ---------- sheets ----------
 function openSheet(id) {
+  const wasOpen = Boolean(history.state?.sheet);
   closeSheets();
   $('#scrim').classList.remove('hidden');
   $(id).classList.remove('hidden');
   $(id).scrollTop = 0;
+  if (id === '#go-sheet') go.moved = false;
+  // A sheet is a step in the phone's history, so Back closes it.
+  if (wasOpen) history.replaceState({ ...history.state, sheet: id }, '');
+  else { stamp(); history.pushState({ ...(history.state || {}), sheet: id }, ''); }
 }
+// Close a sheet without going anywhere: undo its history step.
+function dismiss() {
+  if (history.state?.sheet) history.back(); else closeSheets();
+}
+
+// ---------- the phone's Back button ----------
+// Every place you jump to is a step in the browser history:
+// {view: 'read', book, i} (i = the verse piece at the top), or {view: 'names' | 'setup'}.
+// Back walks those steps; at the first one the phone leaves the app as usual.
+function here(view = 'read') {
+  if (view !== 'read') return { view };
+  const i = window.scrollY > 40 ? Number(posVerse()?.dataset.i ?? 0) : 0;
+  return { view, book: st.file, i };
+}
+// Write the current reading place into the current step (before leaving it).
+function stamp() {
+  const s = history.state;
+  if (s?.sheet || (s?.view && s.view !== 'read')) return;
+  if (st.file && !$('#reader').classList.contains('hidden')) history.replaceState(here(), '');
+}
+// Record where we are now as a new step (or in place of the sheet's step).
+function commit(view = 'read') {
+  closeSheets();
+  const s = here(view);
+  if (history.state?.sheet) history.replaceState(s, ''); else history.pushState(s, '');
+}
+window.addEventListener('popstate', async (e) => {
+  const s = e.state || {};
+  closeSheets();
+  if (s.sheet) history.replaceState({ ...s, sheet: null }, '');
+  if (s.view === 'names') { renderNames(); return; }
+  if (s.view === 'setup') { openSetup(true); return; }
+  if (!s.book) return;
+  const away = $('#reader').classList.contains('hidden');
+  if (s.book !== st.file || away) {
+    await openBook(s.book, s.i, !away);
+    if (!away) landmark(current.english);
+  } else if (Number(posVerse()?.dataset.i ?? 0) !== s.i) {
+    if (s.i === 0) await animScroll(0); else await scrollToVerse(s.i, true);
+    updatePos();
+  }
+});
 function closeSheets() {
   document.querySelectorAll('.sheet').forEach((s) => s.classList.add('hidden'));
   $('#scrim').classList.add('hidden');
+}
+
+// ---------- motion: glide to a place, then show where you landed ----------
+const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let autoScroll = false; // true while the app itself is scrolling
+// Glide to y. A long way is cut short: it jumps to 1.5 screens before the
+// target and glides the rest, so the eye still sees the move.
+function animScroll(y) {
+  y = Math.max(0, Math.min(maxScroll(), y));
+  const start = window.scrollY;
+  if (!motionOK() || Math.abs(y - start) < 4) { window.scrollTo(0, y); lastY = y; return Promise.resolve(); }
+  const reach = window.innerHeight * 1.5;
+  const from = Math.abs(y - start) > reach ? y - Math.sign(y - start) * reach : start;
+  const dur = 520;
+  autoScroll = true;
+  return new Promise((res) => {
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; // ease in and out
+      window.scrollTo(0, from + (y - from) * e);
+      lastY = window.scrollY;
+      if (k < 1) requestAnimationFrame(step); else { autoScroll = false; res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+// A big label that pops up under the bar for a moment: "Ezra", "Psalm 23", "Ezra 5:3".
+function landmark(label) {
+  const m = $('#landmark');
+  m.textContent = label;
+  // In the middle of the text you can see, so it doesn't cover the verse at the top.
+  const top = $('#bar').offsetHeight;
+  const sheet = document.querySelector('.sheet:not(.hidden)');
+  const bottom = sheet ? sheet.getBoundingClientRect().top : window.innerHeight;
+  m.style.top = `${Math.round(top + (bottom - top) * 0.5)}px`;
+  m.classList.remove('hidden', 'go');
+  void m.offsetWidth; // restart the animation
+  m.classList.add('go');
+}
+function pulse(el) {
+  if (!el) return;
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
 }
 
 // ---------- reading ----------
@@ -152,12 +244,22 @@ let spans = [];     // the verse pieces on screen, in order
 
 const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
 
-async function openBook(name, place = null) {
+async function openBook(name, place = null, anim = false) {
   const text = await file(`${name}.json`);
   if (!text) return false;
+  const reader = $('#reader');
+  // A new book slides in: from below going forward, from above going back.
+  const moving = anim && motionOK() && st.file && name !== st.file && !reader.classList.contains('hidden');
+  const dir = st.books.findIndex((b) => b.file === name) >= st.books.findIndex((b) => b.file === st.file) ? 1 : -1;
+  let out = null;
+  if (moving) {
+    out = reader.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-28 * dir}px)` }],
+      { duration: 170, easing: 'ease-in', fill: 'forwards' });
+    await out.finished;
+  }
   current = JSON.parse(text);
   st.file = name;
-  $('#reader').innerHTML = bookHTML(current);
+  reader.innerHTML = bookHTML(current);
   spans = [...document.querySelectorAll('#reader .v')];
   $('#bar-title').textContent = current.english;
   show('#reader');
@@ -165,9 +267,16 @@ async function openBook(name, place = null) {
   const pos = place ?? ((await db.meta.get('places')) || {})[name] ?? null;
   if (pos == null || pos === 0) window.scrollTo(0, 0);
   else {
-    const el = $(`.v[data-i="${pos}"]`);
-    if (el) el.scrollIntoView({ block: 'start' });
+    scrollToVerse(pos); // exactly under the bar, the same way a jump lands
   }
+  lastY = window.scrollY;
+  $('#bar').classList.remove('away');
+  if (moving) {
+    reader.animate([{ opacity: 0, transform: `translateY(${48 * dir}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    out.cancel();
+  }
+  if (anim && (place == null || place === 0)) pulse($('#reader .book-head h1'));
   updatePos();
   return true;
 }
@@ -196,7 +305,8 @@ let lastY = 0;
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
   const bar = $('#bar');
-  if (y > lastY + 6 && y > 120) bar.classList.add('away');
+  if (autoScroll) bar.classList.remove('away');
+  else if (y > lastY + 6 && y > 120) bar.classList.add('away');
   else if (y < lastY - 6 || y < 60) bar.classList.remove('away');
   lastY = y;
   rememberPlace();
@@ -225,7 +335,7 @@ function posVerse() {
 // The bar shows "Psalms 23:4". Tapping it opens one sheet: the chapters of
 // this book; the crumbs on top (Books › Psalms › Psalm 23) step back up.
 // Or type: "ps 23 4", "Gen 3.14", "3.14", "23".
-const go = { file: null, data: null, resume: null };
+const go = { file: null, data: null, resume: null, moved: false };
 
 function chapterList(d = current) {
   const out = [];
@@ -260,7 +370,9 @@ async function pickBook(f) {
   if (f !== st.file || $('#reader').classList.contains('hidden')) {
     const saved = ((await db.meta.get('places')) || {})[f];
     if (f !== st.file && saved) resume = saved;
-    if (!(await openBook(f, 0))) return;
+    if (!(await openBook(f, 0, true))) return;
+    go.moved = true;
+    landmark(st.books.find((b) => b.file === f)?.english || '');
   }
   goChapters(f, resume);
 }
@@ -283,35 +395,50 @@ function goVerses(c) {
   const one = chapterList(go.data).length === 1;
   crumbs([{ label: go.data.english, act: 'books' }].concat(one ? [] : [{ label: chapterWord(c, go.file), act: 'chap' }]));
   const first = go.data.verses.findIndex((v) => v.c === c);
-  if (go.file === st.file && !one) scrollToVerse(first);
+  if (go.file === st.file && !one) {
+    go.moved = true;
+    landmark(chapterWord(c, go.file));
+    scrollToVerse(first, true).then((el) => {
+      pulse(el?.parentElement.previousElementSibling?.classList.contains('psalm') ? el.parentElement.previousElementSibling : null);
+      flash(first);
+    });
+  }
   $('#go-body').innerHTML = `<div class="grid">${go.data.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('')}</div>`;
   $('#go-sheet').scrollTop = 0;
 }
 // Put verse piece i just under the bar (with its "Psalm N" label at a psalm's start).
-function scrollToVerse(i) {
+async function scrollToVerse(i, anim = false) {
   const el = $(`#reader .v[data-i="${i}"]`);
   if (!el) return null;
   const para = el.parentElement;
   const label = para.firstElementChild === el && para.previousElementSibling?.classList.contains('psalm')
     ? para.previousElementSibling : null;
   // Exactly under the bar (scrollIntoView adds the page's scroll padding and lands a line low).
-  window.scrollTo(0, window.scrollY + (label || el).getBoundingClientRect().top - $('#bar').offsetHeight - 14);
-  lastY = window.scrollY;               // so the bar stays put after the jump
+  const y = window.scrollY + (label || el).getBoundingClientRect().top - $('#bar').offsetHeight - 14;
   $('#bar').classList.remove('away');
+  if (anim) await animScroll(y); else window.scrollTo(0, y);
+  lastY = window.scrollY;               // so the bar stays put after the jump
   updatePos();
   return el;
 }
-function goVerse(i) {
-  closeSheets();
-  if (!scrollToVerse(i)) return;
+// Light up a verse for a moment.
+function flash(i) {
   const all = document.querySelectorAll(`#reader .v[data-i="${i}"]`);
   all.forEach((s) => s.classList.add('flash'));
-  setTimeout(() => all.forEach((s) => s.classList.remove('flash')), 700);
+  setTimeout(() => all.forEach((s) => s.classList.remove('flash')), 900);
+}
+async function goVerse(i) {
+  closeSheets();
+  const v = current.verses[i];
+  if (v) landmark(`${current.file === '19-psalms' ? 'Psalm' : current.english} ${v.c}:${v.v}`);
+  if (!(await scrollToVerse(i, true))) return;
+  flash(i);
+  commit();
 }
 async function goTo(f, i) {
   closeSheets();
-  if (f !== st.file) await openBook(f, 0);
-  goVerse(i);
+  if (f !== st.file) { stamp(); await openBook(f, 0, true); }
+  await goVerse(i);
 }
 
 $('#book-btn').addEventListener('click', () => {
@@ -326,7 +453,7 @@ $('#go-sheet').addEventListener('click', (e) => {
   if (act === 'books') goBooks();
   else if (act === 'chap') goChapters(go.file, go.resume);
   else if (act === 'names') openNames();
-  else if (act === 'resume') { closeSheets(); openBook(go.file, go.resume); }
+  else if (act === 'resume') { closeSheets(); scrollToVerse(go.resume, true).then(() => commit()); }
   else if (b.dataset.book) pickBook(b.dataset.book);
   else if (b.dataset.c) goVerses(b.dataset.c);
   else if (b.dataset.i) goTo(go.file, Number(b.dataset.i));
@@ -426,7 +553,7 @@ $('#reader').addEventListener('click', (e) => {
   const nm = e.target.closest('.nm');
   if (nm) { openName(nm.dataset.k); return; }
   const nav = e.target.closest('[data-book]');
-  if (nav) { openBook(nav.dataset.book, 0); return; }
+  if (nav) { stamp(); openBook(nav.dataset.book, 0, true).then(() => { landmark(current.english); commit(); }); return; }
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
 });
 
@@ -452,6 +579,11 @@ function mdHTML(md) {
 }
 
 async function openNames() {
+  stamp();
+  await renderNames();
+  commit('names');
+}
+async function renderNames() {
   closeSheets();
   const md = await file('names.md');
   $('#names').innerHTML = '<button class="back" id="names-back">&larr; Back to reading</button>'
@@ -460,7 +592,7 @@ async function openNames() {
   $('#bar-pos').textContent = '';
   show('#names');
   window.scrollTo(0, 0);
-  $('#names-back').addEventListener('click', () => openBook(st.file));
+  $('#names-back').addEventListener('click', () => (history.state?.view === 'names' ? history.back() : openBook(st.file)));
 }
 $('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
@@ -517,8 +649,11 @@ $('#menu-btn').addEventListener('click', async () => {
   $('#sync-info').textContent = at ? `last ${new Date(at).toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
   openSheet('#menu-sheet');
 });
-$('#scrim').addEventListener('click', closeSheets);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheets(); });
+// Tapping outside the go-to sheet after picking a book or chapter: read from there.
+$('#scrim').addEventListener('click', () => {
+  if (!$('#go-sheet').classList.contains('hidden') && go.moved) commit(); else dismiss();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dismiss(); });
 
 // ---------- sync ----------
 async function loadIndex() {
@@ -554,7 +689,7 @@ async function runSync({ quiet = false } = {}) {
   }
 }
 $('#sync-btn').addEventListener('click', () => runSync().catch(() => {}));
-$('#menu-sync').addEventListener('click', () => { closeSheets(); runSync().catch(() => {}); });
+$('#menu-sync').addEventListener('click', () => { dismiss(); runSync().catch(() => {}); });
 
 // ---------- setup ----------
 function openSetup(cancelable) {
@@ -565,8 +700,8 @@ function openSetup(cancelable) {
   $('#setup-cancel').classList.toggle('hidden', !cancelable);
   show('#setup');
 }
-$('#menu-settings').addEventListener('click', () => openSetup(true));
-$('#setup-cancel').addEventListener('click', () => openBook(st.file));
+$('#menu-settings').addEventListener('click', () => { stamp(); openSetup(true); commit('setup'); });
+$('#setup-cancel').addEventListener('click', () => (history.state?.view === 'setup' ? history.back() : openBook(st.file)));
 $('#connect-btn').addEventListener('click', async () => {
   const repo = $('#repo-in').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
   const token = $('#token-in').value.trim();
@@ -582,6 +717,7 @@ $('#connect-btn').addEventListener('click', async () => {
     if (!st.books.length) { msg.textContent = 'Connected, but no books found yet.'; return; }
     const last = await db.meta.get('book');
     await openBook(st.books.some((b) => b.file === last) ? last : st.books[0].file);
+    history.replaceState(here(), '');
   } catch (err) {
     msg.textContent = err.message;
     msg.classList.add('err');
@@ -605,7 +741,9 @@ async function start() {
   await loadNames();
   if (!st.cfg) { openSetup(false); return; }
   const last = await db.meta.get('book');
-  if (st.books.length) await openBook(st.books.some((b) => b.file === last) ? last : st.books[0].file);
-  else openSetup(false);
+  if (st.books.length) {
+    await openBook(st.books.some((b) => b.file === last) ? last : st.books[0].file);
+    history.replaceState(here(), '');
+  } else openSetup(false);
 }
 start();

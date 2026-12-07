@@ -72,6 +72,7 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .fn { font: 700 .62em var(--body); color: var(--lilac-ink); vertical-align: .6em; padding: 0 .15em; cursor: pointer; }
 .v { scroll-margin-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 12px); border-radius: 3px; transition: background 1.6s; }
 .v.flash { background: var(--lilac-soft); transition: none; }
+.book-head h1, .psalm { transform-origin: center; }
 /* Names of God: quietly tappable */
 .nm { cursor: pointer; text-decoration: underline dotted var(--lilac); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 .nm:active { background: var(--lilac-soft); border-radius: 3px; }
@@ -182,3 +183,22 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .crumbs .chip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .crumbs b { font-weight: 600; }
 .resume { margin-bottom: 12px; }
+
+/* ---- landing: where a jump arrived ---- */
+.landmark { position: fixed; z-index: 22; left: 50%; top: 40%; margin-top: -1.2em;
+  padding: 6px 20px; border-radius: 16px; background: var(--card); color: var(--lilac-ink); white-space: nowrap;
+  font: 600 1.7rem var(--display); box-shadow: 0 6px 22px rgba(var(--shade), .22); pointer-events: none; opacity: 0;
+  transform: translateX(-50%); }
+.landmark.go { animation: land 1.5s ease forwards; }
+@keyframes land {
+  0% { opacity: 0; transform: translateX(-50%) scale(.6); }
+  16% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  28% { transform: translateX(-50%) scale(1); }
+  72% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(.96); }
+}
+.pulse { animation: pulse 1s .15s ease-in-out; }
+@keyframes pulse { 40% { transform: scale(1.18); color: var(--lilac-ink); } }
+.psalm.pulse { animation-name: pulse-psalm; }
+@keyframes pulse-psalm { 40% { transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .landmark.go, .pulse { animation-duration: .01s; } }
