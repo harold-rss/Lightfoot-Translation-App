@@ -22,8 +22,10 @@ and the app's Sync reads that folder from `main`, read-only.
   own with a small "Psalm N" label (owner, 2026-12-07); no chapter number there.
   A psalm's title (`{h: 1}` piece, from `render.py`) stands on its own line in italics.
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
-  crumbs Books › Book › Chapter to step back, and a box that takes "ps 23 4", "Gen 3.14",
-  "3.14" (owner, 2026-12-07: book and verse selector as one button). Footnote markers are small raised numbers.
+  chips "Psalms ⌄" (to the book list) and "Psalm 23 ⌄" (to the chapter grid), and a box that takes "ps 23 4", "Gen 3.14",
+  "3.14" (owner, 2026-12-07: book and verse selector as one button).
+  Picking a book or chapter moves the reader behind the sheet at once (book opens at its
+  top, chapter scrolls to its start); tapping outside the sheet reads from there (owner, 2026-12-07). Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.
 
 ## Data format (`output/app/NN-book.json`)

@@ -225,7 +225,7 @@ function posVerse() {
 // The bar shows "Psalms 23:4". Tapping it opens one sheet: the chapters of
 // this book; the crumbs on top (Books › Psalms › Psalm 23) step back up.
 // Or type: "ps 23 4", "Gen 3.14", "3.14", "23".
-const go = { file: null, data: null };
+const go = { file: null, data: null, resume: null };
 
 function chapterList(d = current) {
   const out = [];
@@ -237,9 +237,13 @@ async function bookData(f) {
   const t = await file(`${f}.json`);
   return t ? JSON.parse(t) : null;
 }
+// The sheet's header: chips with a chevron, one per level ("Psalms ⌄", "Psalm 23 ⌄").
+// A chip steps back up to that level's list.
+const CHEV = '<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>';
 function crumbs(parts) {
-  $('#go-crumbs').innerHTML = parts.map((p, k) => (k === parts.length - 1 ? `<b>${esc(p.label)}</b>`
-    : `<button type="button" data-act="${p.act}">${esc(p.label)}</button><span class="sep">›</span>`)).join('');
+  $('#go-crumbs').innerHTML = parts.map((p) => (p.act
+    ? `<button type="button" class="chip" data-act="${p.act}">${esc(p.label)}${CHEV}</button>`
+    : `<b>${esc(p.label)}</b>`)).join('');
 }
 function goBooks() {
   crumbs([{ label: 'Books' }]);
@@ -249,31 +253,44 @@ function goBooks() {
       + `<span class="en">${esc(b.english)}</span><span class="he">${esc(b.name)}</span></button></li>`).join('') + '</ul>';
   $('#go-body .cur')?.scrollIntoView({ block: 'center' });
 }
-async function goChapters(f) {
+// Picking a book opens it behind the sheet, at its top. Tap outside the sheet
+// to start reading there; the old place in that book is offered as "resume".
+async function pickBook(f) {
+  let resume = null;
+  if (f !== st.file || $('#reader').classList.contains('hidden')) {
+    const saved = ((await db.meta.get('places')) || {})[f];
+    if (f !== st.file && saved) resume = saved;
+    if (!(await openBook(f, 0))) return;
+  }
+  goChapters(f, resume);
+}
+async function goChapters(f, resume = null) {
   const d = await bookData(f);
   if (!d) return;
   go.file = f;
   go.data = d;
+  go.resume = resume;
   const chs = chapterList(d);
   if (chs.length === 1) { goVerses(chs[0].c); return; }
-  crumbs([{ label: 'Books', act: 'books' }, { label: d.english }]);
+  crumbs([{ label: d.english, act: 'books' }]);
   const curC = f === st.file ? current.verses[Number(posVerse()?.dataset.i ?? 0)].c : null;
-  $('#go-body').innerHTML = (f !== st.file ? `<button class="names-link resume" data-act="resume">Open ${esc(d.english)} where you left off</button>` : '')
+  $('#go-body').innerHTML = (resume ? `<button class="names-link resume" data-act="resume">Back to where you left off in ${esc(d.english)}</button>` : '')
     + `<div class="grid">${chs.map((ch) => `<button data-c="${esc(ch.c)}" class="${ch.c === curC ? 'cur' : ''}">${esc(ch.c)}</button>`).join('')}</div>`;
   $('#go-body .cur')?.scrollIntoView({ block: 'center' });
 }
+// Picking a chapter moves the reader to it behind the sheet; the sheet shows its verses.
 function goVerses(c) {
   const one = chapterList(go.data).length === 1;
-  crumbs([{ label: 'Books', act: 'books' }].concat(one ? [{ label: go.data.english }]
-    : [{ label: go.data.english, act: 'chap' }, { label: chapterWord(c, go.file) }]));
+  crumbs([{ label: go.data.english, act: 'books' }].concat(one ? [] : [{ label: chapterWord(c, go.file), act: 'chap' }]));
+  const first = go.data.verses.findIndex((v) => v.c === c);
+  if (go.file === st.file && !one) scrollToVerse(first);
   $('#go-body').innerHTML = `<div class="grid">${go.data.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('')}</div>`;
   $('#go-sheet').scrollTop = 0;
 }
-function goVerse(i) {
-  closeSheets();
+// Put verse piece i just under the bar (with its "Psalm N" label at a psalm's start).
+function scrollToVerse(i) {
   const el = $(`#reader .v[data-i="${i}"]`);
-  if (!el) return;
-  // At the start of a psalm, show its "Psalm N" label too.
+  if (!el) return null;
   const para = el.parentElement;
   const label = para.firstElementChild === el && para.previousElementSibling?.classList.contains('psalm')
     ? para.previousElementSibling : null;
@@ -282,6 +299,11 @@ function goVerse(i) {
   lastY = window.scrollY;               // so the bar stays put after the jump
   $('#bar').classList.remove('away');
   updatePos();
+  return el;
+}
+function goVerse(i) {
+  closeSheets();
+  if (!scrollToVerse(i)) return;
   const all = document.querySelectorAll(`#reader .v[data-i="${i}"]`);
   all.forEach((s) => s.classList.add('flash'));
   setTimeout(() => all.forEach((s) => s.classList.remove('flash')), 700);
@@ -302,10 +324,10 @@ $('#go-sheet').addEventListener('click', (e) => {
   if (!b || b.closest('form')) return;
   const act = b.dataset.act;
   if (act === 'books') goBooks();
-  else if (act === 'chap') goChapters(go.file);
+  else if (act === 'chap') goChapters(go.file, go.resume);
   else if (act === 'names') openNames();
-  else if (act === 'resume') { closeSheets(); openBook(go.file); }
-  else if (b.dataset.book) goChapters(b.dataset.book);
+  else if (act === 'resume') { closeSheets(); openBook(go.file, go.resume); }
+  else if (b.dataset.book) pickBook(b.dataset.book);
   else if (b.dataset.c) goVerses(b.dataset.c);
   else if (b.dataset.i) goTo(go.file, Number(b.dataset.i));
 });
@@ -331,7 +353,7 @@ $('#go-form').addEventListener('submit', async (e) => {
     f = b.file;
   }
   $('#go-in').blur();
-  if (!q.c) { goChapters(f); return; }
+  if (!q.c) { pickBook(f); return; }
   const d = await bookData(f);
   const i = d.verses.findIndex((v) => v.c === q.c && (!q.v || v.v === q.v));
   if (i < 0) { toast(`No ${q.c}${q.v ? `:${q.v}` : ''} in ${d.english}`); return; }
