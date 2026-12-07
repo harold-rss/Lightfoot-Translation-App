@@ -3,6 +3,7 @@
 
 import { db } from './db.js';
 import { sync } from './sync.js';
+import { RELEASE } from './version.js';
 
 const $ = (s) => document.querySelector(s);
 const DEFAULT_REPO = 'harold-rss/Lightfoot-Translation';
@@ -647,9 +648,12 @@ function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
 // Keep the same verse at the top when the layout changes.
 function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
 
+const when = (t) => new Date(t).toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 $('#menu-btn').addEventListener('click', async () => {
   const at = await db.meta.get('syncedAt');
-  $('#sync-info').textContent = at ? `last ${new Date(at).toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+  $('#sync-info').textContent = at ? `Text synced ${when(at)}` : 'Text and app';
+  $('#rel-name').textContent = RELEASE.name;
+  $('#rel-at').textContent = when(RELEASE.at);
   openSheet('#menu-sheet');
 });
 // Tapping outside the go-to sheet after picking a book or chapter: read from there.
@@ -668,7 +672,6 @@ async function loadIndex() {
 async function runSync({ quiet = false } = {}) {
   if (st.syncing || !st.cfg) return;
   st.syncing = true;
-  $('#sync-btn').classList.add('spin');
   try {
     const res = await sync(st.cfg, (n, total) => { if (total > 1) toast(`Downloading ${n} of ${total}`, 60000); });
     await db.meta.set('syncedAt', Date.now());
@@ -688,11 +691,24 @@ async function runSync({ quiet = false } = {}) {
     throw err;
   } finally {
     st.syncing = false;
-    $('#sync-btn').classList.remove('spin');
   }
 }
-$('#sync-btn').addEventListener('click', () => runSync().catch(() => {}));
-$('#menu-sync').addEventListener('click', () => { dismiss(); runSync().catch(() => {}); });
+// Update: the text from the translation repo, then the app itself. If a newer
+// app is online (its release name differs from this one's), reload into it.
+async function update() {
+  try { await runSync(); } catch (e) { return; }
+  try {
+    const src = await (await fetch(`js/version.js?${Date.now()}`, { cache: 'no-store' })).text();
+    const name = src.match(/name: '([^']*)'/)?.[1];
+    if (name && name !== RELEASE.name) {
+      toast(`New app: ${name}`);
+      const reg = await navigator.serviceWorker?.getRegistration();
+      await reg?.update().catch(() => {});
+      setTimeout(() => location.reload(), 900);
+    }
+  } catch (e) { /* offline: keep this version */ }
+}
+$('#menu-sync').addEventListener('click', () => { dismiss(); update(); });
 
 // ---------- setup ----------
 function openSetup(cancelable) {

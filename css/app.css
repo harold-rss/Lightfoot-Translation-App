@@ -204,3 +204,12 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 @keyframes pulse-cn { 40% { transform: scale(1.8); } }
 @media (prefers-reduced-motion: reduce) { .ghost, .pulse { animation-duration: .01s; } }
+
+/* ---- menu: update row and the release tag ---- */
+.row.update { justify-content: flex-start; }
+.row.update svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--lilac-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.upd { display: flex; flex-direction: column; line-height: 1.3; }
+.upd small { font-size: .8rem; }
+.release { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 2px 2px;
+  font-size: .8rem; color: var(--soft); }
+.release span:first-child { font: italic 600 .95rem var(--display); color: var(--lilac-ink); }

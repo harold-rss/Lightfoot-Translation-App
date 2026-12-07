@@ -11,6 +11,11 @@ and the app's Sync reads that folder from `main`, read-only.
 - Harold is learning: explain changes in plain language. Times are UTC+2.
 - Personal repo: Claude may merge its own branches into `main`.
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
+- **Name every push** in `js/version.js`: `RELEASE = {name, at}`: a short, quirky name that says
+  what the push did ("Ghost Five", "Name Tag") and its date and time (UTC+2). The menu shows it
+  at the bottom so the owner sees at a glance which version the phone runs (owner, 2026-12-07).
+- The menu's Update row syncs the text, then checks `js/version.js` online and reloads into a
+  newer app. There is no sync button in the top bar.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
   (charcoal grey with beige text, owner's request 2026-12-06), switched in the menu.
   Colours live only in the CSS variables at the top of `css/app.css`.

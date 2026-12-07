@@ -22,9 +22,6 @@
       <span id="bar-title">Lightfoot</span><span id="bar-pos" class="bar-pos hidden"></span>
       <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
     </button>
-    <button id="sync-btn" class="icon-btn" aria-label="Sync">
-      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
-    </button>
     <button id="menu-btn" class="icon-btn" aria-label="Menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -81,8 +78,12 @@
       <span class="sizer"><button id="size-down" aria-label="Smaller">A&minus;</button><button id="size-up" aria-label="Larger">A+</button></span>
     </div>
     <button id="menu-names" class="row link">The names of God</button>
-    <button id="menu-sync" class="row link"><span>Sync</span><span id="sync-info" class="soft"></span></button>
+    <button id="menu-sync" class="row link update">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
+      <span class="upd"><span>Update</span><small id="sync-info" class="soft"></small></span>
+    </button>
     <button id="menu-settings" class="row link">Connection</button>
+    <div class="release"><span id="rel-name"></span><span id="rel-at"></span></div>
   </section>
 
   <section id="note-sheet" class="sheet hidden" aria-label="Footnote">
