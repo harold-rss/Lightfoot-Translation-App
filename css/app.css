@@ -59,6 +59,10 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .text { font: var(--fs)/1.72 var(--display); hyphens: auto; -webkit-hyphens: auto; }
 .text p { margin: 0 0 1em; text-align: justify; text-wrap: pretty; }
 .speaker { font: 600 .72rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--lilac-ink); margin: 1.4em 0 .3em; }
+.psalm { text-align: center; font: 700 .72rem var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--lilac-ink); margin: 2.4em 0 .9em; }
+.psalm::before { content: ""; display: block; width: 28px; height: 1px; margin: 0 auto 1.1em; background: var(--lilac); }
+.text > .psalm:first-child { margin-top: 0; }
+.text > .psalm:first-child::before { display: none; }
 .cn, .vn { display: none; }
 body.nums .cn { display: inline; font: 700 1.05em var(--display); color: var(--lilac-ink); margin-right: .3em; }
 body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone); vertical-align: .55em; margin-right: .2em; }

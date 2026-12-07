@@ -18,7 +18,8 @@ and the app's Sync reads that folder from `main`, read-only.
   (the bold terms). Words there that are not names of God are listed in `NOT_NAMES`
   in `js/app.js`; `ONLY_IN` limits a name to some books (Elah: Ezra, Daniel).
 - The text stays plain (the owner's decision): no headings; chapter and verse numbers
-  only when the switch is on. Footnote markers are small raised numbers.
+  only when the switch is on. Exception: Psalms, 150 separate poems, each start on their
+  own with a small "Psalm N" label (owner, 2026-12-07); no chapter number there. Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.
 
 ## Data format (`output/app/NN-book.json`)

@@ -107,19 +107,25 @@ function bookHTML(d) {
   let h = `<header class="book-head"><div class="eyebrow">${esc(d.name)}</div><h1>${esc(d.english)}</h1>`
     + (d.page ? `<p class="meaning">${esc(d.page)}</p>` : '') + '</header><div class="text"><p>';
   let lastC = null;
+  // Psalms are 150 separate poems: each starts on its own with a small label.
+  const poems = d.file === '19-psalms';
   d.verses.forEach((v, i) => {
     v.s.forEach((s, k) => {
-      if (s.p) h += '</p>' + (s.l ? `<div class="speaker">${esc(s.l)}</div>` : '') + '<p>';
+      const newPoem = poems && k === 0 && v.c !== lastC;
+      if (newPoem) h += `</p><div class="psalm" id="psalm-${esc(v.c)}">Psalm ${esc(v.c)}</div><p>`;
+      if (s.p && !newPoem) h += '</p>' + (s.l ? `<div class="speaker">${esc(s.l)}</div>` : '') + '<p>';
+      else if (s.p && s.l) h += `</p><div class="speaker">${esc(s.l)}</div><p>`;
       let num = '';
       if (k === 0) {
-        num = v.c !== lastC ? `<b class="cn">${esc(v.c)}</b>` : `<sup class="vn">${esc(v.v)}</sup>`;
+        if (v.c !== lastC) num = poems ? '' : `<b class="cn">${esc(v.c)}</b>`;
+        else num = `<sup class="vn">${esc(v.v)}</sup>`;
         lastC = v.c;
       }
       h += `<span class="v" data-i="${i}" data-c="${esc(v.c)}">${num}${fmt(s.t)}</span> `;
     });
   });
   h += '</p></div>';
-  h = h.replace(/<p>\s*<\/p>/g, '');
+  h = h.replace(/\s+<\/p>/g, '</p>').replace(/<p><\/p>/g, ''); // a trailing space would justify the last line
   if (d.notes.length) {
     h += '<section class="notes"><h2>Notes</h2><ol>' + d.notes.map((n, i) => {
       const m = n.match(/^([^:]+ \d+:\d+(?:[-–]\d+)?): (.*)$/s);
