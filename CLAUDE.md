@@ -63,6 +63,9 @@ and the app's Sync reads that folder from `main`, read-only.
 `{file, english, name, page, verses: [{c, v, s: [{t} | {p: 1, l: label|null, t}]}], notes: ["Genesis 18:22: ..."]}`
 `s` are the verse's pieces; `p` starts a new paragraph (who speaks), `l` its label.
 Footnote markers sit in the text as `[^n]`, `n` counting from 1 per book.
+- Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
+  while the sheet's list is at the top; past a third of its height or a flick closes it, else it springs back.
+  Put `data-noswipe` on anything inside a sheet that needs vertical drags of its own.
 
 ## Layout
 ```
