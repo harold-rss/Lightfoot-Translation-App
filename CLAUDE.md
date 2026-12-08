@@ -24,6 +24,9 @@ and the app's Sync reads that folder from `main`, read-only.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
   (charcoal grey with beige text, owner's request 2026-12-06), switched in the menu.
   Colours live only in the CSS variables at the top of `css/app.css`.
+- Style: clay (owner, 2026-12-08): puffy raised shapes, a purple pill for the go-to button, the text on one
+  raised paper card, inset fields and switches. Shadows are the `--clay-*` variables; the "Clay style" block
+  at the end of `css/app.css` places them.
 - Names of God in the text are tappable; their meanings come from `names.md`
   (the bold terms). Words there that are not names of God are listed in `NOT_NAMES`
   in `js/app.js`; `ONLY_IN` limits a name to some books (Elah: Ezra, Daniel).

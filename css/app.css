@@ -10,12 +10,22 @@
   --fs: 1.15rem;
   --lh: 1.72;
   --bar-h: 52px;
+  /* Clay (owner, 2026-12-08): puffy raised surfaces. tint = shadow colour, hi = top light, rim = bottom lip. */
+  --clay-tint: 91, 71, 150; --clay-hi: rgba(255, 255, 255, .6); --clay-lo: rgba(47, 44, 51, .16);
+  --clay-rim: #E6E0F2; --clay-well: rgba(91, 71, 150, .10); --on-accent: #FFFEFB;
+  --clay-card: 0 12px 24px rgba(var(--clay-tint), .14), inset 0 -6px 0 var(--clay-rim), inset 0 3px 0 var(--clay-hi);
+  --clay-btn: 0 6px 14px rgba(var(--clay-tint), .26), inset 0 -4px 0 var(--clay-lo), inset 0 3px 0 var(--clay-hi);
+  --clay-tile: 0 5px 10px rgba(var(--clay-tint), .16), inset 0 -3px 0 rgba(var(--clay-tint), .14), inset 0 2px 0 var(--clay-hi);
+  --clay-press: 0 2px 5px rgba(var(--clay-tint), .18), inset 0 -1px 0 var(--clay-lo), inset 0 2px 0 var(--clay-hi);
+  --clay-in: inset 0 3px 7px var(--clay-well), inset 0 -2px 0 var(--clay-hi);
 }
 html.dark {
   --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #E9E0CF; --soft: #A8A092;
   --line: #45444A; --stone: #7F786E;
   --lilac: #9F8FD6; --lilac-ink: #C4B7F0; --lilac-soft: #433C58;
   --bar-bg: rgba(42, 42, 45, .94); --accent: #6E5BB4; --err: #E39A9A; --shade: 0, 0, 0;
+  --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
+  --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -221,3 +231,58 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 /* ---- go-to sheet: one fixed height, whatever it shows (owner, 2026-12-07) ---- */
 .sheet.go-sheet { height: 72vh; max-height: 72vh; }
 .text.poetry .ptitle { padding-left: 0; text-indent: 0; }
+
+/* ==== Clay style (owner, 2026-12-08): the whole app in puffy, raised clay shapes.
+   Shadows live in the --clay-* variables at the top; this block only places them. ==== */
+.bar { border-bottom: 0; box-shadow: 0 6px 16px rgba(var(--clay-tint), .08); padding-right: 12px; }
+.book-btn { flex: 0 1 auto; margin-right: auto; padding: 8px 12px 8px 16px; border-radius: 20px;
+  background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); transition: transform .1s, box-shadow .1s; }
+.book-btn svg { stroke: var(--on-accent); }
+.book-btn .bar-pos { background: rgba(255, 255, 255, .2); color: var(--on-accent); }
+.icon-btn { width: 40px; height: 40px; border-radius: 14px; background: var(--lilac-soft); box-shadow: var(--clay-tile); }
+.icon-btn svg { stroke: var(--lilac-ink); }
+.book-btn:active, .icon-btn:active, .nav button:active, .grid button:active, .sizer button:active,
+.names-link:active, .primary:active, .jump-form .go:active, .crumbs .chip:active {
+  transform: translateY(2px); box-shadow: var(--clay-press); }
+
+/* reading text on one raised paper card */
+.reader { padding-left: 14px; padding-right: 14px; }
+.reader .text { background: var(--paper); border-radius: 28px; padding: 24px 20px 14px; box-shadow: var(--clay-card); }
+.book-head::after { width: 54px; height: 6px; border-radius: 3px; box-shadow: inset 0 2px 0 var(--clay-hi); }
+.v.flash { border-radius: 6px; }
+
+.notes { border-top: 0; margin-top: 26px; padding: 20px 20px 12px; background: var(--card); border-radius: 24px; box-shadow: var(--clay-card); }
+.nav { gap: 12px; }
+.nav button { border: 0; border-radius: 22px; background: var(--card); box-shadow: var(--clay-card); padding: 16px 16px 18px; transition: transform .1s, box-shadow .1s; }
+
+/* pages */
+.back { padding: 8px 14px; margin-left: 0; border-radius: 16px; background: var(--lilac-soft); box-shadow: var(--clay-tile); }
+.setup input, .jump-form input { border: 0; border-radius: 16px; background: var(--bg); box-shadow: var(--clay-in); }
+.setup input:focus, .jump-form input:focus { box-shadow: var(--clay-in), 0 0 0 2px var(--lilac); }
+.primary, .jump-form .go { border-radius: 18px; color: var(--on-accent); box-shadow: var(--clay-btn); transition: transform .1s, box-shadow .1s; }
+
+/* sheets: a big soft lump rising from the bottom */
+.sheet { border-radius: 30px 30px 0 0; background: var(--card); box-shadow: 0 -12px 30px rgba(var(--clay-tint), .18), inset 0 3px 0 var(--clay-hi); }
+.grip { width: 44px; height: 6px; border-radius: 3px; background: var(--lilac-soft); box-shadow: inset 0 -2px 0 rgba(var(--clay-tint), .12); }
+.names-link { border-radius: 18px; box-shadow: var(--clay-tile); padding: 14px 16px; }
+.books button { border-radius: 14px; padding: 12px 10px; border-bottom-color: transparent; }
+.books li + li button { box-shadow: inset 0 1px 0 var(--line); }
+.books button.cur, .books button:active { background: var(--lilac-soft); box-shadow: var(--clay-tile); }
+.grid { gap: 10px; }
+.grid button { border: 0; border-radius: 16px; background: var(--paper); box-shadow: var(--clay-tile); transition: transform .1s, box-shadow .1s; }
+.grid button.cur { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
+.crumbs .chip { border-radius: 16px; padding: 5px 10px 5px 14px; box-shadow: var(--clay-tile); transition: transform .1s, box-shadow .1s; }
+
+/* menu controls */
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--bg); box-shadow: var(--clay-in); }
+.switch i { top: 4px; left: 4px; width: 24px; height: 24px; background: var(--paper);
+  box-shadow: 0 3px 6px rgba(var(--clay-tint), .25), inset 0 -2px 0 var(--clay-lo), inset 0 2px 0 var(--clay-hi); }
+.switch[aria-checked="true"] { background: var(--lilac); }
+.switch[aria-checked="true"] i { left: 24px; }
+.sizer { gap: 8px; }
+.sizer button { border: 0; border-radius: 14px; background: var(--lilac-soft); box-shadow: var(--clay-tile); transition: transform .1s, box-shadow .1s; }
+
+.toast { border-radius: 22px; background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
+.thumb { width: 12px; border-radius: 7px; box-shadow: 0 3px 8px rgba(var(--clay-tint), .3), inset 0 -3px 0 var(--clay-lo), inset 0 2px 0 var(--clay-hi); }
+.bubble { border-radius: 18px; background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
+@media (prefers-reduced-motion: reduce) { .book-btn, .nav button, .grid button, .sizer button, .crumbs .chip { transition: none; } }
