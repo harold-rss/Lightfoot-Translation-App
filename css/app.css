@@ -286,3 +286,16 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .thumb { width: 12px; border-radius: 7px; box-shadow: 0 3px 8px rgba(var(--clay-tint), .3), inset 0 -3px 0 var(--clay-lo), inset 0 2px 0 var(--clay-hi); }
 .bubble { border-radius: 18px; background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
 @media (prefers-reduced-motion: reduce) { .book-btn, .nav button, .grid button, .sizer button, .crumbs .chip { transition: none; } }
+
+/* Copy bar: long-press (or select) text in the reader, then copy the whole verse(s) or just the selection. */
+.copybar { position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 25;
+  display: flex; gap: 8px; padding: 7px; border-radius: 24px; background: var(--paper); box-shadow: var(--clay-card); }
+.copybar button { border: 0; padding: 9px 15px; border-radius: 18px; font-weight: 700; white-space: nowrap;
+  background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); transition: transform .1s, box-shadow .1s; }
+.copybar button[data-copy="text"] { background: var(--lilac-soft); color: var(--lilac-ink); box-shadow: var(--clay-tile); }
+.copybar button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
+
+/* Theme picker: Light / Dark / System, three small clay buttons; the chosen one is purple. */
+.seg button { min-width: 0; padding: 7px 11px; font-size: .86rem; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
+

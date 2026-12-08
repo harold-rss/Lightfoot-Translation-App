@@ -479,6 +479,13 @@ function findBook(key) {
 }
 $('#go-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  // Go with an empty box: read from the book, chapter or verse picked in the sheet
+  // (the reader is already there, behind it). Nothing picked yet: stay where you were.
+  if (!$('#go-in').value.trim()) {
+    $('#go-in').blur();
+    if (go.moved) commit(); else dismiss();
+    return;
+  }
   const q = parseGo($('#go-in').value);
   if (!q) return;
   let f = go.file || st.file;
@@ -565,6 +572,77 @@ $('#reader').addEventListener('click', (e) => {
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
 });
 
+// ---------- copy: long-press a verse (or select text), then copy ----------
+// A long press selects a word, as on any phone; drag the handles to take more.
+// While text in the reader is selected, the copy bar shows: "Copy verse" takes the
+// whole verse(s) the selection touches, "Copy text" just what is selected. Both
+// end with the reference, e.g. "Psalms 23:4-6 (Lightfoot Translation)".
+const plain = (t) => t.replace(/\[\^\d+\]/g, '').replace(/\s+/g, ' ').trim();
+function selRange() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount || $('#reader').classList.contains('hidden')) return null;
+  const r = sel.getRangeAt(0);
+  return $('#reader').contains(r.commonAncestorContainer) ? r : null;
+}
+function selVerses(r) {
+  const idx = [...document.querySelectorAll('#reader .v')].filter((s) => r.intersectsNode(s)).map((s) => Number(s.dataset.i));
+  return idx.length ? [Math.min(...idx), Math.max(...idx)] : null;
+}
+function refOf(a, b) {
+  const va = current.verses[a];
+  const vb = current.verses[b];
+  const end = a === b || (va.c === vb.c && va.v === vb.v) ? '' : va.c === vb.c ? `-${vb.v}` : `-${vb.c}:${vb.v}`;
+  return `${current.english} ${va.c}:${va.v}${end} (Lightfoot Translation)`;
+}
+function verseText(a, b) {
+  const out = [];
+  for (let i = a; i <= b; i++) {
+    const t = plain(current.verses[i].s.map((s) => s.t).join(' '));
+    if (t && out[out.length - 1] !== t) out.push(t);
+  }
+  return out.join(POETRY.test(current.file) ? '\n' : ' ');
+}
+// The selected words without verse/chapter numbers, footnote marks or speaker labels.
+function selText(r) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:normal';
+  box.append(r.cloneContents());
+  box.querySelectorAll('.vn, .cn, .fn, .psalm, .speaker').forEach((n) => n.remove());
+  document.body.append(box);
+  const t = box.innerText.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  box.remove();
+  return t;
+}
+let copyQueued = false;
+document.addEventListener('selectionchange', () => {
+  if (copyQueued) return;
+  copyQueued = true;
+  requestAnimationFrame(() => {
+    copyQueued = false;
+    const r = selRange();
+    $('#copybar').classList.toggle('hidden', !(r && selVerses(r)));
+  });
+});
+// Keep the selection when the bar is tapped (a tap elsewhere would clear it first).
+$('#copybar').addEventListener('pointerdown', (e) => e.preventDefault());
+$('#copybar').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  const r = selRange();
+  if (!b || !r || !current) return;
+  const vs = selVerses(r);
+  if (!vs) return;
+  const body = b.dataset.copy === 'verse' ? verseText(vs[0], vs[1]) : selText(r);
+  const ref = refOf(vs[0], vs[1]);
+  try {
+    await navigator.clipboard.writeText(`${body}\n${ref}`);
+    toast(`Copied ${ref.replace(' (Lightfoot Translation)', '')}`, 1600);
+  } catch {
+    toast('Could not copy');
+  }
+  window.getSelection().removeAllRanges();
+  $('#copybar').classList.add('hidden');
+});
+
 // ---------- names page ----------
 function mdHTML(md) {
   const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
@@ -616,16 +694,28 @@ $('#nums-toggle').addEventListener('click', () => {
   setNums(!document.body.classList.contains('nums')).then(() => keepVerse(y));
 });
 
-// Dark mode: charcoal grey with beige text. Kept in localStorage too, so the
-// page starts dark before anything else loads (no white flash).
-function setDark(on) {
+// Theme: Light, Dark (charcoal grey with beige text) or System (follows the phone's
+// own light/dark setting, and changes with it). Kept in localStorage so the page
+// starts in the right colours before anything else loads (no white flash).
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+function savedTheme() {
+  try {
+    if (['light', 'dark', 'system'].includes(localStorage.theme)) return localStorage.theme;
+    if (localStorage.dark === '1') return 'dark';   // the old Dark mode switch
+    if (localStorage.dark === '0') return 'light';
+  } catch (e) { /* private mode */ }
+  return 'system';
+}
+function setTheme(t) {
+  const on = t === 'dark' || (t === 'system' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', on);
-  $('#dark-toggle').setAttribute('aria-checked', String(on));
-  try { localStorage.dark = on ? '1' : '0'; } catch (e) { /* private mode */ }
+  document.querySelectorAll('#theme-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
+  try { localStorage.theme = t; } catch (e) { /* private mode */ }
   $('#theme-color').content = on ? '#2A2A2D' : '#EFEAE1';
   document.querySelector('meta[name="color-scheme"]').content = on ? 'dark' : 'light';
 }
-$('#dark-toggle').addEventListener('click', () => setDark(!document.documentElement.classList.contains('dark')));
+$('#theme-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.theme); });
+darkQuery.addEventListener('change', () => { if (savedTheme() === 'system') setTheme('system'); });
 
 let sizeAt = 2;
 async function setSize(i) {
@@ -785,9 +875,7 @@ async function start() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const cfg = await db.meta.get('cfg');
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
-  let dark = false;
-  try { dark = localStorage.dark === '1'; } catch (e) { /* private mode */ }
-  setDark(dark);
+  setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
   const size = await db.meta.get('size');
   await setSize(size ?? 2);
