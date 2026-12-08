@@ -4,6 +4,7 @@
 import { db } from './db.js';
 import { sync } from './sync.js';
 import { RELEASE } from './version.js';
+import { swipeToClose } from './swipe.js';
 
 const $ = (s) => document.querySelector(s);
 const DEFAULT_REPO = 'harold-rss/Lightfoot-Translation';
@@ -765,6 +766,10 @@ $('#menu-btn').addEventListener('click', () => {
 $('#scrim').addEventListener('click', () => {
   if (!$('#go-sheet').classList.contains('hidden') && go.moved) commit(); else dismiss();
 });
+// Swipe any sheet down to close it, the same as tapping outside it.
+document.querySelectorAll('.sheet').forEach((sh) => swipeToClose(sh, () => {
+  if (sh.id === 'go-sheet' && go.moved) commit(); else dismiss();
+}));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dismiss(); });
 
 // ---------- sync ----------
