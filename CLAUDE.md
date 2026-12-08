@@ -22,7 +22,11 @@ and the app's Sync reads that folder from `main`, read-only.
   newer app. The menu stays open while it runs: the icon spins and the row's right side shows
   the progress, then the version again (owner, 2026-12-07). There is no sync button in the top bar.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
-  (charcoal grey with beige text, owner's request 2026-12-06), switched in the menu.
+  (charcoal grey with beige text, owner's request 2026-12-06), picked in the menu's Theme row:
+  Light / Dark / System (System follows the phone's setting live; `localStorage.theme`, owner 2026-12-08).
+- Copy (owner, 2026-12-08): long-press (select) text in the reader and a copy bar shows: "Copy verse" takes
+  the whole verse(s) the selection touches, "Copy text" just the selection; both end with the reference.
+- An empty go-to box: Go reads from the book/chapter picked in the sheet (or stays put if none was picked).
   Colours live only in the CSS variables at the top of `css/app.css`.
 - Style: clay (owner, 2026-12-08): puffy raised shapes, a purple pill for the go-to button, the text on one
   raised paper card, inset fields and switches. Shadows are the `--clay-*` variables; the "Clay style" block
