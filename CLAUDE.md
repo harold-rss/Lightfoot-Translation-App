@@ -24,8 +24,11 @@ and the app's Sync reads that folder from `main`, read-only.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
   (charcoal grey with beige text, owner's request 2026-12-06), picked in the menu's Theme row:
   Light / Dark / System (System follows the phone's setting live; `localStorage.theme`, owner 2026-12-08).
-- Copy (owner, 2026-12-08): long-press (select) text in the reader and a copy bar shows: "Copy verse" takes
-  the whole verse(s) the selection touches, "Copy text" just the selection; both end with the reference.
+  The page always declares `color-scheme: light dark` (meta) so a phone in dark mode never force-darkens Light.
+- Copy (owner, 2026-12-10): one tap on a verse picks it (lilac); tap more to add, tap again to drop. The copy bar
+  reads "Copy 3 verses" and an X clears; the reference lists them ("Exodus 18:11-12, 14"). Long-press still selects
+  words: "Copy verse" (whole verses touched) and "Copy text" (just the selection). All end with the reference.
+- Body text is left-aligned, not justified (justify left big gaps on a phone, owner 2026-12-10).
 - An empty go-to box: Go reads from the book/chapter picked in the sheet (or stays put if none was picked).
   Colours live only in the CSS variables at the top of `css/app.css`.
 - Style: clay (owner, 2026-12-08): puffy raised shapes, a purple pill for the go-to button, the text on one
