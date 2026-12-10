@@ -238,7 +238,7 @@ function bookHTML(d) {
     });
   });
   h += '</p></div>';
-  h = h.replace(/\s+<\/p>/g, '</p>').replace(/<p><\/p>/g, ''); // a trailing space would justify the last line
+  h = h.replace(/\s+<\/p>/g, '</p>').replace(/<p><\/p>/g, ''); // no stray space at a paragraph's end
   if (d.notes.length) {
     h += '<section class="notes"><h2>Notes</h2><ol>' + d.notes.map((n, i) => {
       const m = n.match(/^([^:]+ \d+:\d+(?:[-–]\d+)?): (.*)$/s);
@@ -263,6 +263,7 @@ const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Cha
 async function openBook(name, place = null, anim = false) {
   const text = await file(`${name}.json`);
   if (!text) return false;
+  if (name !== st.file) { picked.clear(); $('#copybar').classList.add('hidden'); }
   const reader = $('#reader');
   // A new book slides in: from below going forward, from above going back.
   const moving = anim && motionOK() && st.file && name !== st.file && !reader.classList.contains('hidden');
@@ -571,9 +572,57 @@ $('#reader').addEventListener('click', (e) => {
   const nav = e.target.closest('[data-book]');
   if (nav) { stamp(); openBook(nav.dataset.book, 0, true).then(() => commit()); return; }
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
+  // One tap picks a verse for copying; tap more to add them, tap again to drop one.
+  const v = e.target.closest('.v');
+  if (v && !selRange()) togglePick(Number(v.dataset.i));
 });
 
-// ---------- copy: long-press a verse (or select text), then copy ----------
+// ---------- copy: tap verses (or long-press to select text), then copy ----------
+// Tapping a verse picks it (lilac); the copy bar then reads "Copy 3 verses". Long-press
+// still selects words, with "Copy verse" / "Copy text" as before.
+const picked = new Set();
+function togglePick(i) {
+  if (picked.has(i)) picked.delete(i); else picked.add(i);
+  showPicks();
+}
+function clearPicks() { picked.clear(); showPicks(); }
+function showPicks() {
+  document.querySelectorAll('#reader .v.picked').forEach((s) => s.classList.remove('picked'));
+  const verses = new Set();
+  for (const i of picked) {
+    document.querySelectorAll(`#reader .v[data-i="${i}"]`).forEach((s) => s.classList.add('picked'));
+    const v = current?.verses[i];
+    if (v) verses.add(`${v.c}:${v.v}`);
+  }
+  updateCopybar();
+  if (picked.size) $('#copybar [data-copy="verse"]').textContent = verses.size === 1 ? 'Copy verse' : `Copy ${verses.size} verses`;
+}
+function updateCopybar() {
+  const r = selRange();
+  const sel = !!(r && selVerses(r));
+  const bar = $('#copybar');
+  bar.classList.toggle('hidden', !sel && !picked.size);
+  bar.querySelector('[data-copy="text"]').classList.toggle('hidden', !sel);
+  bar.querySelector('[data-copy="clear"]').classList.toggle('hidden', sel || !picked.size);
+  if (sel) bar.querySelector('[data-copy="verse"]').textContent = 'Copy verse';
+}
+// "Exodus 18:11-12, 14" for the picked verses, in order.
+function refList(idx) {
+  const parts = [];
+  let lastC = null, run = null;
+  const flush = () => { if (run) parts.push(run.a === run.b ? run.a : `${run.a}-${run.b.split(':').pop()}`); run = null; };
+  for (const i of idx) {
+    const v = current.verses[i];
+    const key = `${v.c}:${v.v}`;
+    if (run && run.c === v.c && (Number(v.v) === run.n + 1 || Number(v.v) === run.n)) { if (Number(v.v) !== run.n) { run.b = key; run.n = Number(v.v); } continue; }
+    flush();
+    const label = v.c === lastC ? `${v.v}` : key;
+    run = { a: label, b: label, c: v.c, n: Number(v.v) };
+    lastC = v.c;
+  }
+  flush();
+  return `${current.english} ${parts.join(', ')} (Lightfoot Translation)`;
+}
 // A long press selects a word, as on any phone; drag the handles to take more.
 // While text in the reader is selected, the copy bar shows: "Copy verse" takes the
 // whole verse(s) the selection touches, "Copy text" just what is selected. Both
@@ -620,20 +669,28 @@ document.addEventListener('selectionchange', () => {
   copyQueued = true;
   requestAnimationFrame(() => {
     copyQueued = false;
-    const r = selRange();
-    $('#copybar').classList.toggle('hidden', !(r && selVerses(r)));
+    updateCopybar();
   });
 });
 // Keep the selection when the bar is tapped (a tap elsewhere would clear it first).
 $('#copybar').addEventListener('pointerdown', (e) => e.preventDefault());
 $('#copybar').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
+  if (!b || !current) return;
+  if (b.dataset.copy === 'clear') { clearPicks(); return; }
   const r = selRange();
-  if (!b || !r || !current) return;
-  const vs = selVerses(r);
-  if (!vs) return;
-  const body = b.dataset.copy === 'verse' ? verseText(vs[0], vs[1]) : selText(r);
-  const ref = refOf(vs[0], vs[1]);
+  const vs = r && selVerses(r);
+  let body, ref;
+  if (vs) {
+    body = b.dataset.copy === 'verse' ? verseText(vs[0], vs[1]) : selText(r);
+    ref = refOf(vs[0], vs[1]);
+  } else if (picked.size) {
+    const idx = [...picked].sort((x, y) => x - y);
+    const out = [];
+    for (const i of idx) { const t = verseText(i, i); if (t && out[out.length - 1] !== t) out.push(t); }
+    body = out.join(POETRY.test(current.file) ? '\n' : ' ');
+    ref = refList(idx);
+  } else return;
   try {
     await navigator.clipboard.writeText(`${body}\n${ref}`);
     toast(`Copied ${ref.replace(' (Lightfoot Translation)', '')}`, 1600);
@@ -641,7 +698,7 @@ $('#copybar').addEventListener('click', async (e) => {
     toast('Could not copy');
   }
   window.getSelection().removeAllRanges();
-  $('#copybar').classList.add('hidden');
+  clearPicks();
 });
 
 // ---------- names page ----------
@@ -713,7 +770,6 @@ function setTheme(t) {
   document.querySelectorAll('#theme-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
   try { localStorage.theme = t; } catch (e) { /* private mode */ }
   $('#theme-color').content = on ? '#2A2A2D' : '#EFEAE1';
-  document.querySelector('meta[name="color-scheme"]').content = on ? 'dark' : 'light';
 }
 $('#theme-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.theme); });
 darkQuery.addEventListener('change', () => { if (savedTheme() === 'system') setTheme('system'); });

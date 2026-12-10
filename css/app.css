@@ -28,6 +28,9 @@ html.dark {
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   color-scheme: dark;
 }
+/* The page always says it has its own light and dark (meta color-scheme "light dark"), so a phone in
+   dark mode never paints its own dark over the Light theme. Inside, controls follow the chosen theme. */
+body { color-scheme: light; } html.dark body { color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 8px); }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
@@ -70,7 +73,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .book-head .meaning { font: italic 1.05rem var(--display); color: var(--soft); margin: 6px 0 0; }
 .book-head::after { content: ""; display: block; width: 44px; height: 2px; margin: 22px auto 0; background: var(--lilac); border-radius: 2px; }
 .text { font: var(--fs)/var(--lh) var(--display); hyphens: auto; -webkit-hyphens: auto; }
-.text p { margin: 0 0 1em; text-align: justify; text-wrap: pretty; }
+.text p { margin: 0 0 1em; text-align: left; text-wrap: pretty; } /* left, not justified: justify left big gaps on a phone (owner, 2026-12-10) */
 .speaker { font: 600 .72rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--lilac-ink); margin: 1.4em 0 .3em; }
 .psalm { text-align: center; font: 700 .72rem var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--lilac-ink); margin: 2.4em 0 .9em; }
 .psalm::before { content: ""; display: block; width: 28px; height: 1px; margin: 0 auto 1.1em; background: var(--lilac); }
@@ -293,6 +296,10 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .copybar button { border: 0; padding: 9px 15px; border-radius: 18px; font-weight: 700; white-space: nowrap;
   background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); transition: transform .1s, box-shadow .1s; }
 .copybar button[data-copy="text"] { background: var(--lilac-soft); color: var(--lilac-ink); box-shadow: var(--clay-tile); }
+.copybar .x { padding: 9px 11px; background: none; color: var(--soft); box-shadow: none; }
+.copybar .x svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+/* A tapped verse is picked for copying: lilac behind it (owner, 2026-12-10). */
+.v.picked { background: var(--lilac-soft); box-shadow: 0 0 0 2px var(--lilac-soft); border-radius: 4px; transition: none; }
 .copybar button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
 
 /* Theme picker: Light / Dark / System, three small clay buttons; the chosen one is purple. */
