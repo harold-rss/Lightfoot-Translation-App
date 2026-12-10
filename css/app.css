@@ -28,9 +28,9 @@ html.dark {
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   color-scheme: dark;
 }
-/* The page always says it has its own light and dark (meta color-scheme "light dark"), so a phone in
-   dark mode never paints its own dark over the Light theme. Inside, controls follow the chosen theme. */
-body { color-scheme: light; } html.dark body { color-scheme: dark; }
+/* Light is "only light": that keyword forbids a phone in dark mode from painting its own dark over it
+   (Chrome's Auto Dark Theme; owner 2026-12-10). Dark (html.dark) sets color-scheme: dark. */
+:root { color-scheme: only light; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 8px); }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }

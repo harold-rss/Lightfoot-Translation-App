@@ -770,6 +770,8 @@ function setTheme(t) {
   document.querySelectorAll('#theme-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
   try { localStorage.theme = t; } catch (e) { /* private mode */ }
   $('#theme-color').content = on ? '#2A2A2D' : '#EFEAE1';
+  // Light says "only light": a phone in dark mode may then not paint its own dark over it (Chrome's Auto Dark).
+  $('#color-scheme').content = on ? 'dark' : 'only light';
 }
 $('#theme-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.theme); });
 darkQuery.addEventListener('change', () => { if (savedTheme() === 'system') setTheme('system'); });

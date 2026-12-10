@@ -24,7 +24,8 @@ and the app's Sync reads that folder from `main`, read-only.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
   (charcoal grey with beige text, owner's request 2026-12-06), picked in the menu's Theme row:
   Light / Dark / System (System follows the phone's setting live; `localStorage.theme`, owner 2026-12-08).
-  The page always declares `color-scheme: light dark` (meta) so a phone in dark mode never force-darkens Light.
+  Light declares `color-scheme: only light` (meta `#color-scheme` and `:root`; Dark sets `dark`): "only" forbids a phone
+  in dark mode from force-darkening Light (Chrome's Auto Dark Theme). "light dark" did not stop it (2026-12-10).
 - Copy (owner, 2026-12-10): one tap on a verse picks it (lilac); tap more to add, tap again to drop. The copy bar
   reads "Copy 3 verses" and an X clears; the reference lists them ("Exodus 18:11-12, 14"). Long-press still selects
   words: "Copy verse" (whole verses touched) and "Copy text" (just the selection). All end with the reference.
