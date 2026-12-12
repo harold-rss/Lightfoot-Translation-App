@@ -9,7 +9,7 @@ import { swipeToClose } from './swipe.js';
 const $ = (s) => document.querySelector(s);
 // The text comes from a private data repo that the translation repo's
 // GitHub workflow fills; the phone never reads the translation repo itself.
-const DEFAULT_REPO = 'harold-rss/Lightfoot-Translation-Data';
+const DEFAULT_REPO = 'harold-rss/Lightfoot-Translation-App-Data';
 const OLD_REPO = 'harold-rss/Lightfoot-Translation'; // before 2026-12-12: ask once for the new repo and token
 const SIZES = [0.95, 1.05, 1.15, 1.28, 1.42, 1.6];
 
