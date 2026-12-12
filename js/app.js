@@ -7,7 +7,10 @@ import { RELEASE } from './version.js';
 import { swipeToClose } from './swipe.js';
 
 const $ = (s) => document.querySelector(s);
-const DEFAULT_REPO = 'harold-rss/Lightfoot-Translation';
+// The text comes from a private data repo that the translation repo's
+// GitHub workflow fills; the phone never reads the translation repo itself.
+const DEFAULT_REPO = 'harold-rss/Lightfoot-Translation-App-Data';
+const OLD_REPO = 'harold-rss/Lightfoot-Translation'; // before 2026-12-12: ask once for the new repo and token
 const SIZES = [0.95, 1.05, 1.15, 1.28, 1.42, 1.6];
 
 const st = {
@@ -901,9 +904,10 @@ $('#menu-sync').addEventListener('click', update);
 // ---------- setup ----------
 function openSetup(cancelable) {
   closeSheets();
-  $('#repo-in').value = st.cfg?.repo || DEFAULT_REPO;
-  $('#token-in').value = st.cfg?.token || '';
-  $('#setup-msg').textContent = '';
+  const moved = st.cfg?.repo === OLD_REPO;
+  $('#repo-in').value = moved ? DEFAULT_REPO : st.cfg?.repo || DEFAULT_REPO;
+  $('#token-in').value = moved ? '' : st.cfg?.token || '';
+  $('#setup-msg').textContent = moved ? 'The text has moved to a new repository. Paste its token.' : '';
   $('#setup-cancel').classList.toggle('hidden', !cancelable);
   show('#setup');
 }
@@ -950,6 +954,7 @@ async function start() {
   if (st.books.length) {
     await openBook(st.books.some((b) => b.file === last) ? last : st.books[0].file);
     history.replaceState(here(), '');
+    if (st.cfg.repo === OLD_REPO) openSetup(true); // read on with Cancel; Connect moves to the data repo
   } else openSetup(false);
 }
 start();

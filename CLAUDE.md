@@ -3,8 +3,11 @@
 Harold's reader for the Lightfoot Translation (a PWA, like `harold-rss/notes-app`).
 **Public repo: never commit the translation's text, tokens or personal data here.**
 The text lives in the private repo `harold-rss/Lightfoot-Translation`; its
-`scripts/render.py` writes `output/app/` (one JSON per book, `index.json`, `names.md`),
-and the app's Sync reads that folder from `main`, read-only.
+`scripts/render.py` writes `output/app/` (one JSON per book, `index.json`, `names.md`).
+A GitHub workflow there (`.github/workflows/sync-app-data.yml`, no agent) copies that folder on
+every push to `main` into the private data repo `harold-rss/Lightfoot-Translation-App-Data`
+(same path, `output/app/`). The app's Sync reads only the data repo, read-only, with a token
+for that repo alone (2026-12-12). A phone still set to the old repo is asked once for the new token.
 
 ## Rules
 - Plain HTML/CSS/ES modules, no build step and no dependencies. Keep it that way.
