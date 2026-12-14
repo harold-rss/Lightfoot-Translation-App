@@ -65,6 +65,12 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   (Back closes it; Back after previewing in the go-to sheet cancels to where you were),
   every jump and the names/setup pages are steps. At the first step Back leaves the app. Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.
+- Book list (owner, 2026-12-14): Bible order kept, grouped by kind (Torah, History, Poetry and wisdom, Major and Minor
+  prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group on its own line of
+  left-aligned clay tiles with short names (`ABBR`). Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
+  John-1 John, Ephesians-Colossians, 2 Peter-Jude, Daniel-Revelation) get a lilac rim and "↔ Acts" on the tile.
+- Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",
+  a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`).
 
 ## Data format (`output/app/NN-book.json`)
 `{file, english, name, page, verses: [{c, v, s: [{t} | {p: 1, l: label|null, t}]}], notes: ["Genesis 18:22: ..."]}`

@@ -306,3 +306,20 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .seg button { min-width: 0; padding: 7px 11px; font-size: .86rem; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
 
+
+/* Book list grouped by kind (owner, 2026-12-14): each group on its own line, left-aligned clay tiles.
+   A tile with "↔ Acts" belongs with that book (same author or the same story). */
+.bgroup { margin: 4px 0 14px; }
+.glabel { font: 700 .7rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 0 2px 8px; }
+.btiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.btiles button { width: 100%; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 0; border-radius: 14px; padding: 6px 2px; background: var(--paper); color: var(--ink); box-shadow: var(--clay-tile); transition: transform .1s, box-shadow .1s; }
+.btiles .ab { font: 600 1rem var(--display); white-space: nowrap; }
+.btiles .tie { font: 700 .58rem var(--body); color: var(--lilac-ink); white-space: nowrap; }
+.btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac); }
+.btiles button.cur { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
+.btiles button.cur .tie { color: var(--on-accent); }
+.btiles button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
+/* Verse references in notes open the verse (owner, 2026-12-14). */
+.ref { color: var(--lilac-ink); text-decoration: underline; text-decoration-color: var(--lilac); text-underline-offset: .18em; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .btiles button { transition: none; } }

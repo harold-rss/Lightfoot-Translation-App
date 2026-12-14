@@ -245,7 +245,7 @@ function bookHTML(d) {
   if (d.notes.length) {
     h += '<section class="notes"><h2>Notes</h2><ol>' + d.notes.map((n, i) => {
       const m = n.match(/^([^:]+ \d+:\d+(?:[-–]\d+)?): (.*)$/s);
-      return `<li id="note-${i + 1}">${m ? `<b>${esc(m[1])}</b> ${esc(m[2])}` : esc(n)}</li>`;
+      return `<li id="note-${i + 1}">${m ? `<b>${linkRefs(m[1], d.file)}</b> ${linkRefs(m[2], d.file)}` : linkRefs(n, d.file)}</li>`;
     }).join('') + '</ol></section>';
   }
   const at = st.books.findIndex((b) => b.file === d.file);
@@ -375,12 +375,45 @@ function crumbs(parts) {
     ? `<button type="button" class="chip" data-act="${p.act}">${esc(p.label)}${CHEV}</button>`
     : `<b>${esc(p.label)}</b>`)).join('');
 }
+// Books grouped by kind (owner, 2026-12-14): Bible order kept, each group on its own line, so a
+// book is quick to find. Groups by book number; LINKS are books that belong together across groups.
+const GROUPS = [
+  ['Old Testament', 'Torah', 1, 5], ['Old Testament', 'History', 6, 17], ['Old Testament', 'Poetry and wisdom', 18, 22],
+  ['Old Testament', 'Major prophets', 23, 27], ['Old Testament', 'Minor prophets', 28, 39],
+  ['New Testament', 'Gospels', 40, 43], ['New Testament', 'Acts', 44, 44], ['New Testament', 'Paul’s letters', 45, 57],
+  ['New Testament', 'Other letters', 58, 65], ['New Testament', 'Revelation', 66, 66],
+];
+const ABBR = ['', 'Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', 'Ruth', '1 Sam', '2 Sam', '1 Kgs', '2 Kgs',
+  '1 Chr', '2 Chr', 'Ezra', 'Neh', 'Esth', 'Job', 'Ps', 'Prov', 'Eccl', 'Song', 'Isa', 'Jer', 'Lam', 'Ezek', 'Dan',
+  'Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal',
+  'Matt', 'Mark', 'Luke', 'John', 'Acts', 'Rom', '1 Cor', '2 Cor', 'Gal', 'Eph', 'Phil', 'Col', '1 Thess', '2 Thess',
+  '1 Tim', '2 Tim', 'Titus', 'Phlm', 'Heb', 'Jas', '1 Pet', '2 Pet', '1 John', '2 John', '3 John', 'Jude', 'Rev'];
+// Strong ties: the same author's two volumes, or the same story told twice.
+const LINKS = [[42, 44], [11, 13], [12, 14], [43, 62], [49, 51], [61, 65], [27, 66]];
+const bookNum = (f) => parseInt(f, 10);
+const linkedTo = (n) => LINKS.filter((l) => l.includes(n)).map((l) => (l[0] === n ? l[1] : l[0]));
 function goBooks() {
   crumbs([{ label: 'Books' }]);
-  $('#go-body').innerHTML = '<button class="names-link" data-act="names">The names of God</button>'
-    + `<div class="sheet-head sect"><span class="eyebrow">Old Testament</span><span class="soft">${st.books.length} of 66</span></div>`
-    + '<ul class="books">' + st.books.map((b) => `<li><button data-book="${b.file}" class="${b.file === st.file ? 'cur' : ''}">`
-      + `<span class="en">${esc(b.english)}</span><span class="he">${esc(b.name)}</span></button></li>`).join('') + '</ul>';
+  let h = '<button class="names-link" data-act="names">The names of God</button>';
+  let testament = '';
+  for (const [t, label, from, to] of GROUPS) {
+    const books = st.books.filter((b) => bookNum(b.file) >= from && bookNum(b.file) <= to);
+    if (!books.length) continue;
+    if (t !== testament) {
+      testament = t;
+      const all = GROUPS.filter((g) => g[0] === t);
+      const have = st.books.filter((b) => all.some((g) => bookNum(b.file) >= g[2] && bookNum(b.file) <= g[3])).length;
+      const of = all.at(-1)[3] - all[0][2] + 1;
+      h += `<div class="sheet-head sect"><span class="eyebrow">${t}</span><span class="soft">${have} of ${of}</span></div>`;
+    }
+    h += `<div class="bgroup"><div class="glabel">${label}</div><ul class="btiles">` + books.map((b) => {
+      const n = bookNum(b.file);
+      const ties = linkedTo(n).map((m) => ABBR[m]).join(', ');
+      return `<li><button data-book="${b.file}" class="${b.file === st.file ? 'cur' : ''}${ties ? ' tied' : ''}" title="${esc(b.english)} (${esc(b.name)})${ties ? ` · goes with ${ties}` : ''}">`
+        + `<span class="ab">${esc(ABBR[n] || b.english)}</span>${ties ? `<span class="tie">↔ ${esc(ties)}</span>` : ''}</button></li>`;
+    }).join('') + '</ul></div>';
+  }
+  $('#go-body').innerHTML = h;
   $('#go-body .cur')?.scrollIntoView({ block: 'center' });
 }
 // Picking a book opens it behind the sheet, at its top. Tap outside the sheet
@@ -472,6 +505,35 @@ $('#go-sheet').addEventListener('click', (e) => {
   else if (b.dataset.i) goTo(go.file, Number(b.dataset.i));
 });
 
+// Verse references in notes ("2 Kings 8:26", "Psalm 18:47", a bare "21:20" in this book) become links
+// that open the verse (owner, 2026-12-14). A book not on this phone (Acts) stays plain text.
+function linkRefs(text, file) {
+  return esc(text).replace(/\b((?:[123] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)? )?(\d+):(\d+)(?:[-–]\d+)?/g, (all, book, c, v) => {
+    let f = file;
+    if (book) {
+      const name = book.trim().replace(/^Psalm$/, 'Psalms');
+      const b = st.books.find((x) => x.english === name);
+      if (!b) return all;
+      f = b.file;
+    }
+    return `<a class="ref" data-rf="${f}" data-rc="${c}" data-rv="${v}">${all}</a>`;
+  });
+}
+// A tapped reference: go to that verse (any book on this phone).
+function openRef(e) {
+  const a = e.target.closest('.ref');
+  if (!a) return false;
+  e.preventDefault();
+  (async () => {
+    const d = await bookData(a.dataset.rf);
+    const i = d?.verses.findIndex((x) => x.c === a.dataset.rc && x.v === a.dataset.rv) ?? -1;
+    if (i < 0) { toast(`No ${a.dataset.rc}:${a.dataset.rv} here`); return; }
+    goTo(a.dataset.rf, i);
+  })();
+  return true;
+}
+$('#note-sheet').addEventListener('click', (e) => { openRef(e); });
+
 // "1 sam 3:4" -> {book: "1sam", c: "3", v: "4"}; any part may be missing.
 function parseGo(q) {
   const m = q.trim().toLowerCase().match(/^(\d?\s*[a-z][a-z\s]*?)?\s*(\d+)?(?:\s*[^\da-z\s]\s*|\s+)?(\d+)?$/);
@@ -560,13 +622,14 @@ rail.addEventListener('pointerup', railEnd);
 rail.addEventListener('pointercancel', railEnd);
 
 $('#reader').addEventListener('click', (e) => {
+  if (openRef(e)) return;
   const fn = e.target.closest('.fn');
   if (fn) {
     const n = Number(fn.dataset.n);
     const note = current.notes[n - 1] || '';
     const m = note.match(/^([^:]+ \d+:\d+(?:[-–]\d+)?): (.*)$/s);
-    $('#note-ref').textContent = m ? m[1] : `Note ${n}`;
-    $('#note-text').textContent = m ? m[2] : note;
+    $('#note-ref').innerHTML = m ? linkRefs(m[1], st.file) : `Note ${n}`;
+    $('#note-text').innerHTML = linkRefs(m ? m[2] : note, st.file);
     openSheet('#note-sheet');
     return;
   }
