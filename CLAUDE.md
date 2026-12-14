@@ -69,6 +69,12 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group on its own line of
   left-aligned clay tiles with short names (`ABBR`). Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
   John-1 John, Ephesians-Colossians, 2 Peter-Jude, Daniel-Revelation) get a lilac rim and "↔ Acts" on the tile.
+- Electric edge (owner, 2026-12-14: "future tech edge, under-button lights, angular buttons"): the clay stays, corners
+  are cut (`--cut` 7px, `--cut-big` 14px) and buttons stand on a violet light strip (`--glow`, `--underlight`). The
+  "Electric edge" block at the end of `css/app.css` places them.
+- The bar's book button opens the go-to sheet on the grouped book list (owner, 2026-12-14); the book chip leads to its chapters.
+- Highlights and share (owner, 2026-12-14): tapped verses get Share (the phone's share sheet; copies on a PC) and a
+  marker (lilac, gold, mint or none: `--mark-1..3`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",
   a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`).
 

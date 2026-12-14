@@ -281,6 +281,7 @@ async function openBook(name, place = null, anim = false) {
   st.file = name;
   reader.innerHTML = bookHTML(current);
   spans = [...document.querySelectorAll('#reader .v')];
+  await paintMarks();
   $('#bar-title').textContent = current.english;
   show('#reader');
   await db.meta.set('book', name);
@@ -490,7 +491,7 @@ async function goTo(f, i) {
 $('#book-btn').addEventListener('click', () => {
   $('#go-in').value = '';
   openSheet('#go-sheet');
-  if (current && !$('#reader').classList.contains('hidden')) goChapters(st.file); else goBooks();
+  goBooks(); // opens on the grouped book list (owner, 2026-12-14); the book chip still leads to its chapters
 });
 $('#go-sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -670,6 +671,8 @@ function updateCopybar() {
   bar.classList.toggle('hidden', !sel && !picked.size);
   bar.querySelector('[data-copy="text"]').classList.toggle('hidden', !sel);
   bar.querySelector('[data-copy="clear"]').classList.toggle('hidden', sel || !picked.size);
+  bar.querySelector('[data-copy="mark"]').classList.toggle('hidden', sel || !picked.size);
+  if (!picked.size) { bar.querySelector('.marks').classList.add('hidden'); bar.classList.remove('marking'); }
   if (sel) bar.querySelector('[data-copy="verse"]').textContent = 'Copy verse';
 }
 // "Exodus 18:11-12, 14" for the picked verses, in order.
@@ -744,19 +747,20 @@ $('#copybar').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b || !current) return;
   if (b.dataset.copy === 'clear') { clearPicks(); return; }
-  const r = selRange();
-  const vs = r && selVerses(r);
-  let body, ref;
-  if (vs) {
-    body = b.dataset.copy === 'verse' ? verseText(vs[0], vs[1]) : selText(r);
-    ref = refOf(vs[0], vs[1]);
-  } else if (picked.size) {
-    const idx = [...picked].sort((x, y) => x - y);
-    const out = [];
-    for (const i of idx) { const t = verseText(i, i); if (t && out[out.length - 1] !== t) out.push(t); }
-    body = out.join(POETRY.test(current.file) ? '\n' : ' ');
-    ref = refList(idx);
-  } else return;
+  if (b.dataset.copy === 'mark') { $('#copybar .marks').classList.remove('hidden'); $('#copybar').classList.add('marking'); return; }
+  if (b.dataset.mark) { await setMarks(Number(b.dataset.mark)); $('#copybar').classList.remove('marking'); $('#copybar .marks').classList.add('hidden'); clearPicks(); return; }
+  const out = chosenText(b.dataset.copy === 'text' ? 'text' : 'verse');
+  if (!out) return;
+  const { body, ref } = out;
+  if (b.dataset.copy === 'share') {
+    // The phone's own share sheet (WhatsApp, mail ...); a PC without one copies instead.
+    if (navigator.share) {
+      try { await navigator.share({ text: `${body}\n${ref}` }); } catch { /* closed */ }
+      window.getSelection().removeAllRanges();
+      clearPicks();
+      return;
+    }
+  }
   try {
     await navigator.clipboard.writeText(`${body}\n${ref}`);
     toast(`Copied ${ref.replace(' (Lightfoot Translation)', '')}`, 1600);
@@ -766,6 +770,40 @@ $('#copybar').addEventListener('click', async (e) => {
   window.getSelection().removeAllRanges();
   clearPicks();
 });
+// What the bar works on: the long-press selection, else the tapped verses.
+function chosenText(kind) {
+  const r = selRange();
+  const vs = r && selVerses(r);
+  if (vs) return { body: kind === 'verse' ? verseText(vs[0], vs[1]) : selText(r), ref: refOf(vs[0], vs[1]) };
+  if (!picked.size) return null;
+  const idx = [...picked].sort((x, y) => x - y);
+  const out = [];
+  for (const i of idx) { const t = verseText(i, i); if (t && out[out.length - 1] !== t) out.push(t); }
+  return { body: out.join(POETRY.test(current.file) ? '\n' : ' '), ref: refList(idx) };
+}
+
+// ---------- verse highlights (owner, 2026-12-14) ----------
+// Tap verses, tap the marker, pick lilac, gold or mint (or × to clear). Saved on this phone
+// by chapter:verse ("marks" in IndexedDB), so they survive new text from the translation.
+async function paintMarks() {
+  const marks = ((await db.meta.get('marks')) || {})[st.file] || {};
+  for (const el of spans) {
+    const v = current.verses[Number(el.dataset.i)];
+    const m = v && marks[`${v.c}:${v.v}`];
+    if (m) el.dataset.mark = m; else delete el.dataset.mark;
+  }
+}
+async function setMarks(n) {
+  const all = (await db.meta.get('marks')) || {};
+  const mine = all[st.file] || {};
+  for (const i of picked) {
+    const v = current.verses[i];
+    if (n) mine[`${v.c}:${v.v}`] = n; else delete mine[`${v.c}:${v.v}`];
+  }
+  all[st.file] = mine;
+  await db.meta.set('marks', all);
+  await paintMarks();
+}
 
 // ---------- names page ----------
 function mdHTML(md) {

@@ -18,6 +18,11 @@
   --clay-tile: 0 5px 10px rgba(var(--clay-tint), .16), inset 0 -3px 0 rgba(var(--clay-tint), .14), inset 0 2px 0 var(--clay-hi);
   --clay-press: 0 2px 5px rgba(var(--clay-tint), .18), inset 0 -1px 0 var(--clay-lo), inset 0 2px 0 var(--clay-hi);
   --clay-in: inset 0 3px 7px var(--clay-well), inset 0 -2px 0 var(--clay-hi);
+  /* Electric edge (owner, 2026-12-14): a light strip glowing under buttons, angular corners. */
+  --glow: 124, 92, 255; --cut: 7px; --cut-big: 14px;
+  --underlight: 0 2px 0 rgba(var(--glow), .85), 0 9px 16px -7px rgba(var(--glow), .75);
+  /* Verse highlights (owner, 2026-12-14) */
+  --mark-1: #E9DFFF; --mark-2: #FFF0B8; --mark-3: #D3F2E4;
 }
 html.dark {
   --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #E9E0CF; --soft: #A8A092;
@@ -26,6 +31,8 @@ html.dark {
   --bar-bg: rgba(42, 42, 45, .94); --accent: #6E5BB4; --err: #E39A9A; --shade: 0, 0, 0;
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
+  --glow: 160, 132, 255;
+  --mark-1: #4A3F6E; --mark-2: #5C5232; --mark-3: #2F5446;
   color-scheme: dark;
 }
 /* Light is "only light": that keyword forbids a phone in dark mode from painting its own dark over it
@@ -323,3 +330,33 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 /* Verse references in notes open the verse (owner, 2026-12-14). */
 .ref { color: var(--lilac-ink); text-decoration: underline; text-decoration-color: var(--lilac); text-underline-offset: .18em; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .btiles button { transition: none; } }
+
+/* ==== Electric edge (owner, 2026-12-14): clay with a future-tech edge. Corners cut angular, and buttons
+   stand on a violet light strip ("under-button lights"). Glow colour: --glow at the top. ==== */
+.book-btn, .primary, .jump-form .go, .copybar button:not(.x), .grid button.cur, .btiles button.cur, .seg button[aria-pressed="true"], .toast, .bubble {
+  border-radius: var(--cut); box-shadow: var(--clay-btn), var(--underlight); }
+.icon-btn, .back, .crumbs .chip, .sizer button, .grid button, .btiles button, .names-link, .seg button, .copybar .x {
+  border-radius: var(--cut); }
+.icon-btn, .back, .crumbs .chip, .names-link { box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--glow), .45); }
+.btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac), 0 2px 0 rgba(var(--glow), .5); }
+.book-btn .bar-pos { border-radius: 4px; }
+.reader .text, .notes, .nav button, .copybar, .sheet { border-radius: var(--cut-big); }
+.sheet { border-radius: var(--cut-big) var(--cut-big) 0 0; }
+.setup input, .jump-form input { border-radius: var(--cut); }
+.book-head::after { box-shadow: 0 0 10px rgba(var(--glow), .7); background: rgb(var(--glow)); }
+.book-btn:active, .icon-btn:active, .primary:active, .jump-form .go:active, .copybar button:active, .crumbs .chip:active, .btiles button:active {
+  box-shadow: var(--clay-press), 0 1px 0 rgba(var(--glow), .9), 0 0 12px rgba(var(--glow), .55); }
+
+/* Verse highlights: tap verses, then the marker in the bar (owner, 2026-12-14). Kept on this phone. */
+.v[data-mark="1"] { background: var(--mark-1); }
+.v[data-mark="2"] { background: var(--mark-2); }
+.v[data-mark="3"] { background: var(--mark-3); }
+.v[data-mark] { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.v.picked { background: var(--lilac-soft); }
+.marks { display: flex; gap: 6px; align-items: center; }
+.marks button { width: 30px; height: 30px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }
+.marks [data-mark="1"] { background: var(--mark-1); } .marks [data-mark="2"] { background: var(--mark-2); } .marks [data-mark="3"] { background: var(--mark-3); }
+.marks [data-mark="0"] { background: linear-gradient(135deg, var(--paper) 44%, var(--soft) 44% 56%, var(--paper) 56%); }
+.copybar .ic { padding: 9px 11px; background: var(--lilac-soft); color: var(--lilac-ink); }
+.copybar .ic svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.copybar.marking > button:not(.x) { display: none; }
