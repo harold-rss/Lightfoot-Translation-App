@@ -73,8 +73,10 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   are cut (`--cut` 7px, `--cut-big` 14px) and buttons stand on a violet light strip (`--glow`, `--underlight`). The
   "Electric edge" block at the end of `css/app.css` places them.
 - The bar's book button opens the go-to sheet on the grouped book list (owner, 2026-12-14); the book chip leads to its chapters.
-- Highlights and share (owner, 2026-12-14): tapped verses get Share (the phone's share sheet; copies on a PC) and a
-  marker (lilac, gold, mint or none: `--mark-1..3`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
+- Chapter:verse is its own button beside the book button (`#bar-pos`, owner 2026-12-16): it opens this book's chapters,
+  so you stay in the book and only change chapter or verse.
+- Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses get a marker, then Share (the phone's share sheet;
+  copies on a PC). Six colours, no purple: sky, gold, mint, coral, peach, lime or none (`--mark-1..6`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",
   a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`).
 

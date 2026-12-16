@@ -22,7 +22,8 @@
   --glow: 124, 92, 255; --cut: 7px; --cut-big: 14px;
   --underlight: 0 2px 0 rgba(var(--glow), .85), 0 9px 16px -7px rgba(var(--glow), .75);
   /* Verse highlights (owner, 2026-12-14) */
-  --mark-1: #E9DFFF; --mark-2: #FFF0B8; --mark-3: #D3F2E4;
+  /* sky, gold, mint, coral, peach, lime; no purple (owner, 2026-12-16) */
+  --mark-1: #D2E8FF; --mark-2: #FFF0B8; --mark-3: #D3F2E4; --mark-4: #FFD6D2; --mark-5: #FFDDBF; --mark-6: #E6F5B8;
 }
 html.dark {
   --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #E9E0CF; --soft: #A8A092;
@@ -32,7 +33,7 @@ html.dark {
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   --glow: 160, 132, 255;
-  --mark-1: #4A3F6E; --mark-2: #5C5232; --mark-3: #2F5446;
+  --mark-1: #2E4A66; --mark-2: #5C5232; --mark-3: #2F5446; --mark-4: #663A38; --mark-5: #664528; --mark-6: #46552A;
   color-scheme: dark;
 }
 /* Light is "only light": that keyword forbids a phone in dark mode from painting its own dark over it
@@ -61,8 +62,11 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .book-btn { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; padding: 8px 6px; text-align: left;
   font: 500 1.15rem var(--display); }
 .book-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.book-btn .bar-pos { flex: none; margin-left: 6px; padding: 3px 9px; border-radius: 12px; background: var(--lilac-soft);
-  color: var(--lilac-ink); font: 700 .8rem var(--body); font-variant-numeric: tabular-nums; }
+/* Chapter:verse is its own button beside the book (owner, 2026-12-16): it opens this book's chapters. */
+.pos-btn { flex: none; margin-left: 8px; padding: 9px 12px; border-radius: 14px; background: var(--lilac-soft);
+  color: var(--lilac-ink); font: 700 .95rem var(--body); font-variant-numeric: tabular-nums;
+  box-shadow: var(--clay-tile), var(--underlight); }
+.pos-btn:active { box-shadow: var(--clay-press), 0 1px 0 rgba(var(--glow), .9), 0 0 12px rgba(var(--glow), .55); }
 .book-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--lilac-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; }
 .icon-btn:active { background: var(--lilac-soft); }
@@ -245,10 +249,10 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 /* ==== Clay style (owner, 2026-12-08): the whole app in puffy, raised clay shapes.
    Shadows live in the --clay-* variables at the top; this block only places them. ==== */
 .bar { border-bottom: 0; box-shadow: 0 6px 16px rgba(var(--clay-tint), .08); padding-right: 12px; }
-.book-btn { flex: 0 1 auto; margin-right: auto; padding: 8px 12px 8px 16px; border-radius: 20px;
+.book-btn { flex: 0 1 auto; padding: 8px 12px 8px 16px; border-radius: 20px;
   background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); transition: transform .1s, box-shadow .1s; }
 .book-btn svg { stroke: var(--on-accent); }
-.book-btn .bar-pos { background: rgba(255, 255, 255, .2); color: var(--on-accent); }
+#menu-btn { margin-left: auto; }
 .icon-btn { width: 40px; height: 40px; border-radius: 14px; background: var(--lilac-soft); box-shadow: var(--clay-tile); }
 .icon-btn svg { stroke: var(--lilac-ink); }
 .book-btn:active, .icon-btn:active, .nav button:active, .grid button:active, .sizer button:active,
@@ -339,7 +343,7 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
   border-radius: var(--cut); }
 .icon-btn, .back, .crumbs .chip, .names-link { box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--glow), .45); }
 .btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac), 0 2px 0 rgba(var(--glow), .5); }
-.book-btn .bar-pos { border-radius: 4px; }
+.pos-btn { border-radius: var(--cut); }
 .reader .text, .notes, .nav button, .copybar, .sheet { border-radius: var(--cut-big); }
 .sheet { border-radius: var(--cut-big) var(--cut-big) 0 0; }
 .setup input, .jump-form input { border-radius: var(--cut); }
@@ -351,11 +355,15 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .v[data-mark="1"] { background: var(--mark-1); }
 .v[data-mark="2"] { background: var(--mark-2); }
 .v[data-mark="3"] { background: var(--mark-3); }
+.v[data-mark="4"] { background: var(--mark-4); }
+.v[data-mark="5"] { background: var(--mark-5); }
+.v[data-mark="6"] { background: var(--mark-6); }
 .v[data-mark] { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .v.picked { background: var(--lilac-soft); }
-.marks { display: flex; gap: 6px; align-items: center; }
-.marks button { width: 30px; height: 30px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }
-.marks [data-mark="1"] { background: var(--mark-1); } .marks [data-mark="2"] { background: var(--mark-2); } .marks [data-mark="3"] { background: var(--mark-3); }
+.marks { display: flex; gap: 6px; align-items: center; flex: none; }
+.copybar.marking { max-width: calc(100vw - 16px); }
+.marks button { width: 28px; height: 28px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }
+.marks [data-mark="1"] { background: var(--mark-1); } .marks [data-mark="2"] { background: var(--mark-2); } .marks [data-mark="3"] { background: var(--mark-3); } .marks [data-mark="4"] { background: var(--mark-4); } .marks [data-mark="5"] { background: var(--mark-5); } .marks [data-mark="6"] { background: var(--mark-6); }
 .marks [data-mark="0"] { background: linear-gradient(135deg, var(--paper) 44%, var(--soft) 44% 56%, var(--paper) 56%); }
 .copybar .ic { padding: 9px 11px; background: var(--lilac-soft); color: var(--lilac-ink); }
 .copybar .ic svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

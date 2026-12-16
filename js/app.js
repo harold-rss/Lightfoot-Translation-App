@@ -493,6 +493,13 @@ $('#book-btn').addEventListener('click', () => {
   openSheet('#go-sheet');
   goBooks(); // opens on the grouped book list (owner, 2026-12-14); the book chip still leads to its chapters
 });
+// The c:v button beside it stays in this book: it opens this book's chapters (owner, 2026-12-16).
+$('#bar-pos').addEventListener('click', () => {
+  if (!st.file) return;
+  $('#go-in').value = '';
+  openSheet('#go-sheet');
+  goChapters(st.file);
+});
 $('#go-sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || b.closest('form')) return;
@@ -783,7 +790,7 @@ function chosenText(kind) {
 }
 
 // ---------- verse highlights (owner, 2026-12-14) ----------
-// Tap verses, tap the marker, pick lilac, gold or mint (or × to clear). Saved on this phone
+// Tap verses, tap the marker, pick sky, gold, mint, coral, peach or lime (or × to clear; 2026-12-16: no purple). Saved on this phone
 // by chapter:verse ("marks" in IndexedDB), so they survive new text from the translation.
 async function paintMarks() {
   const marks = ((await db.meta.get('marks')) || {})[st.file] || {};

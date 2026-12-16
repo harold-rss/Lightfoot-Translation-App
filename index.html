@@ -18,10 +18,11 @@
 <body>
   <!-- Top bar -->
   <header id="bar" class="bar hidden">
-    <button id="book-btn" class="book-btn" aria-label="Go to a book, chapter or verse">
-      <span id="bar-title">Lightfoot</span><span id="bar-pos" class="bar-pos hidden"></span>
+    <button id="book-btn" class="book-btn" aria-label="Go to a book">
+      <span id="bar-title">Lightfoot</span>
       <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
     </button>
+    <button id="bar-pos" class="pos-btn hidden" aria-label="Go to a chapter or verse in this book"></button>
     <button id="menu-btn" class="icon-btn" aria-label="Menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -114,9 +115,9 @@
   <div id="copybar" class="copybar hidden" role="toolbar" aria-label="Copy">
     <button data-copy="verse">Copy verse</button>
     <button data-copy="text">Copy text</button>
-    <button data-copy="share" class="ic" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg></button>
     <button data-copy="mark" class="ic" aria-label="Highlight"><svg viewBox="0 0 24 24"><path d="M4 20h7M14.5 4.5l5 5L10 19l-6 1 1-6z"/></svg></button>
-    <div class="marks hidden"><button data-mark="1" aria-label="Lilac"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="0" aria-label="No highlight"></button></div>
+    <button data-copy="share" class="ic" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg></button>
+    <div class="marks hidden"><button data-mark="1" aria-label="Sky"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="4" aria-label="Coral"></button><button data-mark="5" aria-label="Peach"></button><button data-mark="6" aria-label="Lime"></button><button data-mark="0" aria-label="No highlight"></button></div>
     <button data-copy="clear" class="x" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 
