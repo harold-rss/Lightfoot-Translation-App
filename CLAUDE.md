@@ -89,7 +89,8 @@ Names sit in the text as `{n:KEY}`; `names.json` gives `{KEY: {render, hebrew, t
 `god: true` names are tappable spans holding both forms (`.nh` name, `.ng` gloss). The menu's Names row
 (two modes, owner 2026-12-17: Names / Meanings, `namesMode` in IndexedDB meta, body class `names-meaning`) picks the form;
 meanings show underlined, in italics, tappable. A tap shows name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`).
-Copy follows the mode (`nameText`). Data without tags
+`word: true` (kept Hebrew words: ruach, teaching, messenger, Azazel) are tappable too ("A Hebrew word"). The bar's Meaning button
+(`#mean-btn`, between chapter:verse and the menu) flips the same mode. Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
   while the sheet's list is at the top; past a third of its height or a flick closes it, else it springs back.

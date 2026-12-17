@@ -49,19 +49,20 @@ function nameTags(h) {
   return h.replace(TAG, (all, k) => {
     const n = names.table[k];
     if (!n) return k;
-    if (!n.god) return esc(n.render);
+    if (!n.god && !n.word) return esc(n.render);
     return `<span class="nm" data-k="${k}"><span class="nh">${esc(n.render)}</span><span class="ng">${esc(n.gloss || n.render)}</span></span>`;
   });
 }
 // The words as they show now (for copying).
 function nameText(t) {
   const meaning = document.body.classList.contains('names-meaning');
-  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : meaning && n.god && n.gloss ? n.gloss : n.render; });
+  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : meaning && n.gloss ? n.gloss : n.render; });
 }
 async function setNamesMode(m) {
   if (m !== 'meaning') m = 'hebrew'; // two modes (owner, 2026-12-17); an old "off" reads as names
   document.body.classList.toggle('names-meaning', m === 'meaning');
   document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === m)));
+  $('#mean-btn').setAttribute('aria-pressed', String(m === 'meaning'));
   await db.meta.set('namesMode', m);
 }
 
@@ -101,9 +102,9 @@ function openName(key) {
   const n = names.table[key];
   const it = names.map.get(n ? n.render : key);
   if (!n && !it) return;
-  $('#name-kind').textContent = n && n.render[0] === n.render[0].toLowerCase() ? 'A word for other gods' : 'The names of God';
+  $('#name-kind').textContent = n && n.word ? 'A Hebrew word' : n && n.render[0] === n.render[0].toLowerCase() ? 'A word for other gods' : 'The names of God';
   $('#name-term').textContent = n ? n.render : it.term;
-  $('#name-he').textContent = n ? [n.hebrew, n.translit !== n.render ? n.translit : ''].filter(Boolean).join(' · ') : it.he;
+  $('#name-he').textContent = n ? [n.hebrew, n.translit.toLowerCase() !== n.render.toLowerCase() ? n.translit : ''].filter(Boolean).join(' · ') : it.he;
   $('#name-gloss').textContent = n && n.gloss ? n.gloss : '';
   $('#name-modern').textContent = n && n.modern ? `Modern Bibles: ${n.modern}` : '';
   $('#name-text').textContent = it && it.def ? it.def : n ? n.meaning : '';
@@ -893,6 +894,11 @@ $('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
 
 // ---------- menu: names, numbers, size ----------
+// The Meaning button in the top bar flips the same mode (owner, 2026-12-17).
+$('#mean-btn').addEventListener('click', () => {
+  const y = topVerse();
+  setNamesMode(document.body.classList.contains('names-meaning') ? 'hebrew' : 'meaning').then(() => keepVerse(y));
+});
 $('#names-seg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
