@@ -368,3 +368,17 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .copybar .ic { padding: 9px 11px; background: var(--lilac-soft); color: var(--lilac-ink); }
 .copybar .ic svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .copybar.marking > button:not(.x) { display: none; }
+
+/* Names mode (owner, 2026-12-17, app first): each name carries its Hebrew form (.nh) and
+   its English meaning (.ng); the menu's Names row shows one, or makes them plain (Off). */
+.nm .ng { display: none; }
+body.names-meaning .nm .nh { display: none; }
+body.names-meaning .nm .ng { display: inline; }
+body.names-off .nm { text-decoration: none; cursor: auto; }
+body.names-off .nm:active { background: none; }
+.name-gloss { font: 600 1.05rem var(--display); color: var(--lilac-ink); margin-top: 4px; }
+.name-gloss:empty { display: none; }
+/* Notes 1a ... 9z (owner, 2026-12-17). */
+.notes ol { list-style: none; padding-left: 0; }
+.notes .nl, #note-ref .nl { display: inline-block; min-width: 1.9em; font: 700 .8em var(--body); color: var(--lilac-ink); }
+#note-ref .nl { text-transform: none; min-width: 0; margin-right: .6em; }

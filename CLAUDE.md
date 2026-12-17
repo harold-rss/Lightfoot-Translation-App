@@ -83,7 +83,13 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 ## Data format (`output/app/NN-book.json`)
 `{file, english, name, page, verses: [{c, v, s: [{t} | {p: 1, l: label|null, t}]}], notes: ["Genesis 18:22: ..."]}`
 `s` are the verse's pieces; `p` starts a new paragraph (who speaks), `l` its label.
-Footnote markers sit in the text as `[^n]`, `n` counting from 1 per book.
+Note markers sit in the text as `[^1a]`: 1a..1z, 2a..9z, 234 per book (owner, 2026-12-17, app first);
+the notes list and note sheet show the same label (`noteLabel`, `noteIndex`; old data with `[^1]` still reads).
+Names sit in the text as `{n:KEY}`; `names.json` gives `{KEY: {render, hebrew, translit, meaning, gloss, god}}`.
+`god: true` names are tappable spans holding both forms (`.nh` name, `.ng` gloss). The menu's Names row
+(Hebrew / Meaning / Off, `namesMode` in IndexedDB meta, body classes `names-meaning` / `names-off`) picks the form;
+Off leaves the name as written, plain and untappable. Copy follows the mode (`nameText`). Data without tags
+falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
   while the sheet's list is at the top; past a third of its height or a flick closes it, else it springs back.
   Put `data-noswipe` on anything inside a sheet that needs vertical drags of its own.

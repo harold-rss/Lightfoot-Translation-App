@@ -21,11 +21,16 @@ const st = {
 };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TAG = /\{n:(\w+)\}/g;
 const fmt = (t) => {
   let h = esc(t);
-  if (names.re) h = h.replace(names.re, (w) => (ONLY_IN[w] && !ONLY_IN[w].includes(st.file) ? w : `<span class="nm" data-k="${w}">${w}</span>`));
-  return h.replace(/\[\^(\d+)\]/g, '<sup class="fn" data-n="$1">$1</sup>');
+  if (t.includes('{n:')) h = nameTags(h);
+  else if (names.re) h = h.replace(names.re, (w) => (ONLY_IN[w] && !ONLY_IN[w].includes(st.file) ? w : `<span class="nm" data-k="${w}">${w}</span>`));
+  return h.replace(/\[\^(\w+)\]/g, '<sup class="fn" data-n="$1">$1</sup>');
 };
+// Notes are marked 1a, 1b ... 1z, 2a ... 9z: 234 per book (owner, 2026-12-17).
+const noteLabel = (i) => `${Math.floor(i / 26) + 1}${String.fromCharCode(97 + (i % 26))}`;
+const noteIndex = (label) => (/^\d+$/.test(label) ? Number(label) - 1 : (Number(label[0]) - 1) * 26 + label.charCodeAt(1) - 97);
 
 // ---------- names of God (tappable in the text) ----------
 // Read from names.md: every **bold** term with its meaning. Words on that page
@@ -33,7 +38,33 @@ const fmt = (t) => {
 const NOT_NAMES = new Set(['messenger', 'Torah', 'Azazel', 'ruach', 'elohim', 'el', 'elim']);
 // Elah is God only in the Aramaic chapters; elsewhere it is a man or a valley.
 const ONLY_IN = { Elah: ['15-ezra', '27-daniel'] };
-const names = { map: new Map(), re: null };
+const names = { map: new Map(), re: null, table: {} };
+
+// App first (owner, 2026-12-17): the text marks each name as {n:KEY}; names.json
+// (from the translation's data/names.json) gives its name, Hebrew, meaning and
+// "gloss", the English the Meaning mode shows. Names of God (and of other gods,
+// lowercase) carry both forms; the menu's Names row picks which one shows
+// (body.names-meaning) or makes them plain text (body.names-off).
+function nameTags(h) {
+  return h.replace(TAG, (all, k) => {
+    const n = names.table[k];
+    if (!n) return k;
+    if (!n.god) return esc(n.render);
+    return `<span class="nm" data-k="${k}"><span class="nh">${esc(n.render)}</span><span class="ng">${esc(n.gloss || n.render)}</span></span>`;
+  });
+}
+// The words as they show now (for copying).
+function nameText(t) {
+  const meaning = document.body.classList.contains('names-meaning');
+  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : meaning && n.god && n.gloss ? n.gloss : n.render; });
+}
+async function setNamesMode(m) {
+  if (!['hebrew', 'meaning', 'off'].includes(m)) m = 'hebrew';
+  document.body.classList.toggle('names-meaning', m === 'meaning');
+  document.body.classList.toggle('names-off', m === 'off');
+  document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === m)));
+  await db.meta.set('namesMode', m);
+}
 
 function parseNames(md) {
   const map = new Map();
@@ -64,13 +95,18 @@ function parseNames(md) {
 async function loadNames() {
   const md = await file('names.md');
   if (md) parseNames(md); else { names.map = new Map(); names.re = null; }
+  try { names.table = JSON.parse((await file('names.json')) || '{}'); } catch { names.table = {}; }
 }
-function openName(term) {
-  const it = names.map.get(term);
-  if (!it) return;
-  $('#name-term').textContent = it.term;
-  $('#name-he').textContent = it.he;
-  $('#name-text').textContent = it.def;
+// A tapped name: the name, its Hebrew, its meaning (names page wording where it has one).
+function openName(key) {
+  const n = names.table[key];
+  const it = names.map.get(n ? n.render : key);
+  if (!n && !it) return;
+  $('#name-kind').textContent = n && n.render[0] === n.render[0].toLowerCase() ? 'A word for other gods' : 'The names of God';
+  $('#name-term').textContent = n ? n.render : it.term;
+  $('#name-he').textContent = n ? [n.hebrew, n.translit !== n.render ? n.translit : ''].filter(Boolean).join(' · ') : it.he;
+  $('#name-gloss').textContent = n && n.gloss ? n.gloss : '';
+  $('#name-text').textContent = it && it.def ? it.def : n ? n.meaning : '';
   openSheet('#name-sheet');
 }
 
@@ -245,7 +281,7 @@ function bookHTML(d) {
   if (d.notes.length) {
     h += '<section class="notes"><h2>Notes</h2><ol>' + d.notes.map((n, i) => {
       const m = n.match(/^([^:]+ \d+:\d+(?:[-–]\d+)?): (.*)$/s);
-      return `<li id="note-${i + 1}">${m ? `<b>${linkRefs(m[1], d.file)}</b> ${linkRefs(m[2], d.file)}` : linkRefs(n, d.file)}</li>`;
+      return `<li id="note-${noteLabel(i)}"><span class="nl">${noteLabel(i)}</span>${m ? `<b>${linkRefs(m[1], d.file)}</b> ${nameTags(linkRefs(m[2], d.file))}` : nameTags(linkRefs(n, d.file))}</li>`;
     }).join('') + '</ol></section>';
   }
   const at = st.books.findIndex((b) => b.file === d.file);
@@ -540,7 +576,11 @@ function openRef(e) {
   })();
   return true;
 }
-$('#note-sheet').addEventListener('click', (e) => { openRef(e); });
+$('#note-sheet').addEventListener('click', (e) => {
+  if (openRef(e)) return;
+  const nm = e.target.closest('.nm');
+  if (nm && !document.body.classList.contains('names-off')) openName(nm.dataset.k);
+});
 
 // "1 sam 3:4" -> {book: "1sam", c: "3", v: "4"}; any part may be missing.
 function parseGo(q) {
@@ -633,16 +673,16 @@ $('#reader').addEventListener('click', (e) => {
   if (openRef(e)) return;
   const fn = e.target.closest('.fn');
   if (fn) {
-    const n = Number(fn.dataset.n);
-    const note = current.notes[n - 1] || '';
+    const n = fn.dataset.n;
+    const note = current.notes[noteIndex(n)] || '';
     const m = note.match(/^([^:]+ \d+:\d+(?:[-–]\d+)?): (.*)$/s);
-    $('#note-ref').innerHTML = m ? linkRefs(m[1], st.file) : `Note ${n}`;
-    $('#note-text').innerHTML = linkRefs(m ? m[2] : note, st.file);
+    $('#note-ref').innerHTML = `<span class="nl">${n}</span>` + (m ? linkRefs(m[1], st.file) : '');
+    $('#note-text').innerHTML = nameTags(linkRefs(m ? m[2] : note, st.file));
     openSheet('#note-sheet');
     return;
   }
   const nm = e.target.closest('.nm');
-  if (nm) { openName(nm.dataset.k); return; }
+  if (nm && !document.body.classList.contains('names-off')) { openName(nm.dataset.k); return; }
   const nav = e.target.closest('[data-book]');
   if (nav) { stamp(); openBook(nav.dataset.book, 0, true).then(() => commit()); return; }
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
@@ -703,7 +743,7 @@ function refList(idx) {
 // While text in the reader is selected, the copy bar shows: "Copy verse" takes the
 // whole verse(s) the selection touches, "Copy text" just what is selected. Both
 // end with the reference, e.g. "Psalms 23:4-6 (Lightfoot Translation)".
-const plain = (t) => t.replace(/\[\^\d+\]/g, '').replace(/\s+/g, ' ').trim();
+const plain = (t) => nameText(t).replace(/\[\^\w+\]/g, '').replace(/\s+/g, ' ').trim();
 function selRange() {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount || $('#reader').classList.contains('hidden')) return null;
@@ -852,7 +892,13 @@ async function renderNames() {
 $('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
 
-// ---------- menu: numbers, size ----------
+// ---------- menu: names, numbers, size ----------
+$('#names-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const y = topVerse();
+  setNamesMode(b.dataset.names).then(() => keepVerse(y));
+});
 async function setNums(on) {
   document.body.classList.toggle('nums', on);
   $('#nums-toggle').setAttribute('aria-checked', String(on));
@@ -1052,6 +1098,7 @@ async function start() {
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
   setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
+  await setNamesMode((await db.meta.get('namesMode')) || 'hebrew');
   const size = await db.meta.get('size');
   await setSize(size ?? 2);
   await setSpacing((await db.meta.get('lh')) ?? 2);
