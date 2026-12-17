@@ -90,7 +90,8 @@ Names sit in the text as `{n:KEY}`; `names.json` gives `{KEY: {render, hebrew, t
 holding both forms (`.nh` name, `.ng` gloss). Two buttons in the bar between chapter:verse and the menu (owner, 2026-12-17:
 "2 buttons. blue for names, orange for words"): blue Names (`#names-btn`, body `names-meaning`) and orange Words
 (`#words-btn`, body `words-meaning`), each on/off, saved as `meanings` {names, words} in IndexedDB meta. Underlines are blue
-for names, orange for words (`--names-blue`, `--words-orange`). Meanings show in italics, still tappable. A tap shows the
+for names, orange for words (`--names-blue`, `--words-orange`). The two buttons are candy glass (owner, 2026-12-17: "more crystally. like candy. slightly see through"):
+tinted see-through glass with a gloss on top, filled when on ("Candy glass" block at the end of `css/app.css`). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
