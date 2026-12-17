@@ -428,3 +428,17 @@ html.dark { --names-rgb: 91, 155, 240; --words-rgb: 240, 151, 74; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
 html.dark .bar .mean-btn:not([aria-pressed="true"]) { text-shadow: none; }
 html.dark .bar .mean-btn::before { opacity: .45; }
+/* 20% toward the other buttons (owner, 2026-12-17: "blend current 20% towards others"): a fifth of the
+   lilac clay fill and its clay shadow under the glass, text a fifth toward lilac ink, facets a fifth softer. */
+#names-btn { color: color-mix(in srgb, var(--names-blue) 80%, var(--lilac-ink)); }
+#words-btn { color: color-mix(in srgb, var(--words-orange) 80%, var(--lilac-ink)); }
+.bar .mean-btn:not([aria-pressed="true"]) {
+  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%),
+    color-mix(in srgb, var(--lilac-soft) 20%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
+    0 2px 0 color-mix(in srgb, rgba(var(--c), .85) 80%, rgba(var(--glow), .85)),
+    0 9px 16px -7px color-mix(in srgb, rgba(var(--c), .75) 80%, rgba(var(--glow), .75)),
+    0 5px 10px rgba(var(--clay-tint), .03); }
+.bar .mean-btn::before { opacity: .8; }
+.bar .mean-btn::after { opacity: .8; }
+html.dark .bar .mean-btn::before { opacity: .36; }

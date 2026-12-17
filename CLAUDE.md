@@ -91,7 +91,8 @@ holding both forms (`.nh` name, `.ng` gloss). Two buttons in the bar between cha
 "2 buttons. blue for names, orange for words"): blue Names (`#names-btn`, body `names-meaning`) and orange Words
 (`#words-btn`, body `words-meaning`), each on/off, saved as `meanings` {names, words} in IndexedDB meta. Underlines are blue
 for names, orange for words (`--names-blue`, `--words-orange`). The two buttons are crystal glass (owner, 2026-12-17: "more crystally and angular, like the others"):
-tinted see-through glass with cut corners, facets and a light strip in their own colour, filled when on ("Crystal glass" block at the end of `css/app.css`). Meanings show in italics, still tappable. A tap shows the
+tinted see-through glass with cut corners, facets and a light strip in their own colour, filled when on ("Crystal glass" block at the end of `css/app.css`). Then blended 20% toward the other buttons (owner, 2026-12-17: "blend current 20% towards others. forget candy"):
+a fifth of the lilac clay fill, text and light strip, facets a fifth softer (block after "Crystal glass"). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
