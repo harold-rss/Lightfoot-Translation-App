@@ -50,21 +50,24 @@ function nameTags(h) {
     const n = names.table[k];
     if (!n) return k;
     if (!n.god && !n.word) return esc(n.render);
-    return `<span class="nm" data-k="${k}"><span class="nh">${esc(n.render)}</span><span class="ng">${esc(n.gloss || n.render)}</span></span>`;
+    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(n.render)}</span><span class="ng">${esc(n.gloss || n.render)}</span></span>`;
   });
 }
 // The words as they show now (for copying).
 function nameText(t) {
-  const meaning = document.body.classList.contains('names-meaning');
-  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : meaning && n.gloss ? n.gloss : n.render; });
+  const on = (n) => document.body.classList.contains(n.word ? 'words-meaning' : 'names-meaning');
+  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : n.gloss && on(n) ? n.gloss : n.render; });
 }
-async function setNamesMode(m) {
-  if (m !== 'meaning') m = 'hebrew'; // two modes (owner, 2026-12-17); an old "off" reads as names
-  document.body.classList.toggle('names-meaning', m === 'meaning');
-  document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === m)));
-  $('#mean-btn').setAttribute('aria-pressed', String(m === 'meaning'));
-  await db.meta.set('namesMode', m);
+// Two switches (owner, 2026-12-17): the blue Names button shows the names' meanings,
+// the orange Words button the kept Hebrew words' meanings. Saved as {names, words}.
+async function setMeanings(m) {
+  document.body.classList.toggle('names-meaning', Boolean(m.names));
+  document.body.classList.toggle('words-meaning', Boolean(m.words));
+  $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names)));
+  $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
+  await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words) });
 }
+const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning') });
 
 function parseNames(md) {
   const map = new Map();
@@ -894,17 +897,14 @@ $('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
 
 // ---------- menu: names, numbers, size ----------
-// The Meaning button in the top bar flips the same mode (owner, 2026-12-17).
-$('#mean-btn').addEventListener('click', () => {
-  const y = topVerse();
-  setNamesMode(document.body.classList.contains('names-meaning') ? 'hebrew' : 'meaning').then(() => keepVerse(y));
-});
-$('#names-seg').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const y = topVerse();
-  setNamesMode(b.dataset.names).then(() => keepVerse(y));
-});
+for (const kind of ['names', 'words']) {
+  $(`#${kind}-btn`).addEventListener('click', () => {
+    const y = topVerse();
+    const m = meanings();
+    m[kind] = !m[kind];
+    setMeanings(m).then(() => keepVerse(y));
+  });
+}
 async function setNums(on) {
   document.body.classList.toggle('nums', on);
   $('#nums-toggle').setAttribute('aria-checked', String(on));
@@ -1104,7 +1104,7 @@ async function start() {
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
   setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
-  await setNamesMode((await db.meta.get('namesMode')) || 'hebrew');
+  await setMeanings((await db.meta.get('meanings')) || {});
   const size = await db.meta.get('size');
   await setSize(size ?? 2);
   await setSpacing((await db.meta.get('lh')) ?? 2);

@@ -23,6 +23,7 @@
   --underlight: 0 2px 0 rgba(var(--glow), .85), 0 9px 16px -7px rgba(var(--glow), .75);
   /* Verse highlights (owner, 2026-12-14) */
   /* sky, gold, mint, coral, peach, lime; no purple (owner, 2026-12-16) */
+  --names-blue: #2F6FD0; --words-orange: #D9731A; /* the Names and Words buttons (owner, 2026-12-17) */
   --mark-1: #D2E8FF; --mark-2: #FFF0B8; --mark-3: #D3F2E4; --mark-4: #FFD6D2; --mark-5: #FFDDBF; --mark-6: #E6F5B8;
 }
 html.dark {
@@ -33,6 +34,7 @@ html.dark {
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   --glow: 160, 132, 255;
+  --names-blue: #5B9BF0; --words-orange: #F0974A;
   --mark-1: #2E4A66; --mark-2: #5C5232; --mark-3: #2F5446; --mark-4: #663A38; --mark-5: #664528; --mark-6: #46552A;
   color-scheme: dark;
 }
@@ -372,8 +374,10 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 /* Names mode (owner, 2026-12-17, app first): each name carries its Hebrew form (.nh) and
    its English meaning (.ng, italic); the menu's Names row picks Names or Meanings. */
 .nm .ng { display: none; }
-body.names-meaning .nm .nh { display: none; }
-body.names-meaning .nm .ng { display: inline; font-style: italic; }
+.nm { text-decoration-color: var(--names-blue); }
+.nm.nw { text-decoration-color: var(--words-orange); }
+body.names-meaning .nm:not(.nw) .nh, body.words-meaning .nm.nw .nh { display: none; }
+body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: inline; font-style: italic; }
 .name-gloss { font: 600 1.05rem var(--display); color: var(--lilac-ink); margin-top: 4px; }
 .name-gloss:empty, .name-modern:empty { display: none; }
 .name-modern { font: .9rem var(--body); color: var(--soft); margin-top: 2px; }
@@ -381,7 +385,17 @@ body.names-meaning .nm .ng { display: inline; font-style: italic; }
 .notes ol { list-style: none; padding-left: 0; }
 .notes .nl, #note-ref .nl { display: inline-block; min-width: 1.9em; font: 700 .8em var(--body); color: var(--lilac-ink); }
 #note-ref .nl { text-transform: none; min-width: 0; margin-right: .6em; }
-/* The Meaning button in the top bar (owner, 2026-12-17): between chapter:verse and the menu. */
-#mean-btn { margin-left: auto; font-style: italic; }
-#mean-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-#mean-btn + #menu-btn { margin-left: 8px; }
+/* Two meaning buttons in the top bar (owner, 2026-12-17: "2 buttons. blue for names, orange for words"),
+   between chapter:verse and the menu. Off: the colour as text; on: filled. */
+.mean-btn { margin-left: 6px; padding: 9px 9px; font-style: italic; font-size: .88rem; }
+#names-btn { color: var(--names-blue); }
+#words-btn { color: var(--words-orange); }
+#names-btn[aria-pressed="true"] { background: var(--names-blue); color: #fff; }
+#words-btn[aria-pressed="true"] { background: var(--words-orange); color: #fff; }
+#words-btn + #menu-btn { margin-left: 6px; }
+@media (max-width: 400px) {
+  .mean-btn { padding: 8px 6px; font-size: .78rem; margin-left: 5px; }
+  .bar .pos-btn#bar-pos { padding: 9px 8px; margin-left: 5px; }
+  #words-btn + #menu-btn { margin-left: 5px; width: 36px; }
+  .bar .book-btn { font-size: 1.05rem; }
+}

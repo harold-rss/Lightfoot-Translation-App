@@ -86,11 +86,12 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 Note markers sit in the text as `[^1a]`: 1a..1z, 2a..9z, 234 per book (owner, 2026-12-17, app first);
 the notes list and note sheet show the same label (`noteLabel`, `noteIndex`; old data with `[^1]` still reads).
 Names sit in the text as `{n:KEY}`; `names.json` gives `{KEY: {render, hebrew, translit, meaning, gloss, god}}`.
-`god: true` names are tappable spans holding both forms (`.nh` name, `.ng` gloss). The menu's Names row
-(two modes, owner 2026-12-17: Names / Meanings, `namesMode` in IndexedDB meta, body class `names-meaning`) picks the form;
-meanings show underlined, in italics, tappable. A tap shows name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`).
-`word: true` (kept Hebrew words: ruach, teaching, messenger, Azazel) are tappable too ("A Hebrew word"). The bar's Meaning button
-(`#mean-btn`, between chapter:verse and the menu) flips the same mode. Copy follows the mode (`nameText`). Data without tags
+`god: true` names and `word: true` kept Hebrew words (ruach, teaching, messenger, Azazel; class `nw`) are tappable spans
+holding both forms (`.nh` name, `.ng` gloss). Two buttons in the bar between chapter:verse and the menu (owner, 2026-12-17:
+"2 buttons. blue for names, orange for words"): blue Names (`#names-btn`, body `names-meaning`) and orange Words
+(`#words-btn`, body `words-meaning`), each on/off, saved as `meanings` {names, words} in IndexedDB meta. Underlines are blue
+for names, orange for words (`--names-blue`, `--words-orange`). Meanings show in italics, still tappable. A tap shows the
+name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
   while the sheet's list is at the top; past a third of its height or a flick closes it, else it springs back.
