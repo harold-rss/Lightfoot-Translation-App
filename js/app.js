@@ -42,9 +42,9 @@ const names = { map: new Map(), re: null, table: {} };
 
 // App first (owner, 2026-12-17): the text marks each name as {n:KEY}; names.json
 // (from the translation's data/names.json) gives its name, Hebrew, meaning and
-// "gloss", the English the Meaning mode shows. Names of God (and of other gods,
-// lowercase) carry both forms; the menu's Names row picks which one shows
-// (body.names-meaning) or makes them plain text (body.names-off).
+// "gloss", the English the Meanings mode shows, and "modern", the word modern
+// Bibles use (the LORD). Names of God (and of other gods, lowercase) carry both
+// forms; the menu's Names row picks Names or Meanings (body.names-meaning, italic).
 function nameTags(h) {
   return h.replace(TAG, (all, k) => {
     const n = names.table[k];
@@ -59,9 +59,8 @@ function nameText(t) {
   return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : meaning && n.god && n.gloss ? n.gloss : n.render; });
 }
 async function setNamesMode(m) {
-  if (!['hebrew', 'meaning', 'off'].includes(m)) m = 'hebrew';
+  if (m !== 'meaning') m = 'hebrew'; // two modes (owner, 2026-12-17); an old "off" reads as names
   document.body.classList.toggle('names-meaning', m === 'meaning');
-  document.body.classList.toggle('names-off', m === 'off');
   document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.names === m)));
   await db.meta.set('namesMode', m);
 }
@@ -106,6 +105,7 @@ function openName(key) {
   $('#name-term').textContent = n ? n.render : it.term;
   $('#name-he').textContent = n ? [n.hebrew, n.translit !== n.render ? n.translit : ''].filter(Boolean).join(' · ') : it.he;
   $('#name-gloss').textContent = n && n.gloss ? n.gloss : '';
+  $('#name-modern').textContent = n && n.modern ? `Modern Bibles: ${n.modern}` : '';
   $('#name-text').textContent = it && it.def ? it.def : n ? n.meaning : '';
   openSheet('#name-sheet');
 }
@@ -579,7 +579,7 @@ function openRef(e) {
 $('#note-sheet').addEventListener('click', (e) => {
   if (openRef(e)) return;
   const nm = e.target.closest('.nm');
-  if (nm && !document.body.classList.contains('names-off')) openName(nm.dataset.k);
+  if (nm) openName(nm.dataset.k);
 });
 
 // "1 sam 3:4" -> {book: "1sam", c: "3", v: "4"}; any part may be missing.
@@ -682,7 +682,7 @@ $('#reader').addEventListener('click', (e) => {
     return;
   }
   const nm = e.target.closest('.nm');
-  if (nm && !document.body.classList.contains('names-off')) { openName(nm.dataset.k); return; }
+  if (nm) { openName(nm.dataset.k); return; }
   const nav = e.target.closest('[data-book]');
   if (nav) { stamp(); openBook(nav.dataset.book, 0, true).then(() => commit()); return; }
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');

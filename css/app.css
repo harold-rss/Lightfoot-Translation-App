@@ -370,14 +370,13 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .copybar.marking > button:not(.x) { display: none; }
 
 /* Names mode (owner, 2026-12-17, app first): each name carries its Hebrew form (.nh) and
-   its English meaning (.ng); the menu's Names row shows one, or makes them plain (Off). */
+   its English meaning (.ng, italic); the menu's Names row picks Names or Meanings. */
 .nm .ng { display: none; }
 body.names-meaning .nm .nh { display: none; }
-body.names-meaning .nm .ng { display: inline; }
-body.names-off .nm { text-decoration: none; cursor: auto; }
-body.names-off .nm:active { background: none; }
+body.names-meaning .nm .ng { display: inline; font-style: italic; }
 .name-gloss { font: 600 1.05rem var(--display); color: var(--lilac-ink); margin-top: 4px; }
-.name-gloss:empty { display: none; }
+.name-gloss:empty, .name-modern:empty { display: none; }
+.name-modern { font: .9rem var(--body); color: var(--soft); margin-top: 2px; }
 /* Notes 1a ... 9z (owner, 2026-12-17). */
 .notes ol { list-style: none; padding-left: 0; }
 .notes .nl, #note-ref .nl { display: inline-block; min-width: 1.9em; font: 700 .8em var(--body); color: var(--lilac-ink); }
