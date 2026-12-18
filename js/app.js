@@ -65,6 +65,8 @@ async function setMeanings(m) {
   document.body.classList.toggle('words-meaning', Boolean(m.words));
   $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names)));
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
+  $('#names-toggle').setAttribute('aria-checked', String(Boolean(m.names)));
+  $('#words-toggle').setAttribute('aria-checked', String(Boolean(m.words)));
   await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words) });
 }
 const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning') });
@@ -919,13 +921,16 @@ $('#name-all').addEventListener('click', openNames);
 $('#menu-names').addEventListener('click', openNames);
 
 // ---------- menu: names, numbers, size ----------
+// The round gems in the bar and their switches in the menu do the same (owner, 2026-12-18).
 for (const kind of ['names', 'words']) {
-  $(`#${kind}-btn`).addEventListener('click', () => {
+  const flip = () => {
     const y = topVerse();
     const m = meanings();
     m[kind] = !m[kind];
     setMeanings(m).then(() => keepVerse(y));
-  });
+  };
+  $(`#${kind}-btn`).addEventListener('click', flip);
+  $(`#${kind}-toggle`).addEventListener('click', flip);
 }
 async function setNums(on) {
   document.body.classList.toggle('nums', on);

@@ -385,63 +385,39 @@ body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: in
 .notes ol { list-style: none; padding-left: 0; }
 .notes .nl, #note-ref .nl { display: inline-block; min-width: 1.9em; font: 700 .8em var(--body); color: var(--lilac-ink); }
 #note-ref .nl { text-transform: none; min-width: 0; margin-right: .6em; }
-/* Two meaning buttons in the top bar (owner, 2026-12-17: "2 buttons. blue for names, orange for words"),
-   between chapter:verse and the menu. Off: the colour as text; on: filled. */
-.mean-btn { margin-left: 6px; padding: 9px 9px; font-style: italic; font-size: .88rem; }
-#names-btn { color: var(--names-blue); }
-#words-btn { color: var(--words-orange); }
-#names-btn[aria-pressed="true"] { background: var(--names-blue); color: #fff; }
-#words-btn[aria-pressed="true"] { background: var(--words-orange); color: #fff; }
-#words-btn + #menu-btn { margin-left: 6px; }
+/* Names and Words (owner, 2026-12-18: "gem like only, no text, circular gem buttons"): two round cut gems in the top bar,
+   blue for the names of God, orange for the kept Hebrew words. No text on them; the menu has a row for each that says
+   what it does. Off: the gem as it is. On: it glows in its own colour. */
+:root { --names-rgb: 47, 111, 208; --words-rgb: 217, 115, 26; }
+html.dark { --names-rgb: 74, 138, 230; --words-rgb: 232, 136, 52; }
+#names-btn, .gem-names { --c: var(--names-rgb); }
+#words-btn, .gem-words { --c: var(--words-rgb); }
+.mean-btn, .gem { --gc: rgb(var(--c)); flex: none; padding: 0; border: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 68% 26%, rgba(255, 255, 255, .95) 0 1px, rgba(255, 255, 255, .4) 2px, transparent 3.5px),
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .22) 0 30%, transparent 31%),
+    conic-gradient(from 22.5deg, rgba(255, 255, 255, .30) 0 45deg, transparent 45deg 90deg, rgba(0, 0, 0, .14) 90deg 135deg,
+      transparent 135deg 180deg, rgba(0, 0, 0, .10) 180deg 225deg, transparent 225deg 270deg, rgba(255, 255, 255, .16) 270deg 315deg, transparent 315deg),
+    radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--gc) 60%, #fff), var(--gc) 55%, color-mix(in srgb, var(--gc) 70%, #000));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 3.5px rgba(255, 255, 255, .25),
+    0 3px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 6px 10px -3px rgba(0, 0, 0, .3); }
+.bar .mean-btn { width: 32px; height: 32px; margin-left: 8px; transition: transform .1s, box-shadow .15s; }
+.bar .mean-btn[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 3.5px rgba(255, 255, 255, .35),
+    0 3px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 0 6px rgba(var(--c), .9), 0 0 18px rgba(var(--c), .8); }
+.bar .mean-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000),
+  0 1px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 0 12px rgba(var(--c), .7); }
+#words-btn + #menu-btn { margin-left: 8px; }
+/* Menu rows that explain the two gems, with a switch that does the same as the gem. */
+.gem { display: inline-block; width: 18px; height: 18px; margin-right: 10px; vertical-align: -3px; }
+.gem-row { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) {
-  .mean-btn { padding: 8px 6px; font-size: .78rem; margin-left: 5px; }
+  .bar .mean-btn { width: 30px; height: 30px; margin-left: 6px; }
   .bar .pos-btn#bar-pos { padding: 9px 8px; margin-left: 5px; }
-  #words-btn + #menu-btn { margin-left: 5px; width: 36px; }
+  #words-btn + #menu-btn { margin-left: 6px; width: 36px; }
   .bar .book-btn { font-size: 1.05rem; }
 }
-/* Crystal glass (owner, 2026-12-17: "more crystally and angular, like the others"): the Names and Words
-   buttons are tinted see-through glass with the other buttons' cut corners (--cut) and light strip under
-   them, in their own colour. Facets: a bright cut across the top-left and a thin sheen line. Filled when on. */
-:root { --names-rgb: 47, 111, 208; --words-rgb: 217, 115, 26; }
-html.dark { --names-rgb: 91, 155, 240; --words-rgb: 240, 151, 74; }
-#names-btn { --c: var(--names-rgb); }
-#words-btn { --c: var(--words-rgb); }
-.bar .mean-btn { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--cut);
-  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%);
-  border: 1px solid rgba(var(--c), .5);
-  backdrop-filter: blur(6px) saturate(1.4); -webkit-backdrop-filter: blur(6px) saturate(1.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
-    0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
-.bar .mean-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  clip-path: polygon(0 0, 78% 0, 34% 58%, 0 74%);
-  background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1)); }
-.bar .mean-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(120deg, transparent 58%, rgba(255, 255, 255, .55) 61%, transparent 64%); }
-.bar .mean-btn[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
-  background: linear-gradient(160deg, rgba(var(--c), .6) 0%, rgba(var(--c), .82) 50%, rgba(var(--c), .95) 100%);
-  border-color: rgba(var(--c), .95);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .14),
-    0 2px 0 rgba(var(--c), 1), 0 0 14px rgba(var(--c), .55), 0 9px 16px -7px rgba(var(--c), .85); }
-.bar .mean-btn[aria-pressed="true"]::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); }
-.bar .mean-btn:active { transform: translateY(1px) scale(.97);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
-html.dark .bar .mean-btn:not([aria-pressed="true"]) { text-shadow: none; }
-html.dark .bar .mean-btn::before { opacity: .45; }
-/* 20% toward the other buttons (owner, 2026-12-17: "blend current 20% towards others"): a fifth of the
-   lilac clay fill and its clay shadow under the glass, text a fifth toward lilac ink, facets a fifth softer. */
-#names-btn { color: color-mix(in srgb, var(--names-blue) 80%, var(--lilac-ink)); }
-#words-btn { color: color-mix(in srgb, var(--words-orange) 80%, var(--lilac-ink)); }
-.bar .mean-btn:not([aria-pressed="true"]) {
-  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%),
-    color-mix(in srgb, var(--lilac-soft) 20%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
-    0 2px 0 color-mix(in srgb, rgba(var(--c), .85) 80%, rgba(var(--glow), .85)),
-    0 9px 16px -7px color-mix(in srgb, rgba(var(--c), .75) 80%, rgba(var(--glow), .75)),
-    0 5px 10px rgba(var(--clay-tint), .03); }
-.bar .mean-btn::before { opacity: .8; }
-.bar .mean-btn::after { opacity: .8; }
-html.dark .bar .mean-btn::before { opacity: .36; }
+@media (prefers-reduced-motion: reduce) { .bar .mean-btn { transition: none; } }
 /* Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God", the same glass as the
    Names and Words buttons. On: books grouped by era in the order the events happened (CHRONO in js/app.js). */
 :root { --brown: #8A5A2B; --brown-rgb: 138, 90, 43; }
@@ -470,31 +446,5 @@ html.dark { --brown: #C99464; --brown-rgb: 201, 148, 100; }
 .chrono-btn:active { transform: translateY(1px) scale(.97); }
 html.dark .chrono-btn::before { opacity: .36; }
 html.dark .chrono-btn:not([aria-pressed="true"]) { text-shadow: none; }
-/* Dark: no white glare line across the glass buttons (owner, 2026-12-18). */
-html.dark .chrono-btn::after, html.dark .bar .mean-btn::after { display: none; }
+html.dark .chrono-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .chrono-btn { transition: none; } }
-/* Names and Words as flat clay like the 1:1 button beside them (owner, 2026-12-18: "same as purple next to it, more flat
-   and full color, not transparent only 10%, light up when active"). Off: a soft fill of their colour at 90%, no glass facets.
-   On: the full colour, lit with a glow in that colour. This block overrides "Crystal glass" above. */
-:root { --names-soft: #DCE8FA; --words-soft: #FBE6D3; }
-html.dark { --names-soft: #2C3E5C; --words-soft: #5A4130; }
-#names-btn { --soft-fill: var(--names-soft); }
-#words-btn { --soft-fill: var(--words-soft); }
-.bar .mean-btn, .bar .mean-btn:not([aria-pressed="true"]) { overflow: visible; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
-  text-shadow: none; background: color-mix(in srgb, var(--soft-fill) 90%, transparent);
-  box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); }
-#names-btn { color: var(--names-blue); }
-#words-btn { color: var(--words-orange); }
-.bar .mean-btn::before, .bar .mean-btn::after { display: none; }
-.bar .mean-btn[aria-pressed="true"] { color: #fff; text-shadow: none; background: rgb(var(--c));
-  box-shadow: var(--clay-btn), 0 2px 0 rgb(var(--c)), 0 0 16px rgba(var(--c), .75), 0 9px 18px -6px rgba(var(--c), .9); }
-.bar .mean-btn:active { transform: translateY(2px); box-shadow: var(--clay-press), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
-/* Gem colour, not pale (owner, 2026-12-18, with blue and amber gem-button pictures): off is a strong mid tone of the
-   colour with a deeper rim and white text; on is the full colour, lit. */
-:root { --names-soft: color-mix(in srgb, var(--names-blue) 62%, #fff); --words-soft: color-mix(in srgb, var(--words-orange) 66%, #fff); }
-html.dark { --names-soft: color-mix(in srgb, var(--names-blue) 55%, #2A2A2D); --words-soft: color-mix(in srgb, var(--words-orange) 55%, #2A2A2D); }
-.bar .mean-btn, .bar .mean-btn:not([aria-pressed="true"]) { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
-  box-shadow: var(--clay-tile), inset 0 0 0 1.5px rgba(var(--c), .9), 0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); }
-#names-btn, #words-btn { color: #fff; }
-.bar .mean-btn[aria-pressed="true"] { box-shadow: var(--clay-btn), inset 0 0 0 1.5px rgba(255, 255, 255, .55), 0 2px 0 rgb(var(--c)),
-  0 0 18px rgba(var(--c), .85), 0 9px 18px -6px rgba(var(--c), .95); }

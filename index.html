@@ -23,8 +23,8 @@
       <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
     </button>
     <button id="bar-pos" class="pos-btn hidden" aria-label="Go to a chapter or verse in this book"></button>
-    <button id="names-btn" class="pos-btn mean-btn" aria-pressed="false" aria-label="Show the meanings of the names of God">Names</button>
-    <button id="words-btn" class="pos-btn mean-btn" aria-pressed="false" aria-label="Show the meanings of the kept Hebrew words">Words</button>
+    <button id="names-btn" class="mean-btn" aria-pressed="false" aria-label="Show the meanings of the names of God" title="Meanings of God’s names"></button>
+    <button id="words-btn" class="mean-btn" aria-pressed="false" aria-label="Show the meanings of the kept Hebrew words" title="Meanings of Hebrew words"></button>
     <button id="menu-btn" class="icon-btn" aria-label="Menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -71,6 +71,14 @@
     <div class="row">
       <span>Chapter and verse numbers</span>
       <button id="nums-toggle" class="switch" role="switch" aria-checked="false"><i></i></button>
+    </div>
+    <div class="row">
+      <span class="gem-row"><i class="gem gem-names"></i>Blue: meanings of God’s names</span>
+      <button id="names-toggle" class="switch" role="switch" aria-checked="false" aria-label="Meanings of God’s names"><i></i></button>
+    </div>
+    <div class="row">
+      <span class="gem-row"><i class="gem gem-words"></i>Orange: meanings of Hebrew words</span>
+      <button id="words-toggle" class="switch" role="switch" aria-checked="false" aria-label="Meanings of Hebrew words"><i></i></button>
     </div>
     <div class="row">
       <span>Theme</span>
