@@ -45,7 +45,21 @@ const names = { map: new Map(), re: null, table: {} };
 // "gloss", the English the Meanings mode shows, and "modern", the word modern
 // Bibles use (the LORD). Names of God (and of other gods, lowercase) carry both
 // forms; the menu's Names row picks Names or Meanings (body.names-meaning, italic).
+// "a" or "an" for the word that shows next (owner, 2026-12-18): "an Elohim" but
+// "a Mighty One", in both modes. Keeps the capital: "An" / "A".
+const ART = /\b([Aa])n?(\s+)\{n:(\w+)\}/g;
+function article(word, cap) {
+  const w = word.toLowerCase();
+  const an = /^(hour|honou?r|heir)/.test(w) || (/^[aeiou]/.test(w) && !/^(one|uni|use|usu|eu)/.test(w));
+  return (cap ? 'A' : 'a') + (an ? 'n' : '');
+}
 function nameTags(h) {
+  h = h.replace(ART, (all, a, sp, k) => {
+    const n = names.table[k];
+    if (!n || (!n.god && !n.word)) return all;
+    const cap = a === 'A';
+    return `<span class="na${n.word ? ' nw' : ''}"><span class="nh">${article(n.render, cap)}</span><span class="ng">${article(n.gloss || n.render, cap)}</span></span>${sp}{n:${k}}`;
+  });
   return h.replace(TAG, (all, k) => {
     const n = names.table[k];
     if (!n) return k;
@@ -56,7 +70,9 @@ function nameTags(h) {
 // The words as they show now (for copying).
 function nameText(t) {
   const on = (n) => document.body.classList.contains(n.word ? 'words-meaning' : 'names-meaning');
-  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : n.gloss && on(n) ? n.gloss : n.render; });
+  const shown = (n) => (n.gloss && on(n) ? n.gloss : n.render);
+  t = t.replace(ART, (all, a, sp, k) => { const n = names.table[k]; return n ? article(shown(n), a === 'A') + sp + `{n:${k}}` : all; });
+  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : shown(n); });
 }
 // Two switches (owner, 2026-12-17): the blue Names button shows the names' meanings,
 // the orange Words button the kept Hebrew words' meanings. Saved as {names, words}.
