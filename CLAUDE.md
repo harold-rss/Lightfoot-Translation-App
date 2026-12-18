@@ -73,6 +73,9 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   are cut (`--cut` 7px, `--cut-big` 14px) and buttons stand on a violet light strip (`--glow`, `--underlight`). The
   "Electric edge" block at the end of `css/app.css` places them.
 - The bar's book button opens the go-to sheet on the grouped book list (owner, 2026-12-14); the book chip leads to its chapters.
+- Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God" (`.chrono-btn`, same glass as
+  Names/Words). On: books grouped by era in the order the events happened, letters in writing order (`CHRONO` in js/app.js),
+  saved as `chrono` in IndexedDB meta. Dark mode: no white glare line on the glass buttons (brown, blue, orange).
 - Chapter:verse is its own button beside the book button (`#bar-pos`, owner 2026-12-16): it opens this book's chapters,
   so you stay in the book and only change chapter or verse.
 - Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses get a marker, then Share (the phone's share sheet;

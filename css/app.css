@@ -442,3 +442,34 @@ html.dark .bar .mean-btn::before { opacity: .45; }
 .bar .mean-btn::before { opacity: .8; }
 .bar .mean-btn::after { opacity: .8; }
 html.dark .bar .mean-btn::before { opacity: .36; }
+/* Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God", the same glass as the
+   Names and Words buttons. On: books grouped by era in the order the events happened (CHRONO in js/app.js). */
+:root { --brown: #8A5A2B; --brown-rgb: 138, 90, 43; }
+html.dark { --brown: #C99464; --brown-rgb: 201, 148, 100; }
+.books-top { display: flex; gap: 8px; }
+.books-top .names-link { flex: 1; width: auto; min-width: 0; }
+.chrono-btn { --c: var(--brown-rgb); position: relative; overflow: hidden; isolation: isolate; flex: none;
+  display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-radius: var(--cut); white-space: nowrap;
+  font: 700 .95rem var(--body); color: color-mix(in srgb, var(--brown) 80%, var(--lilac-ink)); text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%),
+    color-mix(in srgb, var(--lilac-soft) 20%, transparent);
+  border: 1px solid rgba(var(--c), .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
+    0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); transition: transform .1s; }
+.chrono-btn svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.chrono-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8;
+  clip-path: polygon(0 0, 78% 0, 34% 58%, 0 74%); background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1)); }
+.chrono-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8;
+  background: linear-gradient(120deg, transparent 58%, rgba(255, 255, 255, .55) 61%, transparent 64%); }
+.chrono-btn[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+  background: linear-gradient(160deg, rgba(var(--c), .6) 0%, rgba(var(--c), .82) 50%, rgba(var(--c), .95) 100%);
+  border-color: rgba(var(--c), .95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .14),
+    0 2px 0 rgba(var(--c), 1), 0 0 14px rgba(var(--c), .55), 0 9px 16px -7px rgba(var(--c), .85); }
+.chrono-btn[aria-pressed="true"]::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); }
+.chrono-btn:active { transform: translateY(1px) scale(.97); }
+html.dark .chrono-btn::before { opacity: .36; }
+html.dark .chrono-btn:not([aria-pressed="true"]) { text-shadow: none; }
+/* Dark: no white glare line across the glass buttons (owner, 2026-12-18). */
+html.dark .chrono-btn::after, html.dark .bar .mean-btn::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .chrono-btn { transition: none; } }

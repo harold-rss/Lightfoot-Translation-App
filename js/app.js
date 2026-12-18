@@ -433,19 +433,40 @@ const ABBR = ['', 'Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', 'Ruth', '
 const LINKS = [[42, 44], [11, 13], [12, 14], [43, 62], [49, 51], [61, 65], [27, 66]];
 const bookNum = (f) => parseInt(f, 10);
 const linkedTo = (n) => LINKS.filter((l) => l.includes(n)).map((l) => (l[0] === n ? l[1] : l[0]));
+// Chronological (owner, 2026-12-18): the same tiles, grouped by era in the order the events happened;
+// the letters in the order they were written. Each group: [testament, label, [book numbers]].
+const CHRONO = [
+  ['Old Testament', 'Beginnings', [1, 18]], ['Old Testament', 'Exodus and wilderness', [2, 3, 4, 5]],
+  ['Old Testament', 'The land and the judges', [6, 7, 8]],
+  ['Old Testament', 'The kingdom', [9, 10, 13, 19, 11, 20, 21, 22]],
+  ['Old Testament', 'The divided kingdom', [12, 14, 29, 32, 30, 28, 23, 33, 34, 36, 35]],
+  ['Old Testament', 'Fall and exile', [24, 25, 31, 26, 27]], ['Old Testament', 'The return', [15, 37, 38, 17, 16, 39]],
+  ['New Testament', 'The life of Jesus', [40, 41, 42, 43]], ['New Testament', 'The early church', [44, 59, 48, 52, 53, 46, 47, 45]],
+  ['New Testament', 'Letters from prison', [49, 50, 51, 57]], ['New Testament', 'Last letters', [54, 56, 60, 55, 61, 58, 65]],
+  ['New Testament', 'Last writings', [62, 63, 64, 66]],
+];
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const BIBLE = GROUPS.map(([t, label, from, to]) => [t, label, range(from, to)]);
+let chrono = false;
+async function setChrono(on) {
+  chrono = Boolean(on);
+  await db.meta.set('chrono', chrono);
+}
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 function goBooks() {
   crumbs([{ label: 'Books' }]);
-  let h = '<button class="names-link" data-act="names">The names of God</button>';
+  let h = '<div class="books-top"><button class="names-link" data-act="names">The names of God</button>'
+    + `<button class="chrono-btn" data-act="chrono" aria-pressed="${chrono}">${CLOCK}Chronological</button></div>`;
   let testament = '';
-  for (const [t, label, from, to] of GROUPS) {
-    const books = st.books.filter((b) => bookNum(b.file) >= from && bookNum(b.file) <= to);
+  const groups = chrono ? CHRONO : BIBLE;
+  for (const [t, label, nums] of groups) {
+    const books = nums.map((n) => st.books.find((b) => bookNum(b.file) === n)).filter(Boolean);
     if (!books.length) continue;
     if (t !== testament) {
       testament = t;
-      const all = GROUPS.filter((g) => g[0] === t);
-      const have = st.books.filter((b) => all.some((g) => bookNum(b.file) >= g[2] && bookNum(b.file) <= g[3])).length;
-      const of = all.at(-1)[3] - all[0][2] + 1;
-      h += `<div class="sheet-head sect"><span class="eyebrow">${t}</span><span class="soft">${have} of ${of}</span></div>`;
+      const all = groups.filter((g) => g[0] === t).flatMap((g) => g[2]);
+      const have = st.books.filter((b) => all.includes(bookNum(b.file))).length;
+      h += `<div class="sheet-head sect"><span class="eyebrow">${t}</span><span class="soft">${have} of ${all.length}</span></div>`;
     }
     h += `<div class="bgroup"><div class="glabel">${label}</div><ul class="btiles">` + books.map((b) => {
       const n = bookNum(b.file);
@@ -547,6 +568,7 @@ $('#go-sheet').addEventListener('click', (e) => {
   if (act === 'books') goBooks();
   else if (act === 'chap') goChapters(go.file, go.resume);
   else if (act === 'names') openNames();
+  else if (act === 'chrono') setChrono(!chrono).then(goBooks);
   else if (act === 'resume') { closeSheets(); scrollToVerse(go.resume, true).then(() => commit()); }
   else if (b.dataset.book) pickBook(b.dataset.book);
   else if (b.dataset.c) goVerses(b.dataset.c);
@@ -1105,6 +1127,7 @@ async function start() {
   setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
   await setMeanings((await db.meta.get('meanings')) || {});
+  chrono = Boolean(await db.meta.get('chrono'));
   const size = await db.meta.get('size');
   await setSize(size ?? 2);
   await setSpacing((await db.meta.get('lh')) ?? 2);
