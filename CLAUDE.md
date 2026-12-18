@@ -76,10 +76,6 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God" (`.chrono-btn`, same glass as
   Names/Words). On: books grouped by era in the order the events happened, letters in writing order (`CHRONO` in js/app.js),
   saved as `chrono` in IndexedDB meta. Dark mode: no white glare line on the glass buttons (brown, blue, orange).
-- Gems (owner, 2026-12-18: "more gemmy crystally, all buttons"): every button is a full-colour cut gem (bevelled corners via
-  `corner-shape: bevel`, dark rim, light bevel frame, facet planes, a sparkle, darker base). No pale "off" look: on (picked,
-  current, switched on) only adds a glow in its colour. `--g` per button: purple `--gem`, blue Names, orange Words, brown
-  Chronological. The "Gems" block at the end of `css/app.css` replaces the older clay/glass button looks.
 - Chapter:verse is its own button beside the book button (`#bar-pos`, owner 2026-12-16): it opens this book's chapters,
   so you stay in the book and only change chapter or verse.
 - Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses get a marker, then Share (the phone's share sheet;
