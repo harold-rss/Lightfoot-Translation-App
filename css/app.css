@@ -473,3 +473,19 @@ html.dark .chrono-btn:not([aria-pressed="true"]) { text-shadow: none; }
 /* Dark: no white glare line across the glass buttons (owner, 2026-12-18). */
 html.dark .chrono-btn::after, html.dark .bar .mean-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .chrono-btn { transition: none; } }
+/* Names and Words as flat clay like the 1:1 button beside them (owner, 2026-12-18: "same as purple next to it, more flat
+   and full color, not transparent only 10%, light up when active"). Off: a soft fill of their colour at 90%, no glass facets.
+   On: the full colour, lit with a glow in that colour. This block overrides "Crystal glass" above. */
+:root { --names-soft: #DCE8FA; --words-soft: #FBE6D3; }
+html.dark { --names-soft: #2C3E5C; --words-soft: #5A4130; }
+#names-btn { --soft-fill: var(--names-soft); }
+#words-btn { --soft-fill: var(--words-soft); }
+.bar .mean-btn, .bar .mean-btn:not([aria-pressed="true"]) { overflow: visible; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  text-shadow: none; background: color-mix(in srgb, var(--soft-fill) 90%, transparent);
+  box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); }
+#names-btn { color: var(--names-blue); }
+#words-btn { color: var(--words-orange); }
+.bar .mean-btn::before, .bar .mean-btn::after { display: none; }
+.bar .mean-btn[aria-pressed="true"] { color: #fff; text-shadow: none; background: rgb(var(--c));
+  box-shadow: var(--clay-btn), 0 2px 0 rgb(var(--c)), 0 0 16px rgba(var(--c), .75), 0 9px 18px -6px rgba(var(--c), .9); }
+.bar .mean-btn:active { transform: translateY(2px); box-shadow: var(--clay-press), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
