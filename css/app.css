@@ -373,11 +373,13 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 
 /* Names mode (owner, 2026-12-17, app first): each name carries its Hebrew form (.nh) and
    its English meaning (.ng, italic); the menu's Names row picks Names or Meanings. */
-.nm .ng { display: none; }
+.nm .ng, .na .ng { display: none; }
 .nm { text-decoration-color: var(--names-blue); }
 .nm.nw { text-decoration-color: var(--words-orange); }
-body.names-meaning .nm:not(.nw) .nh, body.words-meaning .nm.nw .nh { display: none; }
+body.names-meaning .nm:not(.nw) .nh, body.words-meaning .nm.nw .nh,
+body.names-meaning .na:not(.nw) .nh, body.words-meaning .na.nw .nh { display: none; }
 body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: inline; font-style: italic; }
+body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: inline; } /* a/an before a name */
 .name-gloss { font: 600 1.05rem var(--display); color: var(--lilac-ink); margin-top: 4px; }
 .name-gloss:empty, .name-modern:empty { display: none; }
 .name-modern { font: .9rem var(--body); color: var(--soft); margin-top: 2px; }
