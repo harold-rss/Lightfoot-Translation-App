@@ -388,10 +388,6 @@ body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: in
 /* Two meaning buttons in the top bar (owner, 2026-12-17: "2 buttons. blue for names, orange for words"),
    between chapter:verse and the menu. Off: the colour as text; on: filled. */
 .mean-btn { margin-left: 6px; padding: 9px 9px; font-style: italic; font-size: .88rem; }
-#names-btn { color: var(--names-blue); }
-#words-btn { color: var(--words-orange); }
-#names-btn[aria-pressed="true"] { background: var(--names-blue); color: #fff; }
-#words-btn[aria-pressed="true"] { background: var(--words-orange); color: #fff; }
 #words-btn + #menu-btn { margin-left: 6px; }
 @media (max-width: 400px) {
   .mean-btn { padding: 8px 6px; font-size: .78rem; margin-left: 5px; }
@@ -399,102 +395,47 @@ body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: in
   #words-btn + #menu-btn { margin-left: 5px; width: 36px; }
   .bar .book-btn { font-size: 1.05rem; }
 }
-/* Crystal glass (owner, 2026-12-17: "more crystally and angular, like the others"): the Names and Words
-   buttons are tinted see-through glass with the other buttons' cut corners (--cut) and light strip under
-   them, in their own colour. Facets: a bright cut across the top-left and a thin sheen line. Filled when on. */
-:root { --names-rgb: 47, 111, 208; --words-rgb: 217, 115, 26; }
-html.dark { --names-rgb: 91, 155, 240; --words-rgb: 240, 151, 74; }
-#names-btn { --c: var(--names-rgb); }
-#words-btn { --c: var(--words-rgb); }
-.bar .mean-btn { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--cut);
-  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%);
-  border: 1px solid rgba(var(--c), .5);
-  backdrop-filter: blur(6px) saturate(1.4); -webkit-backdrop-filter: blur(6px) saturate(1.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
-    0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
-.bar .mean-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  clip-path: polygon(0 0, 78% 0, 34% 58%, 0 74%);
-  background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1)); }
-.bar .mean-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(120deg, transparent 58%, rgba(255, 255, 255, .55) 61%, transparent 64%); }
-.bar .mean-btn[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
-  background: linear-gradient(160deg, rgba(var(--c), .6) 0%, rgba(var(--c), .82) 50%, rgba(var(--c), .95) 100%);
-  border-color: rgba(var(--c), .95);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .14),
-    0 2px 0 rgba(var(--c), 1), 0 0 14px rgba(var(--c), .55), 0 9px 16px -7px rgba(var(--c), .85); }
-.bar .mean-btn[aria-pressed="true"]::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); }
-.bar .mean-btn:active { transform: translateY(1px) scale(.97);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
-html.dark .bar .mean-btn:not([aria-pressed="true"]) { text-shadow: none; }
-html.dark .bar .mean-btn::before { opacity: .45; }
-/* 20% toward the other buttons (owner, 2026-12-17: "blend current 20% towards others"): a fifth of the
-   lilac clay fill and its clay shadow under the glass, text a fifth toward lilac ink, facets a fifth softer. */
-#names-btn { color: color-mix(in srgb, var(--names-blue) 80%, var(--lilac-ink)); }
-#words-btn { color: color-mix(in srgb, var(--words-orange) 80%, var(--lilac-ink)); }
-.bar .mean-btn:not([aria-pressed="true"]) {
-  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%),
-    color-mix(in srgb, var(--lilac-soft) 20%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
-    0 2px 0 color-mix(in srgb, rgba(var(--c), .85) 80%, rgba(var(--glow), .85)),
-    0 9px 16px -7px color-mix(in srgb, rgba(var(--c), .75) 80%, rgba(var(--glow), .75)),
-    0 5px 10px rgba(var(--clay-tint), .03); }
-.bar .mean-btn::before { opacity: .8; }
-.bar .mean-btn::after { opacity: .8; }
-html.dark .bar .mean-btn::before { opacity: .36; }
-/* Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God", the same glass as the
-   Names and Words buttons. On: books grouped by era in the order the events happened (CHRONO in js/app.js). */
-:root { --brown: #8A5A2B; --brown-rgb: 138, 90, 43; }
-html.dark { --brown: #C99464; --brown-rgb: 201, 148, 100; }
+:root { --names-rgb: 47, 111, 208; --words-rgb: 217, 115, 26; --brown-rgb: 138, 90, 43; --gem: 112, 86, 200; }
+html.dark { --names-rgb: 64, 128, 222; --words-rgb: 226, 128, 44; --brown-rgb: 160, 108, 60; --gem: 118, 94, 206; }
 .books-top { display: flex; gap: 8px; }
 .books-top .names-link { flex: 1; width: auto; min-width: 0; }
-.chrono-btn { --c: var(--brown-rgb); position: relative; overflow: hidden; isolation: isolate; flex: none;
-  display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-radius: var(--cut); white-space: nowrap;
-  font: 700 .95rem var(--body); color: color-mix(in srgb, var(--brown) 80%, var(--lilac-ink)); text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
-  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%),
-    color-mix(in srgb, var(--lilac-soft) 20%, transparent);
-  border: 1px solid rgba(var(--c), .5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
-    0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); transition: transform .1s; }
+.chrono-btn { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 14px; white-space: nowrap; font: 700 .95rem var(--body); }
 .chrono-btn svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.chrono-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8;
-  clip-path: polygon(0 0, 78% 0, 34% 58%, 0 74%); background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1)); }
-.chrono-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8;
-  background: linear-gradient(120deg, transparent 58%, rgba(255, 255, 255, .55) 61%, transparent 64%); }
-.chrono-btn[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
-  background: linear-gradient(160deg, rgba(var(--c), .6) 0%, rgba(var(--c), .82) 50%, rgba(var(--c), .95) 100%);
-  border-color: rgba(var(--c), .95);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .14),
-    0 2px 0 rgba(var(--c), 1), 0 0 14px rgba(var(--c), .55), 0 9px 16px -7px rgba(var(--c), .85); }
-.chrono-btn[aria-pressed="true"]::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); }
-.chrono-btn:active { transform: translateY(1px) scale(.97); }
-html.dark .chrono-btn::before { opacity: .36; }
-html.dark .chrono-btn:not([aria-pressed="true"]) { text-shadow: none; }
-/* Dark: no white glare line across the glass buttons (owner, 2026-12-18). */
-html.dark .chrono-btn::after, html.dark .bar .mean-btn::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .chrono-btn { transition: none; } }
-/* Names and Words as flat clay like the 1:1 button beside them (owner, 2026-12-18: "same as purple next to it, more flat
-   and full color, not transparent only 10%, light up when active"). Off: a soft fill of their colour at 90%, no glass facets.
-   On: the full colour, lit with a glow in that colour. This block overrides "Crystal glass" above. */
-:root { --names-soft: #DCE8FA; --words-soft: #FBE6D3; }
-html.dark { --names-soft: #2C3E5C; --words-soft: #5A4130; }
-#names-btn { --soft-fill: var(--names-soft); }
-#words-btn { --soft-fill: var(--words-soft); }
-.bar .mean-btn, .bar .mean-btn:not([aria-pressed="true"]) { overflow: visible; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
-  text-shadow: none; background: color-mix(in srgb, var(--soft-fill) 90%, transparent);
-  box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); }
-#names-btn { color: var(--names-blue); }
-#words-btn { color: var(--words-orange); }
+
+/* ==== Gems (owner, 2026-12-18: "remove the off button designs, like on style, with or without backlight, more gemmy
+   crystally like the images, all buttons"). Every button is a cut gem in full colour: bevelled corners, a dark rim, a light
+   bevel frame inside it, facet planes and a sparkle, standing on a darker base. On (picked, current, switched on) adds the
+   backlight glow in its own colour. --g is the gem colour (rgb): purple by default, blue Names, orange Words, brown
+   Chronological. This block replaces the clay, electric-edge and glass looks of buttons above. ==== */
+#names-btn { --g: var(--names-rgb); }
+#words-btn { --g: var(--words-rgb); }
+.chrono-btn { --g: var(--brown-rgb); }
+html body :is(.book-btn, .pos-btn, .icon-btn, .jump-form .go, .primary, .crumbs .chip, .names-link, .grid button, .btiles button,
+  .sizer button, .seg button, .copybar button:not(.x):not([data-mark]), .back, .nav button, .chrono-btn, .bar .mean-btn) {
+  --gc: rgb(var(--g, var(--gem)));
+  border: 0; border-radius: 9px; corner-shape: bevel; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
+  backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible;
+  background:
+    radial-gradient(circle at 84% 24%, rgba(255, 255, 255, .95) 0 1px, rgba(255, 255, 255, .3) 2px, transparent 4px),
+    linear-gradient(118deg, rgba(255, 255, 255, .32) 0 20%, transparent 20% 47%, rgba(255, 255, 255, .14) 47% 62%, transparent 62%),
+    linear-gradient(205deg, transparent 0 56%, rgba(0, 0, 0, .14) 56%),
+    linear-gradient(180deg, color-mix(in srgb, var(--gc) 72%, #fff), var(--gc) 55%, color-mix(in srgb, var(--gc) 82%, #000));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 4px rgba(255, 255, 255, .22),
+    inset 0 -5px 0 rgba(0, 0, 0, .12), 0 3px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 7px 12px -4px rgba(0, 0, 0, .3);
+  transition: transform .1s, box-shadow .1s; }
+html body :is(.book-btn, .pos-btn, .icon-btn, .jump-form .go, .primary, .crumbs .chip, .names-link, .grid button, .btiles button,
+  .sizer button, .seg button, .copybar button:not(.x):not([data-mark]), .back, .nav button, .chrono-btn, .bar .mean-btn):is(.cur, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 4px rgba(255, 255, 255, .3),
+    inset 0 -5px 0 rgba(0, 0, 0, .1), 0 3px 0 color-mix(in srgb, var(--gc) 50%, #000),
+    0 0 6px rgba(var(--g, var(--gem)), .9), 0 0 20px rgba(var(--g, var(--gem)), .8); }
+html body :is(.book-btn, .pos-btn, .icon-btn, .jump-form .go, .primary, .crumbs .chip, .names-link, .grid button, .btiles button,
+  .sizer button, .seg button, .copybar button:not(.x):not([data-mark]), .back, .nav button, .chrono-btn, .bar .mean-btn):active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 4px rgba(255, 255, 255, .22),
+    0 1px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 0 14px rgba(var(--g, var(--gem)), .7); }
+html body :is(.book-btn, .icon-btn, .crumbs .chip, .back) svg { stroke: #fff; }
+html body .nav button small, html body .btiles .tie { color: rgba(255, 255, 255, .85); }
+html body .btiles button.tied { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 4px rgba(255, 255, 255, .45),
+  inset 0 -5px 0 rgba(0, 0, 0, .12), 0 3px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 7px 12px -4px rgba(0, 0, 0, .3); }
 .bar .mean-btn::before, .bar .mean-btn::after { display: none; }
-.bar .mean-btn[aria-pressed="true"] { color: #fff; text-shadow: none; background: rgb(var(--c));
-  box-shadow: var(--clay-btn), 0 2px 0 rgb(var(--c)), 0 0 16px rgba(var(--c), .75), 0 9px 18px -6px rgba(var(--c), .9); }
-.bar .mean-btn:active { transform: translateY(2px); box-shadow: var(--clay-press), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
-/* Gem colour, not pale (owner, 2026-12-18, with blue and amber gem-button pictures): off is a strong mid tone of the
-   colour with a deeper rim and white text; on is the full colour, lit. */
-:root { --names-soft: color-mix(in srgb, var(--names-blue) 62%, #fff); --words-soft: color-mix(in srgb, var(--words-orange) 66%, #fff); }
-html.dark { --names-soft: color-mix(in srgb, var(--names-blue) 55%, #2A2A2D); --words-soft: color-mix(in srgb, var(--words-orange) 55%, #2A2A2D); }
-.bar .mean-btn, .bar .mean-btn:not([aria-pressed="true"]) { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
-  box-shadow: var(--clay-tile), inset 0 0 0 1.5px rgba(var(--c), .9), 0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); }
-#names-btn, #words-btn { color: #fff; }
-.bar .mean-btn[aria-pressed="true"] { box-shadow: var(--clay-btn), inset 0 0 0 1.5px rgba(255, 255, 255, .55), 0 2px 0 rgb(var(--c)),
-  0 0 18px rgba(var(--c), .85), 0 9px 18px -6px rgba(var(--c), .95); }
+@media (prefers-reduced-motion: reduce) { html body :is(.book-btn, .grid button, .btiles button, .chrono-btn, .bar .mean-btn) { transition: none; } }
