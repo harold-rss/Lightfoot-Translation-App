@@ -385,34 +385,27 @@ body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: in
 .notes ol { list-style: none; padding-left: 0; }
 .notes .nl, #note-ref .nl { display: inline-block; min-width: 1.9em; font: 700 .8em var(--body); color: var(--lilac-ink); }
 #note-ref .nl { text-transform: none; min-width: 0; margin-right: .6em; }
-/* Names and Words (owner, 2026-12-18: "gem like only, no text, circular gem buttons"): two round cut gems in the top bar,
-   blue for the names of God, orange for the kept Hebrew words. No text on them; the menu has a row for each that says
-   what it does. Off: the gem as it is. On: it glows in its own colour. */
-:root { --names-rgb: 47, 111, 208; --words-rgb: 217, 115, 26; }
-html.dark { --names-rgb: 74, 138, 230; --words-rgb: 232, 136, 52; }
-#names-btn, .gem-names { --c: var(--names-rgb); }
-#words-btn, .gem-words { --c: var(--words-rgb); }
-.mean-btn, .gem { --gc: rgb(var(--c)); flex: none; padding: 0; border: 0; border-radius: 50%;
-  background:
-    radial-gradient(circle at 68% 26%, rgba(255, 255, 255, .95) 0 1px, rgba(255, 255, 255, .4) 2px, transparent 3.5px),
-    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .22) 0 30%, transparent 31%),
-    conic-gradient(from 22.5deg, rgba(255, 255, 255, .30) 0 45deg, transparent 45deg 90deg, rgba(0, 0, 0, .14) 90deg 135deg,
-      transparent 135deg 180deg, rgba(0, 0, 0, .10) 180deg 225deg, transparent 225deg 270deg, rgba(255, 255, 255, .16) 270deg 315deg, transparent 315deg),
-    radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--gc) 60%, #fff), var(--gc) 55%, color-mix(in srgb, var(--gc) 70%, #000));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 3.5px rgba(255, 255, 255, .25),
-    0 3px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 6px 10px -3px rgba(0, 0, 0, .3); }
-.bar .mean-btn { width: 32px; height: 32px; margin-left: 8px; transition: transform .1s, box-shadow .15s; }
-.bar .mean-btn[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000), inset 0 0 0 3.5px rgba(255, 255, 255, .35),
-    0 3px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 0 6px rgba(var(--c), .9), 0 0 18px rgba(var(--c), .8); }
-.bar .mean-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gc) 55%, #000),
-  0 1px 0 color-mix(in srgb, var(--gc) 50%, #000), 0 0 12px rgba(var(--c), .7); }
+/* Names and Words (owner, 2026-12-18): two cut gems with no text in the top bar, blue for the names of God, orange for
+   the kept Hebrew words. Each is an SVG (GEM in js/app.js): an octagon with uneven bevel facets in three tones of one
+   colour (light, mid, dark), a table facet, an angular white glare and a sparkle. Off and on are the same bright gem;
+   on is a touch brighter, glows in its colour, and its glare and sparkle move. The menu has a row for each. */
+#names-btn, .gem-names { --c: 47, 111, 208; --l: #8CC4FF; --m: #3D8BEA; --d: #1F4FA8; }
+#words-btn, .gem-words { --c: 217, 115, 26; --l: #FFC27A; --m: #F28A1E; --d: #B8560C; }
+#names-btn[aria-pressed="true"] { --l: #B8DCFF; --m: #5CA8FF; --d: #2C68CF; }
+#words-btn[aria-pressed="true"] { --l: #FFDCA8; --m: #FFA234; --d: #D86E12; }
+.mean-btn, .gem { flex: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.mean-btn svg, .gem svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bar .mean-btn { width: 34px; height: 34px; margin-left: 8px; transition: transform .1s, filter .15s;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28)); }
+.bar .mean-btn[aria-pressed="true"] { filter: drop-shadow(0 0 3px rgba(var(--c), .95)) drop-shadow(0 0 9px rgba(var(--c), .8)); }
+.bar .mean-btn:active { transform: translateY(2px) scale(.96); }
+.gem .on, .mean-btn .on, .mean-btn[aria-pressed="true"] .off { display: none; }
+.mean-btn[aria-pressed="true"] .on { display: inline; }
 #words-btn + #menu-btn { margin-left: 8px; }
-/* Menu rows that explain the two gems, with a switch that does the same as the gem. */
-.gem { display: inline-block; width: 18px; height: 18px; margin-right: 10px; vertical-align: -3px; }
+.gem { display: inline-block; width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
 .gem-row { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) {
-  .bar .mean-btn { width: 30px; height: 30px; margin-left: 6px; }
+  .bar .mean-btn { width: 31px; height: 31px; margin-left: 6px; }
   .bar .pos-btn#bar-pos { padding: 9px 8px; margin-left: 5px; }
   #words-btn + #menu-btn { margin-left: 6px; width: 36px; }
   .bar .book-btn { font-size: 1.05rem; }

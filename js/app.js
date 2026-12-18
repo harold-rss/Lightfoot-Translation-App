@@ -60,6 +60,26 @@ function nameText(t) {
 }
 // Two switches (owner, 2026-12-17): the blue Names button shows the names' meanings,
 // the orange Words button the kept Hebrew words' meanings. Saved as {names, words}.
+// The Names and Words gems (owner, 2026-12-18): an octagon whose eight bevel facets meet an off-centre table, so the
+// facets are uneven; three tones of one colour (--l light, --m mid, --d dark, set in css/app.css). The glare and the
+// sparkle sit in one place when off (.off) and another when on (.on).
+const GEM = (() => {
+  const O = [[10, 1], [22, 1], [31, 10], [31, 22], [22, 31], [10, 31], [1, 22], [1, 10]];
+  const I = [[11, 6], [20, 5], [26, 10.5], [25.5, 19.5], [20, 25], [12, 25.5], [6, 20], [5.5, 11.5]];
+  const T = ['l', 'm', 'm', 'd', 'd', 'm', 'l', 'l'];
+  const p = (pts) => pts.map((q) => q.join(',')).join(' ');
+  const fill = (t) => `style="fill:var(--${t});stroke:var(--${t})" stroke-width=".35" stroke-linejoin="round"`;
+  const bevels = O.map((o, i) => { const j = (i + 1) % 8; return `<polygon points="${p([o, O[j], I[j], I[i]])}" ${fill(T[i])}/>`; }).join('');
+  const table = `<polygon points="${p(I)}" ${fill('m')}/>`
+    + `<polygon points="${p([I[0], I[1], [15, 15]])}" ${fill('l')}/><polygon points="${p([I[7], I[0], [15, 15]])}" ${fill('l')}/>`
+    + `<polygon points="${p([I[3], I[4], [16.5, 16.5]])}" ${fill('d')}/>`;
+  const star = (x, y) => `<path d="M${x} ${y - 3}L${x + .8} ${y - .8}L${x + 3} ${y}L${x + .8} ${y + .8}L${x} ${y + 3}L${x - .8} ${y + .8}L${x - 3} ${y}L${x - .8} ${y - .8}Z" fill="#fff"/>`;
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">${bevels}${table}`
+    + `<polygon points="${p(O)}" fill="none" style="stroke:var(--d)" stroke-width="1" stroke-linejoin="round"/>`
+    + `<g class="off"><polygon points="8.5,10.5 15,7.5 16.5,9 10,12.5" fill="#fff"/>${star(23.5, 21)}</g>`
+    + `<g class="on"><polygon points="12,2.6 20,2.2 21.5,3.8 12.5,4.6" fill="#fff"/><polygon points="25,8 27.5,10.5 26.5,11.5 24,9" fill="#fff"/>${star(9, 21.5)}</g></svg>`;
+})();
+document.querySelectorAll('.mean-btn, .gem').forEach((el) => { el.innerHTML = GEM; });
 async function setMeanings(m) {
   document.body.classList.toggle('names-meaning', Boolean(m.names));
   document.body.classList.toggle('words-meaning', Boolean(m.words));
