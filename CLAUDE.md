@@ -95,7 +95,7 @@ holding both forms (`.nh` name, `.ng` gloss). Two buttons in the bar between cha
 (`#words-btn`, body `words-meaning`), each on/off, saved as `meanings` {names, words} in IndexedDB meta. Underlines are blue
 for names, orange for words (`--names-blue`, `--words-orange`). The two buttons are crystal glass (owner, 2026-12-17: "more crystally and angular, like the others"):
 tinted see-through glass with cut corners, facets and a light strip in their own colour, filled when on ("Crystal glass" block at the end of `css/app.css`). Then blended 20% toward the other buttons (owner, 2026-12-17: "blend current 20% towards others. forget candy"):
-a fifth of the lilac clay fill, text and light strip, facets a fifth softer (block after "Crystal glass"). Then flat clay like the 1:1 button (owner, 2026-12-18): a soft fill of their colour at 90% (`--names-soft`, `--words-soft`), no facets;
+a fifth of the lilac clay fill, text and light strip, facets a fifth softer (block after "Crystal glass"). Then flat clay like the 1:1 button (owner, 2026-12-18): a strong gem tone of their colour (`--names-soft`, `--words-soft`; not pale, owner 2026-12-18) with white text, no facets;
 full colour with a glow when on (last block of `css/app.css`). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).

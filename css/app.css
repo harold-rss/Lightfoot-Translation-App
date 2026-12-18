@@ -489,3 +489,12 @@ html.dark { --names-soft: #2C3E5C; --words-soft: #5A4130; }
 .bar .mean-btn[aria-pressed="true"] { color: #fff; text-shadow: none; background: rgb(var(--c));
   box-shadow: var(--clay-btn), 0 2px 0 rgb(var(--c)), 0 0 16px rgba(var(--c), .75), 0 9px 18px -6px rgba(var(--c), .9); }
 .bar .mean-btn:active { transform: translateY(2px); box-shadow: var(--clay-press), 0 1px 0 rgba(var(--c), .9), 0 0 12px rgba(var(--c), .55); }
+/* Gem colour, not pale (owner, 2026-12-18, with blue and amber gem-button pictures): off is a strong mid tone of the
+   colour with a deeper rim and white text; on is the full colour, lit. */
+:root { --names-soft: color-mix(in srgb, var(--names-blue) 62%, #fff); --words-soft: color-mix(in srgb, var(--words-orange) 66%, #fff); }
+html.dark { --names-soft: color-mix(in srgb, var(--names-blue) 55%, #2A2A2D); --words-soft: color-mix(in srgb, var(--words-orange) 55%, #2A2A2D); }
+.bar .mean-btn, .bar .mean-btn:not([aria-pressed="true"]) { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+  box-shadow: var(--clay-tile), inset 0 0 0 1.5px rgba(var(--c), .9), 0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); }
+#names-btn, #words-btn { color: #fff; }
+.bar .mean-btn[aria-pressed="true"] { box-shadow: var(--clay-btn), inset 0 0 0 1.5px rgba(255, 255, 255, .55), 0 2px 0 rgb(var(--c)),
+  0 0 18px rgba(var(--c), .85), 0 9px 18px -6px rgba(var(--c), .95); }
