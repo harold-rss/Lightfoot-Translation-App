@@ -96,10 +96,13 @@ holding both forms (`.nh` name, `.ng` gloss). Two buttons in the bar between cha
 for names, orange for words (`--names-blue`, `--words-orange`). The two buttons are cut gems with no text (owner, 2026-12-18), drawn as SVG (`GEM` in js/app.js): an octagon with uneven
 bevel facets in three tones of one colour (`--l`, `--m`, `--d`), an angular white glare and a sparkle. Off and on are the same
 bright gem (no dull off look); on is a touch brighter, glows, and its glare and sparkle move. The menu has a row for each
-("Blue: God's names explained", "Orange: Hebrew words explained") with a small gem and a switch (`#names-toggle`,
+("Blue: God's names explained", "Orange: Hebrew and Greek words") with a small gem and a switch (`#names-toggle`,
 `#words-toggle`). Design changes: always show the owner a preview before pushing (owner, 2026-12-18). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
+- The Words button (owner, 2026-12-25: "button on should be the og language closest, button of just the english"): off is
+  plain English for every `word: true` entry (spirit, teaching, emissary), on is its `translit` (ruach, torah, apostolos;
+  "kavod / doxa" by testament). `forms` in js/app.js picks both. The blue Names button is unchanged (off name, on meaning).
 - Sheets close with a swipe down (owner, 2026-12-08): `js/swipe.js` `swipeToClose(sheet, close)`; drag from anywhere
   while the sheet's list is at the top; past a third of its height or a flick closes it, else it springs back.
   Put `data-noswipe` on anything inside a sheet that needs vertical drags of its own.

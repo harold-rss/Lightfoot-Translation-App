@@ -47,6 +47,19 @@ const names = { map: new Map(), re: null, table: {} };
 // forms; the menu's Names row picks Names or Meanings (body.names-meaning, italic).
 // "a" or "an" for the word that shows next (owner, 2026-12-18): "an Elohim" but
 // "a Mighty One", in both modes. Keeps the capital: "An" / "A".
+// The two forms of a tagged name or word: [button off, button on]. Names of God: the name, then its meaning.
+// Words (owner, 2026-12-25): off is plain English (spirit, teaching, emissary), on is the original-language word
+// (ruach, torah, apostolos). A word the translation itself keeps (ruach) has its English in "gloss".
+function forms(n) {
+  if (!n.word) return [n.render, n.gloss || n.render];
+  const both = (n.translit || n.render).split(' / '); // "kavod / doxa": Hebrew in the Old Testament, Greek in the New
+  const nt = Number(st.file?.slice(0, 2)) >= 40;
+  let og = both[nt ? both.length - 1 : 0];
+  if (nt) og = { "mal'akh": 'angelos', "mal'akhim": 'angeloi' }[og] || og; // tagged with the Hebrew in both testaments
+  if (n.render[0] !== n.render[0].toLowerCase()) og = og[0].toUpperCase() + og.slice(1);
+  const kept = n.render.toLowerCase() === (n.translit || '').toLowerCase();
+  return [kept ? n.gloss || n.render : n.render, og];
+}
 const ART = /\b([Aa])n?(\s+)\{n:(\w+)\}/g;
 function article(word, cap) {
   const w = word.toLowerCase();
@@ -58,24 +71,24 @@ function nameTags(h) {
     const n = names.table[k];
     if (!n || (!n.god && !n.word)) return all;
     const cap = a === 'A';
-    return `<span class="na${n.word ? ' nw' : ''}"><span class="nh">${article(n.render, cap)}</span><span class="ng">${article(n.gloss || n.render, cap)}</span></span>${sp}{n:${k}}`;
+    return `<span class="na${n.word ? ' nw' : ''}"><span class="nh">${article(forms(n)[0], cap)}</span><span class="ng">${article(forms(n)[1], cap)}</span></span>${sp}{n:${k}}`;
   });
   return h.replace(TAG, (all, k) => {
     const n = names.table[k];
     if (!n) return k;
     if (!n.god && !n.word) return esc(n.render);
-    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(n.render)}</span><span class="ng">${esc(n.gloss || n.render)}</span></span>`;
+    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(forms(n)[0])}</span><span class="ng">${esc(forms(n)[1])}</span></span>`;
   });
 }
 // The words as they show now (for copying).
 function nameText(t) {
   const on = (n) => document.body.classList.contains(n.word ? 'words-meaning' : 'names-meaning');
-  const shown = (n) => (n.gloss && on(n) ? n.gloss : n.render);
+  const shown = (n) => forms(n)[on(n) ? 1 : 0];
   t = t.replace(ART, (all, a, sp, k) => { const n = names.table[k]; return n ? article(shown(n), a === 'A') + sp + `{n:${k}}` : all; });
   return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : shown(n); });
 }
 // Two switches (owner, 2026-12-17): the blue Names button shows the names' meanings,
-// the orange Words button the kept Hebrew words' meanings. Saved as {names, words}.
+// the orange Words button the Hebrew and Greek words themselves (off: plain English; see forms). Saved as {names, words}.
 // The Names and Words gems (owner, 2026-12-18): an octagon whose eight bevel facets meet an off-centre table, so the
 // facets are uneven; three tones of one colour (--l light, --m mid, --d dark, set in css/app.css). The glare and the
 // sparkle sit in one place when off (.off) and another when on (.on).
@@ -143,7 +156,7 @@ function openName(key) {
   const n = names.table[key];
   const it = names.map.get(n ? n.render : key);
   if (!n && !it) return;
-  $('#name-kind').textContent = n && n.word ? 'A Hebrew word' : n && n.render[0] === n.render[0].toLowerCase() ? 'A word for other gods' : 'The names of God';
+  $('#name-kind').textContent = n && n.word ? (/[\u0370-\u03ff\u1f00-\u1fff]/.test(n.hebrew) ? (/[\u05d0-\u05ea]/.test(n.hebrew) ? 'A Hebrew and Greek word' : 'A Greek word') : 'A Hebrew word') : n && n.render[0] === n.render[0].toLowerCase() ? 'A word for other gods' : 'The names of God';
   $('#name-term').textContent = n ? n.render : it.term;
   $('#name-he').textContent = n ? [n.hebrew, n.translit.toLowerCase() !== n.render.toLowerCase() ? n.translit : ''].filter(Boolean).join(' · ') : it.he;
   $('#name-gloss').textContent = n && n.gloss ? n.gloss : '';
