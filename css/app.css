@@ -28,8 +28,8 @@
   --bar-1: #3F97EA; --bar-2: #E0AE12; --bar-3: #2FB385; --bar-4: #EE6A5E; --bar-5: #F08A35; --bar-6: #93BE27; /* the upright bar beside a highlight */
 }
 html.dark {
-  --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #E9E0CF; --soft: #A8A092;
-  --line: #45444A; --stone: #7F786E;
+  --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #FAF2E1; --soft: #CDC3AF;
+  --line: #45444A; --stone: #ABA18F;
   --lilac: #9F8FD6; --lilac-ink: #C4B7F0; --lilac-soft: #433C58;
   --bar-bg: rgba(42, 42, 45, .94); --accent: #6E5BB4; --err: #E39A9A; --shade: 0, 0, 0;
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
