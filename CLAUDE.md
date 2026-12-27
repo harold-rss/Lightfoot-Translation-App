@@ -16,6 +16,7 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
   The service worker fetches app files with `cache: 'no-cache'` so a phone never mixes an old
   page with new scripts (that broke the menu once, 2026-12-07).
+- **Changes go live at once** (owner, 2026-12-27): test, merge to `main`, push, then say what changed. No preview or approval step.
 - **Name every push** in `js/version.js`: `RELEASE = {name, at}`: a short, quirky name that says
   what the push did ("Ghost Five", "Lines Breathe Now") and its date and time (UTC+2).
   Names may run to about 3-4 words / 20 characters (what fits a 360px phone) for detail and quirk (owner, 2026-12-07);
@@ -25,7 +26,7 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   newer app. The menu stays open while it runs: the icon spins and the row's right side shows
   the progress, then the version again (owner, 2026-12-07). There is no sync button in the top bar.
 - Two themes: light (a light beige, lightened 2026-12-07; grey, light purple, the Lightfoot portal's colours) and dark
-  (charcoal grey with beige text, owner's request 2026-12-06), picked in the menu's Theme row:
+  (charcoal grey with beige text, owner's request 2026-12-06; the beige made lighter and creamier 2026-12-27), picked in the menu's Theme row:
   Light / Dark / System (System follows the phone's setting live; `localStorage.theme`, owner 2026-12-08).
   Light declares `color-scheme: only light` (meta `#color-scheme` and `:root`; Dark sets `dark`): "only" forbids a phone
   in dark mode from force-darkening Light (Chrome's Auto Dark Theme). "light dark" did not stop it (2026-12-10).
@@ -99,7 +100,7 @@ for names, orange for words (`--names-blue`, `--words-orange`). The two buttons 
 bevel facets in three tones of one colour (`--l`, `--m`, `--d`), an angular white glare and a sparkle. Off and on are the same
 bright gem (no dull off look); on is a touch brighter, glows, and its glare and sparkle move. The menu has a row for each
 ("Blue: God's names explained", "Orange: Hebrew and Greek words") with a small gem and a switch (`#names-toggle`,
-`#words-toggle`). Design changes: always show the owner a preview before pushing (owner, 2026-12-18). Meanings show in italics, still tappable. A tap shows the
+`#words-toggle`). Design changes go live at once, no preview first (owner, 2026-12-27: "Always changes live"; replaces the preview rule of 2026-12-18). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - The Words button (owner, 2026-12-25: "button on should be the og language closest, button of just the english"): off is
