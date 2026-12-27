@@ -25,6 +25,7 @@
   /* sky, gold, mint, coral, peach, lime; no purple (owner, 2026-12-16) */
   --names-blue: #2F6FD0; --words-orange: #D9731A; /* the Names and Words buttons (owner, 2026-12-17) */
   --mark-1: #D2E8FF; --mark-2: #FFF0B8; --mark-3: #D3F2E4; --mark-4: #FFD6D2; --mark-5: #FFDDBF; --mark-6: #E6F5B8;
+  --bar-1: #3F97EA; --bar-2: #E0AE12; --bar-3: #2FB385; --bar-4: #EE6A5E; --bar-5: #F08A35; --bar-6: #93BE27; /* the upright bar beside a highlight */
 }
 html.dark {
   --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #E9E0CF; --soft: #A8A092;
@@ -35,7 +36,8 @@ html.dark {
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   --glow: 160, 132, 255;
   --names-blue: #5B9BF0; --words-orange: #F0974A;
-  --mark-1: #2E4A66; --mark-2: #5C5232; --mark-3: #2F5446; --mark-4: #663A38; --mark-5: #664528; --mark-6: #46552A;
+  --mark-1: #2F6399; --mark-2: #776213; --mark-3: #1D6F53; --mark-4: #A1453F; --mark-5: #945414; --mark-6: #556E1F; /* brighter (owner, 2026-12-25) */
+  --bar-1: #6DB6FF; --bar-2: #F2CB4B; --bar-3: #4FD3A2; --bar-4: #FF8A80; --bar-5: #FFAA5C; --bar-6: #B5DB57;
   color-scheme: dark;
 }
 /* Light is "only light": that keyword forbids a phone in dark mode from painting its own dark over it
@@ -362,6 +364,11 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .v[data-mark="6"] { background: var(--mark-6); }
 .v[data-mark] { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .v.picked { background: var(--lilac-soft); }
+.reader .text { position: relative; }
+.v[data-mark] .vn { color: var(--ink); opacity: .75; }
+.mbar { position: absolute; left: 7px; width: 5px; border-radius: 2px; pointer-events: none; }
+.mbar[data-bar="1"] { background: var(--bar-1); } .mbar[data-bar="2"] { background: var(--bar-2); } .mbar[data-bar="3"] { background: var(--bar-3); }
+.mbar[data-bar="4"] { background: var(--bar-4); } .mbar[data-bar="5"] { background: var(--bar-5); } .mbar[data-bar="6"] { background: var(--bar-6); }
 .marks { display: flex; gap: 6px; align-items: center; flex: none; }
 .copybar.marking { max-width: calc(100vw - 16px); }
 .marks button { width: 28px; height: 28px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }

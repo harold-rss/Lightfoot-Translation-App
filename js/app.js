@@ -116,6 +116,7 @@ async function setMeanings(m) {
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
   $('#names-toggle').setAttribute('aria-checked', String(Boolean(m.names)));
   $('#words-toggle').setAttribute('aria-checked', String(Boolean(m.words)));
+  drawBars();
   await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words) });
 }
 const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning') });
@@ -916,7 +917,42 @@ async function paintMarks() {
     const m = v && marks[`${v.c}:${v.v}`];
     if (m) el.dataset.mark = m; else delete el.dataset.mark;
   }
+  drawBars();
 }
+// A highlighted verse also gets an upright bar in the left margin, as tall as the verse (owner, 2026-12-25).
+// Verses share lines, so the bars are measured and laid over the text; neighbours of one colour join up.
+function drawBars() {
+  const text = $('#reader .text');
+  if (!text) return;
+  text.querySelectorAll('.mbar').forEach((b) => b.remove());
+  const top0 = text.getBoundingClientRect().top;
+  const bars = [];
+  for (const el of text.querySelectorAll('.v[data-mark]')) {
+    const box = el.getBoundingClientRect();
+    if (!box.height) continue;
+    const a = box.top - top0;
+    const z = box.bottom - top0;
+    const last = bars[bars.length - 1];
+    if (last && a < last.z + 14 && last.m === el.dataset.mark) last.z = Math.max(last.z, z);
+    else if (last && a < last.z) { if (z > last.z) bars.push({ a: last.z + 2, z, m: el.dataset.mark }); }
+    else bars.push({ a, z, m: el.dataset.mark });
+  }
+  for (const b of bars) {
+    const i = document.createElement('i');
+    i.className = 'mbar';
+    i.dataset.bar = b.m;
+    i.style.top = `${b.a}px`;
+    i.style.height = `${b.z - b.a}px`;
+    text.append(i);
+  }
+}
+// Text size, line spacing, numbers, names and turning the phone all move the lines: measure again.
+let barsQueued = false;
+new ResizeObserver(() => {
+  if (barsQueued) return;
+  barsQueued = true;
+  requestAnimationFrame(() => { barsQueued = false; drawBars(); });
+}).observe($('#reader'));
 async function setMarks(n) {
   const all = (await db.meta.get('marks')) || {};
   const mine = all[st.file] || {};
@@ -984,6 +1020,7 @@ for (const kind of ['names', 'words']) {
 async function setNums(on) {
   document.body.classList.toggle('nums', on);
   $('#nums-toggle').setAttribute('aria-checked', String(on));
+  drawBars();
   await db.meta.set('nums', on);
 }
 $('#nums-toggle').addEventListener('click', () => {
