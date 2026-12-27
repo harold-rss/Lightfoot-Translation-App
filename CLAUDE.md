@@ -80,6 +80,8 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   so you stay in the book and only change chapter or verse.
 - Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses get a marker, then Share (the phone's share sheet;
   copies on a PC). Six colours, no purple: sky, gold, mint, coral, peach, lime or none (`--mark-1..6`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
+  A highlighted verse also has an upright bar in the left margin (`drawBars`, `--bar-1..6`), beside its colour; the dark
+  colours were made brighter (owner, 2026-12-27: picked "bar + colour" from a preview).
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",
   a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`).
 
