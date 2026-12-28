@@ -16,18 +16,30 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- Top bar -->
+  <!-- The U along the bottom: highlight colours up the left, book and place (or copy and share) along the floor,
+       gems and menu up the right -->
   <header id="bar" class="bar hidden">
-    <button id="book-btn" class="book-btn" aria-label="Go to a book">
-      <span id="bar-title">Lightfoot</span>
-      <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
-    </button>
-    <button id="bar-pos" class="pos-btn hidden" aria-label="Go to a chapter or verse in this book"></button>
-    <button id="names-btn" class="mean-btn" aria-pressed="false" aria-label="Show the meanings of the names of God" title="Meanings of God’s names"></button>
-    <button id="words-btn" class="mean-btn" aria-pressed="false" aria-label="Show the original Hebrew and Greek words" title="Hebrew and Greek words"></button>
-    <button id="menu-btn" class="icon-btn" aria-label="Menu">
-      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <div id="marks" class="marks hidden" role="toolbar" aria-label="Highlight colour"><button data-mark="1" aria-label="Sky"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="4" aria-label="Coral"></button><button data-mark="5" aria-label="Peach"></button><button data-mark="6" aria-label="Lime"></button><button data-mark="0" aria-label="No highlight"></button></div>
+    <div class="bar-nav">
+      <button id="book-btn" class="book-btn" aria-label="Go to a book">
+        <span id="bar-title">Lightfoot</span>
+        <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+      </button>
+      <button id="bar-pos" class="pos-btn hidden" aria-label="Go to a chapter or verse in this book"></button>
+    </div>
+    <div id="copybar" class="copybar hidden" role="toolbar" aria-label="Copy">
+      <button data-copy="verse">Copy verse</button>
+      <button data-copy="text">Copy text</button>
+      <button data-copy="share" class="ic" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg></button>
+      <button data-copy="clear" class="x" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="bar-side">
+      <button id="names-btn" class="mean-btn" aria-pressed="false" aria-label="Show the meanings of the names of God" title="Meanings of God’s names"></button>
+      <button id="words-btn" class="mean-btn" aria-pressed="false" aria-label="Show the original Hebrew and Greek words" title="Hebrew and Greek words"></button>
+      <button id="menu-btn" class="icon-btn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </header>
 
   <!-- Reader -->
@@ -57,12 +69,14 @@
   <!-- Sheets -->
   <div id="scrim" class="scrim hidden"></div>
   <section id="go-sheet" class="sheet go-sheet hidden" aria-label="Go to">
+    <div class="go-head">
     <div class="grip"></div>
     <form id="go-form" class="jump-form" autocomplete="off">
       <input id="go-in" placeholder="Psalm 23, Gen 3.14, or 3.14" enterkeyhint="go" aria-label="Book, chapter and verse">
       <button class="go">Go</button>
     </form>
     <nav id="go-crumbs" class="crumbs"></nav>
+    </div>
     <div id="go-body"></div>
   </section>
 
@@ -124,13 +138,6 @@
   </section>
 
   <div id="toast" class="toast hidden"></div>
-  <div id="marks" class="marks hidden" role="toolbar" aria-label="Highlight colour"><button data-mark="1" aria-label="Sky"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="4" aria-label="Coral"></button><button data-mark="5" aria-label="Peach"></button><button data-mark="6" aria-label="Lime"></button><button data-mark="0" aria-label="No highlight"></button></div>
-  <div id="copybar" class="copybar hidden" role="toolbar" aria-label="Copy">
-    <button data-copy="verse">Copy verse</button>
-    <button data-copy="text">Copy text</button>
-    <button data-copy="share" class="ic" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg></button>
-    <button data-copy="clear" class="x" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

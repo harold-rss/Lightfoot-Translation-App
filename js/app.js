@@ -173,6 +173,10 @@ function toast(msg, ms = 2600) {
   toast.timer = setTimeout(() => t.classList.add('hidden'), ms);
 }
 
+// Where reading starts at the top of the screen (the buttons sit along the bottom since 2026-12-28):
+// just under the phone's status bar. The page's scroll padding holds the number.
+const topEdge = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 8;
+
 function show(id) {
   for (const s of ['#reader', '#names', '#setup']) $(s).classList.toggle('hidden', s !== id);
   $('#bar').classList.toggle('hidden', id === '#setup');
@@ -357,7 +361,7 @@ const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Cha
 async function openBook(name, place = null, anim = false) {
   const text = await file(`${name}.json`);
   if (!text) return false;
-  if (name !== st.file) { picked.clear(); $('#copybar').classList.add('hidden'); $('#marks').classList.add('hidden'); }
+  if (name !== st.file) { picked.clear(); $('#copybar').classList.add('hidden'); $('#marks').classList.add('hidden'); $('#bar').classList.remove('picking'); }
   const reader = $('#reader');
   // A new book slides in: from below going forward, from above going back.
   const moving = anim && motionOK() && st.file && name !== st.file && !reader.classList.contains('hidden');
@@ -379,7 +383,7 @@ async function openBook(name, place = null, anim = false) {
   const pos = place ?? ((await db.meta.get('places')) || {})[name] ?? null;
   if (pos == null || pos === 0) window.scrollTo(0, 0);
   else {
-    scrollToVerse(pos); // exactly under the bar, the same way a jump lands
+    scrollToVerse(pos); // exactly at the top, the same way a jump lands
   }
   lastY = window.scrollY;
   $('#bar').classList.remove('away');
@@ -399,7 +403,7 @@ function rememberPlace() {
   if ($('#reader').classList.contains('hidden') || !st.file) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    const y = $('#bar').getBoundingClientRect().bottom + 6;
+    const y = topEdge();
     let i = 0;
     if (window.scrollY > 40) {
       const el = document.elementFromPoint(window.innerWidth / 2, y + 10)?.closest('.v')
@@ -423,7 +427,7 @@ window.addEventListener('scroll', () => {
   if (y === lastY) turnY = y; // a jump just landed here
   else if ((y > lastY) !== goingDown) { goingDown = y > lastY; turnY = lastY; }
   if (autoScroll) { bar.classList.remove('away'); turnY = y; }
-  else if (y - turnY > 6 && y > 120) bar.classList.add('away');
+  else if (y - turnY > 6 && y > 120 && !bar.classList.contains('picking')) bar.classList.add('away'); // stays while verses are picked
   else if (turnY - y > 6 || y < 60) bar.classList.remove('away');
   lastY = y;
   rememberPlace();
@@ -440,10 +444,9 @@ function updatePos() {
 }
 // Like topVerse, but if a new verse starts on the first line, that verse counts.
 function posVerse() {
-  const barH = $('#bar').offsetHeight; // its height, not where the slide animation has it now
-  let k = topIndex(barH + 6);
+  let k = topIndex();
   if (k < 0) return null;
-  const y = barH + 22;
+  const y = topEdge() + 16;
   while (k + 1 < spans.length && spans[k + 1].getBoundingClientRect().top < y) k++;
   return spans[k];
 }
@@ -510,11 +513,13 @@ async function setChrono(on) {
 }
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 function goBooks() {
-  crumbs([{ label: 'Books' }]);
-  let h = '<div class="books-top"><button class="names-link" data-act="names">The names of God</button>'
+  // The names link and Chronological sit in the header, which stays put while the list scrolls (owner, 2026-12-28).
+  $('#go-crumbs').innerHTML = '<div class="books-top"><button class="names-link" data-act="names">The names of God</button>'
     + `<button class="chrono-btn" data-act="chrono" aria-pressed="${chrono}">${CLOCK}Chronological</button></div>`;
+  let h = '';
   let testament = '';
   const groups = chrono ? CHRONO : BIBLE;
+  let pool = 0;
   for (const [t, label, nums] of groups) {
     const books = nums.map((n) => st.books.find((b) => bookNum(b.file) === n)).filter(Boolean);
     if (!books.length) continue;
@@ -524,7 +529,7 @@ function goBooks() {
       const have = st.books.filter((b) => all.includes(bookNum(b.file))).length;
       h += `<div class="sheet-head sect"><span class="eyebrow">${t}</span><span class="soft">${have} of ${all.length}</span></div>`;
     }
-    h += `<div class="bgroup"><div class="glabel">${label}</div><ul class="btiles">` + books.map((b) => {
+    h += `<div class="bgroup" data-pool="${pool++ % 6}"><div class="glabel">${label}</div><ul class="btiles">` + books.map((b) => {
       const n = bookNum(b.file);
       const ties = linkedTo(n).map((m) => ABBR[m]).join(', ');
       return `<li><button data-book="${b.file}" class="${b.file === st.file ? 'cur' : ''}${ties ? ' tied' : ''}" title="${esc(b.english)} (${esc(b.name)})${ties ? ` · goes with ${ties}` : ''}">`
@@ -572,15 +577,15 @@ function goVerses(c) {
   $('#go-body').innerHTML = `<div class="grid">${go.data.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('')}</div>`;
   $('#go-sheet').scrollTop = 0;
 }
-// Put verse piece i just under the bar (with its "Psalm N" label at a psalm's start).
+// Put verse piece i at the top of the screen (with its "Psalm N" label at a psalm's start).
 async function scrollToVerse(i, anim = false) {
   const el = $(`#reader .v[data-i="${i}"]`);
   if (!el) return null;
   const para = el.parentElement;
   const label = para.firstElementChild === el && para.previousElementSibling?.classList.contains('psalm')
     ? para.previousElementSibling : null;
-  // Exactly under the bar (scrollIntoView adds the page's scroll padding and lands a line low).
-  const y = window.scrollY + (label || el).getBoundingClientRect().top - $('#bar').offsetHeight - 14;
+  // Exactly at the top (scrollIntoView adds the page's scroll padding and lands a line low).
+  const y = window.scrollY + (label || el).getBoundingClientRect().top - topEdge() - 8;
   $('#bar').classList.remove('away');
   if (anim) await animScroll(y); else window.scrollTo(0, y);
   lastY = window.scrollY;               // so the bar stays put after the jump
@@ -798,6 +803,8 @@ function updateCopybar() {
   const sel = !!(r && selVerses(r));
   const bar = $('#copybar');
   bar.classList.toggle('hidden', !sel && !picked.size);
+  $('#bar').classList.toggle('picking', sel || picked.size > 0);
+  if (sel || picked.size) $('#bar').classList.remove('away');
   bar.querySelector('[data-copy="text"]').classList.toggle('hidden', !sel);
   bar.querySelector('[data-copy="clear"]').classList.toggle('hidden', sel || !picked.size);
   $('#marks').classList.toggle('hidden', sel || !picked.size);
@@ -1043,8 +1050,8 @@ async function setSpacing(i) {
 $('#lh-down').addEventListener('click', () => { const y = topVerse(); setSpacing(lhAt - 1).then(() => keepVerse(y)); });
 $('#lh-up').addEventListener('click', () => { const y = topVerse(); setSpacing(lhAt + 1).then(() => keepVerse(y)); });
 
-// The first verse piece below the bar (a quick halving search, since books are long).
-function topIndex(y = $('#bar').getBoundingClientRect().bottom + 6) {
+// The first verse piece on the screen (a quick halving search, since books are long).
+function topIndex(y = topEdge()) {
   if (!spans.length || $('#reader').classList.contains('hidden')) return -1;
   let lo = 0;
   let hi = spans.length - 1;

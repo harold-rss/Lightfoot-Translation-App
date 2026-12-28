@@ -48,10 +48,12 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   A psalm's title (`{h: 1}` piece, from `render.py`) stands on its own line in italics.
   Poetry books (Psalms, Proverbs, Lamentations, Song of Songs: `POETRY` in `js/app.js`)
   put each verse on its own line, left-aligned with a hanging indent (owner, 2026-12-07).
-  The go-to sheet has one fixed height (72vh), whatever list it shows.
+  The go-to sheet has one fixed height (72vh), whatever list it shows; its header (`.go-head`: typing box, chips, or the
+  names link and Chronological) always stays visible while the list scrolls (owner, 2026-12-28).
   The menu has Text size and, under it, Line spacing (5 steps, `SPACINGS`, saved per phone).
   The menu keeps each row to one line. Update and the app version share one row: "Update" on
   the left, the release name and time on the right (owner, 2026-12-07).
+- (Where this file says "the bar", it is the U's floor since 2026-12-28.)
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
   chips "Psalms ⌄" (to the book list) and "Psalm 23 ⌄" (to the chapter grid), and a box that takes "ps 23 4", "Gen 3.14",
   "3.14" (owner, 2026-12-07: book and verse selector as one button).
@@ -67,8 +69,8 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   every jump and the names/setup pages are steps. At the first step Back leaves the app. Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.
 - Book list (owner, 2026-12-14): Bible order kept, grouped by kind (Torah, History, Poetry and wisdom, Major and Minor
-  prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group on its own line of
-  left-aligned clay tiles with short names (`ABBR`). Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
+  prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group a soft pool of its own colour
+  with an uneven edge, the books in it as pebbles with short names (`ABBR`) (organic, owner 2026-12-28; `--pool-0..5`). Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
   John-1 John, Ephesians-Colossians, 2 Peter-Jude, Daniel-Revelation) get a lilac rim and "↔ Acts" on the tile.
 - Electric edge (owner, 2026-12-14: "future tech edge, under-button lights, angular buttons"): the clay stays, corners
   are cut (`--cut` 7px, `--cut-big` 14px) and buttons stand on a violet light strip (`--glow`, `--underlight`). The
@@ -83,8 +85,12 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   copies on a PC). Six colours, no purple: sky, gold, mint, coral, peach, lime or none (`--mark-1..6`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
   The colours stand upright on the left (`#marks`) as soon as a verse is picked; one tap marks it (owner, 2026-12-28; the
   bar beside highlighted verses, 2026-12-27, was a misreading and is gone). Dark colours made brighter 2026-12-27.
-- The top bar hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
-  finger turned (`turnY`), not per scroll event (owner, 2026-12-28).
+- **The U along the bottom** (owner, 2026-12-28; there is no top bar any more): `#bar` is the floor, with an arm up each
+  side. Left arm `#marks`: the highlight colours, from the bottom corner up, only while a verse is picked. Floor: book and
+  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the two
+  gems, the menu in the corner. Jumps land at `topEdge()` (under the phone's status bar).
+- The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
+  finger turned (`turnY`), not per scroll event (owner, 2026-12-28). It stays while verses are picked.
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",
   a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`).
 
