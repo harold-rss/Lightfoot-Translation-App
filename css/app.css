@@ -23,8 +23,6 @@
   --underlight: 0 2px 0 rgba(var(--glow), .85), 0 9px 16px -7px rgba(var(--glow), .75);
   /* Verse highlights (owner, 2026-12-14) */
   /* sky, gold, mint, coral, peach, lime; no purple (owner, 2026-12-16) */
-  /* The pools behind the book groups (owner, 2026-12-28: organic). */
-  --pool-0: #F3DDB4; --pool-1: #CFE3C4; --pool-2: #DCD3F1; --pool-3: #F4CFC0; --pool-4: #C6E1E6; --pool-5: #EBD3DF;
   --names-blue: #2F6FD0; --words-orange: #D9731A; /* the Names and Words buttons (owner, 2026-12-17) */
   --mark-1: #D2E8FF; --mark-2: #FFF0B8; --mark-3: #D3F2E4; --mark-4: #FFD6D2; --mark-5: #FFDDBF; --mark-6: #E6F5B8;
 }
@@ -36,7 +34,6 @@ html.dark {
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   --glow: 160, 132, 255;
-  --pool-0: #5A4A2C; --pool-1: #38503A; --pool-2: #473E63; --pool-3: #5E3F36; --pool-4: #2F4D55; --pool-5: #573B4B;
   --names-blue: #5B9BF0; --words-orange: #F0974A;
   --mark-1: #2F6399; --mark-2: #776213; --mark-3: #1D6F53; --mark-4: #A1453F; --mark-5: #945414; --mark-6: #556E1F; /* brighter (owner, 2026-12-25) */
   color-scheme: dark;
@@ -334,27 +331,17 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
 
 
-/* Book list grouped by kind (owner, 2026-12-14), organic (owner, 2026-12-28): each group is a soft pool of its own
-   colour with an uneven edge, the pools lean left and right and touch like stepping stones, and the books lie in them
-   as pebbles, each a little different. A tile with "↔ Acts" belongs with that book (same author or the same story). */
-.bgroup { position: relative; width: fit-content; min-width: 46%; max-width: 100%; margin: 0 0 -4px; padding: 15px 20px 20px 22px; background: var(--pool); }
-.bgroup[data-pool="0"] { --pool: var(--pool-0); border-radius: 46px 70px 38px 62px / 40px 56px 48px 36px; }
-.bgroup[data-pool="1"] { --pool: var(--pool-1); border-radius: 64px 36px 72px 44px / 38px 52px 40px 60px; margin-left: auto; }
-.bgroup[data-pool="2"] { --pool: var(--pool-2); border-radius: 38px 60px 48px 74px / 54px 36px 58px 42px; }
-.bgroup[data-pool="3"] { --pool: var(--pool-3); border-radius: 72px 44px 60px 36px / 44px 60px 36px 52px; margin-left: auto; }
-.bgroup[data-pool="4"] { --pool: var(--pool-4); border-radius: 42px 66px 36px 58px / 58px 40px 54px 38px; margin-left: 10px; }
-.bgroup[data-pool="5"] { --pool: var(--pool-5); border-radius: 58px 40px 66px 46px / 36px 54px 44px 58px; margin-left: auto; }
-.glabel { font: italic 500 1.02rem var(--display); color: var(--ink); margin: 0 6px 8px; }
-.btiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 7px; }
-.btiles button { min-width: 50px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  border: 0; padding: 6px 11px; background: var(--paper); color: var(--ink); box-shadow: var(--clay-tile); transition: transform .1s, box-shadow .1s;
-  border-radius: 26px 20px 28px 18px / 22px 26px 20px 24px; }
-.btiles li:nth-child(3n+2) button { border-radius: 19px 27px 20px 26px / 25px 20px 26px 21px; }
-.btiles li:nth-child(3n) button { border-radius: 24px 22px 17px 28px / 19px 27px 23px 22px; }
+/* Book list grouped by kind (owner, 2026-12-14): each group on its own line, left-aligned clay tiles.
+   A tile with "↔ Acts" belongs with that book (same author or the same story). */
+.bgroup { margin: 4px 0 14px; }
+.glabel { font: 700 .7rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 0 2px 8px; }
+.btiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.btiles button { width: 100%; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 0; border-radius: 14px; padding: 6px 2px; background: var(--paper); color: var(--ink); box-shadow: var(--clay-tile); transition: transform .1s, box-shadow .1s; }
 .btiles .ab { font: 600 1rem var(--display); white-space: nowrap; }
 .btiles .tie { font: 700 .58rem var(--body); color: var(--lilac-ink); white-space: nowrap; }
 .btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac); }
-.btiles button.cur { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn), var(--underlight); }
+.btiles button.cur { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
 .btiles button.cur .tie { color: var(--on-accent); }
 .btiles button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
 /* Verse references in notes open the verse (owner, 2026-12-14). */
@@ -363,11 +350,12 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 
 /* ==== Electric edge (owner, 2026-12-14): clay with a future-tech edge. Corners cut angular, and buttons
    stand on a violet light strip ("under-button lights"). Glow colour: --glow at the top. ==== */
-.book-btn, .primary, .jump-form .go, .copybar button:not(.x), .grid button.cur, .seg button[aria-pressed="true"], .toast, .bubble {
+.book-btn, .primary, .jump-form .go, .copybar button:not(.x), .grid button.cur, .btiles button.cur, .seg button[aria-pressed="true"], .toast, .bubble {
   border-radius: var(--cut); box-shadow: var(--clay-btn), var(--underlight); }
-.icon-btn, .back, .crumbs .chip, .sizer button, .grid button, .names-link, .seg button, .copybar .x {
+.icon-btn, .back, .crumbs .chip, .sizer button, .grid button, .btiles button, .names-link, .seg button, .copybar .x {
   border-radius: var(--cut); }
 .icon-btn, .back, .crumbs .chip, .names-link { box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--glow), .45); }
+.btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac), 0 2px 0 rgba(var(--glow), .5); }
 .pos-btn { border-radius: var(--cut); }
 .reader .text, .notes, .nav button, .sheet { border-radius: var(--cut-big); }
 .sheet { border-radius: var(--cut-big) var(--cut-big) 0 0; }

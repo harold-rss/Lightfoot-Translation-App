@@ -519,7 +519,6 @@ function goBooks() {
   let h = '';
   let testament = '';
   const groups = chrono ? CHRONO : BIBLE;
-  let pool = 0;
   for (const [t, label, nums] of groups) {
     const books = nums.map((n) => st.books.find((b) => bookNum(b.file) === n)).filter(Boolean);
     if (!books.length) continue;
@@ -529,7 +528,7 @@ function goBooks() {
       const have = st.books.filter((b) => all.includes(bookNum(b.file))).length;
       h += `<div class="sheet-head sect"><span class="eyebrow">${t}</span><span class="soft">${have} of ${all.length}</span></div>`;
     }
-    h += `<div class="bgroup" data-pool="${pool++ % 6}"><div class="glabel">${label}</div><ul class="btiles">` + books.map((b) => {
+    h += `<div class="bgroup"><div class="glabel">${label}</div><ul class="btiles">` + books.map((b) => {
       const n = bookNum(b.file);
       const ties = linkedTo(n).map((m) => ABBR[m]).join(', ');
       return `<li><button data-book="${b.file}" class="${b.file === st.file ? 'cur' : ''}${ties ? ' tied' : ''}" title="${esc(b.english)} (${esc(b.name)})${ties ? ` · goes with ${ties}` : ''}">`

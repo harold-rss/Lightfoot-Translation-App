@@ -69,8 +69,8 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   every jump and the names/setup pages are steps. At the first step Back leaves the app. Footnote markers are small raised numbers.
 - The data format is made by `render.py` in the translation repo. Change both together.
 - Book list (owner, 2026-12-14): Bible order kept, grouped by kind (Torah, History, Poetry and wisdom, Major and Minor
-  prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group a soft pool of its own colour
-  with an uneven edge, the books in it as pebbles with short names (`ABBR`) (organic, owner 2026-12-28; `--pool-0..5`). Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
+  prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group on its own line of
+  left-aligned clay tiles with short names (`ABBR`). (Organic coloured pools were tried and undone, owner 2026-12-28.) Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
   John-1 John, Ephesians-Colossians, 2 Peter-Jude, Daniel-Revelation) get a lilac rim and "↔ Acts" on the tile.
 - Electric edge (owner, 2026-12-14: "future tech edge, under-button lights, angular buttons"): the clay stays, corners
   are cut (`--cut` 7px, `--cut-big` 14px) and buttons stand on a violet light strip (`--glow`, `--underlight`). The
