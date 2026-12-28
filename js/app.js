@@ -116,7 +116,6 @@ async function setMeanings(m) {
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
   $('#names-toggle').setAttribute('aria-checked', String(Boolean(m.names)));
   $('#words-toggle').setAttribute('aria-checked', String(Boolean(m.words)));
-  drawBars();
   await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words) });
 }
 const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning') });
@@ -358,7 +357,7 @@ const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Cha
 async function openBook(name, place = null, anim = false) {
   const text = await file(`${name}.json`);
   if (!text) return false;
-  if (name !== st.file) { picked.clear(); $('#copybar').classList.add('hidden'); }
+  if (name !== st.file) { picked.clear(); $('#copybar').classList.add('hidden'); $('#marks').classList.add('hidden'); }
   const reader = $('#reader');
   // A new book slides in: from below going forward, from above going back.
   const moving = anim && motionOK() && st.file && name !== st.file && !reader.classList.contains('hidden');
@@ -414,13 +413,18 @@ function rememberPlace() {
 }
 
 // The bar slides away while reading down, back when scrolling up.
+// Counted from where the finger turned, not per event, so a slow scroll hides it too (owner, 2026-12-28).
 let lastY = 0;
+let turnY = 0;
+let goingDown = false;
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
   const bar = $('#bar');
-  if (autoScroll) bar.classList.remove('away');
-  else if (y > lastY + 6 && y > 120) bar.classList.add('away');
-  else if (y < lastY - 6 || y < 60) bar.classList.remove('away');
+  if (y === lastY) turnY = y; // a jump just landed here
+  else if ((y > lastY) !== goingDown) { goingDown = y > lastY; turnY = lastY; }
+  if (autoScroll) { bar.classList.remove('away'); turnY = y; }
+  else if (y - turnY > 6 && y > 120) bar.classList.add('away');
+  else if (turnY - y > 6 || y < 60) bar.classList.remove('away');
   lastY = y;
   rememberPlace();
   if (!posQueued) { posQueued = true; requestAnimationFrame(() => { posQueued = false; updatePos(); }); }
@@ -796,8 +800,7 @@ function updateCopybar() {
   bar.classList.toggle('hidden', !sel && !picked.size);
   bar.querySelector('[data-copy="text"]').classList.toggle('hidden', !sel);
   bar.querySelector('[data-copy="clear"]').classList.toggle('hidden', sel || !picked.size);
-  bar.querySelector('[data-copy="mark"]').classList.toggle('hidden', sel || !picked.size);
-  if (!picked.size) { bar.querySelector('.marks').classList.add('hidden'); bar.classList.remove('marking'); }
+  $('#marks').classList.toggle('hidden', sel || !picked.size);
   if (sel) bar.querySelector('[data-copy="verse"]').textContent = 'Copy verse';
 }
 // "Exodus 18:11-12, 14" for the picked verses, in order.
@@ -872,8 +875,6 @@ $('#copybar').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b || !current) return;
   if (b.dataset.copy === 'clear') { clearPicks(); return; }
-  if (b.dataset.copy === 'mark') { $('#copybar .marks').classList.remove('hidden'); $('#copybar').classList.add('marking'); return; }
-  if (b.dataset.mark) { await setMarks(Number(b.dataset.mark)); $('#copybar').classList.remove('marking'); $('#copybar .marks').classList.add('hidden'); clearPicks(); return; }
   const out = chosenText(b.dataset.copy === 'text' ? 'text' : 'verse');
   if (!out) return;
   const { body, ref } = out;
@@ -908,7 +909,7 @@ function chosenText(kind) {
 }
 
 // ---------- verse highlights (owner, 2026-12-14) ----------
-// Tap verses, tap the marker, pick sky, gold, mint, coral, peach or lime (or × to clear; 2026-12-16: no purple). Saved on this phone
+// Tap verses and the colours stand upright on the left (owner, 2026-12-28): pick sky, gold, mint, coral, peach or lime (or × to clear; 2026-12-16: no purple). Saved on this phone
 // by chapter:verse ("marks" in IndexedDB), so they survive new text from the translation.
 async function paintMarks() {
   const marks = ((await db.meta.get('marks')) || {})[st.file] || {};
@@ -917,42 +918,13 @@ async function paintMarks() {
     const m = v && marks[`${v.c}:${v.v}`];
     if (m) el.dataset.mark = m; else delete el.dataset.mark;
   }
-  drawBars();
 }
-// A highlighted verse also gets an upright bar in the left margin, as tall as the verse (owner, 2026-12-25).
-// Verses share lines, so the bars are measured and laid over the text; neighbours of one colour join up.
-function drawBars() {
-  const text = $('#reader .text');
-  if (!text) return;
-  text.querySelectorAll('.mbar').forEach((b) => b.remove());
-  const top0 = text.getBoundingClientRect().top;
-  const bars = [];
-  for (const el of text.querySelectorAll('.v[data-mark]')) {
-    const box = el.getBoundingClientRect();
-    if (!box.height) continue;
-    const a = box.top - top0;
-    const z = box.bottom - top0;
-    const last = bars[bars.length - 1];
-    if (last && a < last.z + 14 && last.m === el.dataset.mark) last.z = Math.max(last.z, z);
-    else if (last && a < last.z) { if (z > last.z) bars.push({ a: last.z + 2, z, m: el.dataset.mark }); }
-    else bars.push({ a, z, m: el.dataset.mark });
-  }
-  for (const b of bars) {
-    const i = document.createElement('i');
-    i.className = 'mbar';
-    i.dataset.bar = b.m;
-    i.style.top = `${b.a}px`;
-    i.style.height = `${b.z - b.a}px`;
-    text.append(i);
-  }
-}
-// Text size, line spacing, numbers, names and turning the phone all move the lines: measure again.
-let barsQueued = false;
-new ResizeObserver(() => {
-  if (barsQueued) return;
-  barsQueued = true;
-  requestAnimationFrame(() => { barsQueued = false; drawBars(); });
-}).observe($('#reader'));
+$('#marks').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b || !current) return;
+  await setMarks(Number(b.dataset.mark));
+  clearPicks();
+});
 async function setMarks(n) {
   const all = (await db.meta.get('marks')) || {};
   const mine = all[st.file] || {};
@@ -1020,7 +992,6 @@ for (const kind of ['names', 'words']) {
 async function setNums(on) {
   document.body.classList.toggle('nums', on);
   $('#nums-toggle').setAttribute('aria-checked', String(on));
-  drawBars();
   await db.meta.set('nums', on);
 }
 $('#nums-toggle').addEventListener('click', () => {
