@@ -223,7 +223,8 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 .resume { margin-bottom: 12px; }
 
 /* ---- landing: where a jump arrived ---- */
-.reader { position: relative; }
+.reader { position: relative; touch-action: pan-y pinch-zoom; } /* sideways swipes turn the chapter (js/app.js) */
+body { overflow-x: clip; }
 /* A big chapter number in front of the text where the chapter starts; it fades away. */
 .ghost { position: absolute; z-index: 3; pointer-events: none; margin: -.05em 0 0 -.04em;
   font: 700 6.5rem/1 var(--display); color: var(--lilac); opacity: 0; transform-origin: left top;

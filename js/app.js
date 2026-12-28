@@ -705,6 +705,69 @@ $('#go-form').addEventListener('submit', async (e) => {
   goTo(f, i);
 });
 
+// ---------- swipe the text: left for the next chapter, right for the one before (owner, 2026-12-28) ----------
+// Past a book's last or first chapter it goes on into the next or previous book.
+let swipedTo = null; // where the last swipe landed: a short last chapter cannot reach the top of the screen
+async function turnChapter(dir) {
+  const chs = chapterList();
+  const c = current.verses[Number(posVerse()?.dataset.i ?? 0)].c;
+  let at = chs.findIndex((ch) => ch.c === c);
+  if (swipedTo && swipedTo.file === st.file && Math.abs(window.scrollY - swipedTo.y) < 4) at = swipedTo.at;
+  const to = chs[at + dir];
+  if (!to) {
+    const b = st.books[st.books.findIndex((x) => x.file === st.file) + dir];
+    if (!b) return;
+    const d = await bookData(b.file);
+    if (!d) return;
+    stamp();
+    const list = chapterList(d);
+    const i = dir > 0 ? 0 : list[list.length - 1].i;
+    await openBook(b.file, i, true);
+    await Promise.allSettled($('#reader').getAnimations().map((x) => x.finished)); // measure once it has slid in
+    updatePos();
+    if (i) markChapter(i);
+    swipedTo = { file: b.file, at: dir > 0 ? 0 : list.length - 1, y: window.scrollY };
+    commit();
+    return;
+  }
+  stamp();
+  const reader = $('#reader');
+  let out = null;
+  if (motionOK()) {
+    out = reader.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-36 * dir}px)` }],
+      { duration: 90, easing: 'ease-in', fill: 'forwards' });
+    await out.finished;
+  }
+  await scrollToVerse(to.i);
+  if (out) {
+    out.cancel();
+    await reader.animate([{ opacity: 0, transform: `translateX(${44 * dir}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished;
+  }
+  markChapter(to.i);
+  swipedTo = { file: st.file, at: at + dir, y: window.scrollY };
+  commit();
+}
+let swipe = null;
+let turning = false;
+$('#reader').addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  // Not from the screen's edges: there the phone's own Back swipe starts. Not while words are selected.
+  swipe = e.touches.length === 1 && t.clientX > 24 && t.clientX < window.innerWidth - 24 && !selRange()
+    ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+}, { passive: true });
+$('#reader').addEventListener('touchcancel', () => { swipe = null; });
+$('#reader').addEventListener('touchend', async (e) => {
+  const s = swipe;
+  swipe = null;
+  if (!s || turning || !current || selRange()) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - s.x;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(t.clientY - s.y) || e.timeStamp - s.at > 700) return;
+  turning = true;
+  try { await turnChapter(dx < 0 ? 1 : -1); } finally { turning = false; }
+}, { passive: true });
+
 // ---------- fast scroll rail: drag the thumb on the right edge ----------
 const rail = $('#rail');
 const thumb = $('#thumb');
