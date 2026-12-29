@@ -461,3 +461,40 @@ html.dark .chrono-btn::before { opacity: .36; }
 html.dark .chrono-btn:not([aria-pressed="true"]) { text-shadow: none; }
 html.dark .chrono-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .chrono-btn { transition: none; } }
+
+/* ==== Cross references and the split screen (owner, 2026-12-29) ====
+   ↔ between verses (menu switch, body.xrefs); the lower half shows the referenced verse in its chapter. */
+.xr { display: none; }
+body.xrefs .xr { display: inline; font: 700 .68em var(--body); color: var(--lilac-ink); opacity: .8; vertical-align: .32em;
+  padding: .5em .35em; margin-right: -.2em; cursor: pointer; text-indent: 0; }
+html.dark .v[data-mark]:not(.picked):not(.flash) .xr { color: #4A3789; }
+.v.from { background: var(--lilac-soft); }
+html.dark .v[data-mark].from:not(.picked):not(.flash) { color: var(--ink); }
+.split-pane { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-width: 680px; margin: 0 auto;
+  height: var(--split-h, 50vh); display: flex; flex-direction: column; background: var(--card);
+  border-radius: var(--cut-big) var(--cut-big) 0 0; animation: up .13s ease-out;
+  box-shadow: 0 -2px 0 rgba(var(--glow), .7), 0 -12px 30px rgba(var(--clay-tint), .25), inset 0 3px 0 var(--clay-hi); }
+.split-head { flex: none; padding: 4px 16px 0; touch-action: none; cursor: ns-resize; }
+.split-head .grip { margin: 5px auto 6px; }
+.split-row { display: flex; align-items: center; gap: 8px; }
+.split-row .eyebrow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-row .x { width: 40px; height: 36px; display: grid; place-items: center; color: var(--soft); }
+.split-row .x svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.split-pane .chip { flex: none; padding: 7px 12px; border-radius: var(--cut); background: var(--lilac-soft); color: var(--lilac-ink);
+  font: 700 .88rem var(--body); white-space: nowrap; box-shadow: var(--clay-tile); }
+.split-pane .chip:active { transform: translateY(2px); box-shadow: var(--clay-press); }
+.split-pane .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn), var(--underlight); }
+.split-chips { position: relative; display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 0; padding: 4px 16px 14px;
+  touch-action: pan-x; scrollbar-width: none; }
+.split-chips::-webkit-scrollbar { display: none; }
+.split-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--paper);
+  padding: 12px 22px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: inset 0 3px 7px var(--clay-well); }
+.split-body .psalm { margin: .6em 0 .8em; }
+.split-body .psalm::before { display: none; }
+.split-body .vn { display: inline; font: 600 .58em var(--body); color: var(--stone); vertical-align: .55em; margin-right: .2em; }
+.split-body .sv.hit { background: var(--lilac-soft); border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.credit { font: .74rem var(--body); color: var(--soft); margin: 18px 0 0; }
+.credit a { color: inherit; }
+body.split .reader { padding-bottom: calc(var(--split-h, 50vh) + 40px); }
+body.split .rail { display: none; }
+@media (prefers-reduced-motion: reduce) { .split-pane { animation: none; } }

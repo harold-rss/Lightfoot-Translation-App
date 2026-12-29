@@ -283,18 +283,24 @@ function here(view = 'read') {
 // Write the current reading place into the current step (before leaving it).
 function stamp() {
   const s = history.state;
-  if (s?.sheet || (s?.view && s.view !== 'read')) return;
+  if (s?.sheet || s?.split || (s?.view && s.view !== 'read')) return;
   if (st.file && !$('#reader').classList.contains('hidden')) history.replaceState(here(), '');
 }
 // Record where we are now as a new step (or in place of the sheet's step).
 function commit(view = 'read') {
   closeSheets();
+  closeSplit();
   const s = here(view);
-  if (history.state?.sheet) history.replaceState(s, ''); else history.pushState(s, '');
+  if (history.state?.sheet || history.state?.split) history.replaceState(s, ''); else history.pushState(s, '');
 }
 window.addEventListener('popstate', async (e) => {
   const s = e.state || {};
   closeSheets();
+  if (splitOpen()) {
+    if (s.split) return; // a sheet above the split screen closed
+    closeSplit();
+    if (s.book === st.file && (s.view || 'read') === 'read') return; // Back closes the split; the reader stays where it is
+  }
   if (s.sheet) history.replaceState({ ...s, sheet: null }, '');
   if (s.view === 'names') { renderNames(); return; }
   if (s.view === 'setup') { openSetup(true); return; }
@@ -396,7 +402,7 @@ function bookHTML(d) {
         else num = `<sup class="vn">${esc(v.v)}</sup>`;
         lastC = v.c;
       }
-      h += `<span class="v" data-i="${i}" data-c="${esc(v.c)}">${num}${fmt(s.t)}</span> `;
+      h += `<span class="v" data-i="${i}" data-c="${esc(v.c)}">${num}${fmt(s.t)}${k === v.s.length - 1 && xrefs[`${v.c}:${v.v}`] ? `<a class="xr" data-x="${i}" role="button" aria-label="Cross references">↔</a>` : ''}</span> `;
     });
   });
   h += '</p></div>';
@@ -418,6 +424,7 @@ function bookHTML(d) {
 }
 
 let current = null; // parsed book JSON
+let xrefs = {};     // its verse references: {"1:1": "43.1.1-3 58.11.3"} (see the split screen below)
 let spans = [];     // the verse pieces on screen, in order
 
 const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
@@ -437,6 +444,7 @@ async function openBook(name, place = null, anim = false) {
     await out.finished;
   }
   current = JSON.parse(text);
+  xrefs = await loadXrefs(name);
   st.file = name;
   reader.innerHTML = bookHTML(current);
   spans = [...document.querySelectorAll('#reader .v')];
@@ -713,7 +721,7 @@ function linkRefs(text, file) {
     return `<a class="ref" data-rf="${f}" data-rc="${c}" data-rv="${v}">${all}</a>`;
   });
 }
-// A tapped reference: go to that verse (any book on this phone).
+// A tapped reference in a note opens in the split screen (owner, 2026-12-29); "Open" there goes to it.
 function openRef(e) {
   const a = e.target.closest('.ref');
   if (!a) return false;
@@ -722,7 +730,7 @@ function openRef(e) {
     const d = await bookData(a.dataset.rf);
     const i = d?.verses.findIndex((x) => x.c === a.dataset.rc && x.v === a.dataset.rv) ?? -1;
     if (i < 0) { toast(`No ${a.dataset.rc}:${a.dataset.rv} here`); return; }
-    goTo(a.dataset.rf, i);
+    openSplit('Note', [{ f: a.dataset.rf, c: a.dataset.rc, v: a.dataset.rv, c2: a.dataset.rc, v2: a.dataset.rv }]);
   })();
   return true;
 }
@@ -730,6 +738,133 @@ $('#note-sheet').addEventListener('click', (e) => {
   if (openRef(e)) return;
   const nm = e.target.closest('.nm');
   if (nm) openName(nm.dataset.k);
+});
+
+// ---------- cross references and the split screen (owner, 2026-12-29) ----------
+// Verse to verse references come from OpenBible.info (CC BY; tools/build_xrefs.py), one small file per book in
+// data/xrefs, only numbers. With the menu's switch on, a small ↔ stands between the verses; tapping it splits the
+// screen: you keep reading above, the referenced verse shows below in its chapter. A picked verse has the same
+// button in the bar, also with the switch off.
+async function loadXrefs(f) {
+  try {
+    const r = await fetch(`data/xrefs/${f.slice(0, 2)}.json`);
+    return r.ok ? await r.json() : {};
+  } catch { return {}; }
+}
+function refsOf(v) {
+  return (xrefs[`${v.c}:${v.v}`] || '').split(' ').map((r) => {
+    const m = r.match(/^(\d+)\.(\d+)\.(\d+)(?:-(?:(\d+)\.)?(\d+))?$/);
+    const b = m && st.books.find((x) => bookNum(x.file) === Number(m[1]));
+    return b && { f: b.file, c: m[2], v: m[3], c2: m[4] || m[2], v2: m[5] || m[3] };
+  }).filter(Boolean);
+}
+const refLabel = (r) => `${ABBR[bookNum(r.f)]} ${r.c}:${r.v}${r.c2 !== r.c ? `-${r.c2}:${r.v2}` : r.v2 !== r.v ? `-${r.v2}` : ''}`;
+const split = { refs: [], at: 0 };
+const splitOpen = () => !$('#split').classList.contains('hidden');
+function closeSplit() {
+  $('#split').classList.add('hidden');
+  document.body.classList.remove('split');
+  document.querySelectorAll('#reader .v.from').forEach((s) => s.classList.remove('from'));
+}
+// from = the verse piece whose references these are (kept in view above the split).
+async function openSplit(title, refs, from = null) {
+  const onSheet = Boolean(history.state?.sheet);
+  const was = splitOpen();
+  if (!was && !onSheet) stamp();
+  closeSheets();
+  closeSplit();
+  split.refs = refs;
+  $('#split-from').textContent = title;
+  $('#split-chips').innerHTML = refs.map((r, k) => `<button class="chip" data-k="${k}">${esc(refLabel(r))}</button>`).join('');
+  $('#split').classList.remove('hidden');
+  document.body.classList.add('split');
+  $('#split-chips').scrollLeft = 0;
+  if (!was) {
+    const s = { ...here(), split: true };
+    if (onSheet && !history.state.split) history.replaceState(s, '');
+    else if (onSheet) history.back(); // the sheet lay over an open split: step back to it
+    else history.pushState(s, '');
+  } else if (onSheet) history.back();
+  if (from != null) {
+    const all = [...document.querySelectorAll(`#reader .v[data-i="${from}"]`)];
+    all.forEach((s) => s.classList.add('from'));
+    const top = $('#split').getBoundingClientRect().top;
+    if (all[0].getBoundingClientRect().top < topEdge() || all[all.length - 1].getBoundingClientRect().bottom > top) scrollToVerse(from, true);
+  }
+  await showRef(0);
+}
+async function showRef(k) {
+  const r = split.refs[k];
+  split.at = k;
+  document.querySelectorAll('#split-chips .chip').forEach((b, n) => b.setAttribute('aria-pressed', String(n === k)));
+  const chips = $('#split-chips');
+  const chip = chips.children[k];
+  chips.scrollTo({ left: chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2, behavior: motionOK() ? 'smooth' : 'auto' });
+  const d = await bookData(r.f);
+  if (!d || split.refs[split.at] !== r) return;
+  const at = (c, v) => Number(c) * 1000 + parseInt(v, 10);
+  const lo = at(r.c, r.v);
+  const hi = at(r.c2, r.v2);
+  const reading = st.file; // fmt looks at the book for Hebrew or Greek
+  const poetry = POETRY.test(r.f);
+  let h = '';
+  let lastC = null;
+  st.file = r.f;
+  try {
+    d.verses.forEach((v) => {
+      if (Number(v.c) < Number(r.c) || Number(v.c) > Number(r.c2)) return;
+      if (v.c !== lastC) { h += `</p><div class="psalm">${esc(d.english.replace(/^Psalms$/, 'Psalm'))} ${esc(v.c)}</div><p>`; lastC = v.c; }
+      const hit = at(v.c, v.v) >= lo && at(v.c, v.v) <= hi;
+      v.s.forEach((s, n) => {
+        if (s.h) { h += `</p><p class="ptitle">${fmt(s.t)}</p><p>`; return; }
+        if (s.p || (poetry && !h.endsWith('<p>'))) h += '</p><p>';
+        h += `<span class="sv${hit ? ' hit' : ''}">${n === 0 || v.s[n - 1].h ? `<sup class="vn">${esc(v.v)}</sup>` : ''}${fmt(s.t)}</span> `;
+      });
+    });
+  } finally { st.file = reading; }
+  h = `<p>${h}</p>`.replace(/<p>\s*<\/p>/g, '').replace(/<sup class="fn"[^>]*>\w+<\/sup>/g, '');
+  const box = $('#split-body');
+  box.innerHTML = `<div class="text${poetry ? ' poetry' : ''}">${h}</div><p class="credit">Cross references: <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY)</p>`;
+  const hit = box.querySelector('.hit');
+  box.scrollTop = hit ? hit.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 14 : 0;
+}
+function refsFor(i) {
+  const v = current.verses[i];
+  const refs = refsOf(v);
+  if (refs.length) openSplit(`${current.english} ${v.c}:${v.v}`, refs, i);
+  else toast('No references for this verse');
+}
+$('#split-chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) showRef(Number(b.dataset.k)); });
+$('#split-body').addEventListener('click', (e) => { const nm = e.target.closest('.nm'); if (nm) openName(nm.dataset.k); });
+$('#split-close').addEventListener('click', () => { if (history.state?.split) history.back(); else closeSplit(); });
+$('#split-open').addEventListener('click', async () => {
+  const r = split.refs[split.at];
+  const d = await bookData(r.f);
+  const i = d?.verses.findIndex((x) => x.c === r.c && x.v === r.v) ?? -1;
+  if (i < 0) return;
+  closeSplit();
+  goTo(r.f, i);
+});
+// Drag the split's top edge to give either half more room; all the way down closes it.
+$('#split-head').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
+  const head = $('#split-head');
+  head.setPointerCapture(e.pointerId);
+  let h = null;
+  const move = (m) => {
+    h = window.innerHeight - m.clientY + 10;
+    document.documentElement.style.setProperty('--split-h', `${Math.max(90, Math.min(window.innerHeight * 0.8, h))}px`);
+  };
+  const end = () => {
+    head.removeEventListener('pointermove', move);
+    head.removeEventListener('pointerup', end);
+    head.removeEventListener('pointercancel', end);
+    if (h == null) return;
+    if (h < 130) { document.documentElement.style.removeProperty('--split-h'); $('#split-close').click(); }
+  };
+  head.addEventListener('pointermove', move);
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', end);
 });
 
 // "1 sam 3:4" -> {book: "1sam", c: "3", v: "4"}; any part may be missing.
@@ -884,6 +1019,8 @@ rail.addEventListener('pointercancel', railEnd);
 
 $('#reader').addEventListener('click', (e) => {
   if (openRef(e)) return;
+  const xr = e.target.closest('.xr');
+  if (xr) { refsFor(Number(xr.dataset.x)); return; }
   const fn = e.target.closest('.fn');
   if (fn) {
     const n = fn.dataset.n;
@@ -932,6 +1069,7 @@ function updateCopybar() {
   $('#bar').classList.toggle('picking', sel || picked.size > 0);
   if (sel || picked.size) $('#bar').classList.remove('away');
   bar.querySelector('[data-copy="text"]').classList.toggle('hidden', !sel);
+  bar.querySelector('[data-copy="refs"]').classList.toggle('hidden', sel || picked.size !== 1);
   bar.querySelector('[data-copy="clear"]').classList.toggle('hidden', sel || !picked.size);
   $('#marks').classList.toggle('hidden', sel || !picked.size);
   if (sel) bar.querySelector('[data-copy="verse"]').textContent = 'Copy verse';
@@ -987,7 +1125,7 @@ function selText(r) {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:normal';
   box.append(r.cloneContents());
-  box.querySelectorAll('.vn, .cn, .fn, .psalm, .speaker').forEach((n) => n.remove());
+  box.querySelectorAll('.vn, .cn, .fn, .xr, .psalm, .speaker').forEach((n) => n.remove());
   document.body.append(box);
   const t = box.innerText.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
   box.remove();
@@ -1008,6 +1146,7 @@ $('#copybar').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b || !current) return;
   if (b.dataset.copy === 'clear') { clearPicks(); return; }
+  if (b.dataset.copy === 'refs') { const [i] = picked; clearPicks(); refsFor(i); return; }
   const out = chosenText(b.dataset.copy === 'text' ? 'text' : 'verse');
   if (!out) return;
   const { body, ref } = out;
@@ -1131,6 +1270,16 @@ async function setNums(on) {
 $('#nums-toggle').addEventListener('click', () => {
   const y = topVerse();
   setNums(!document.body.classList.contains('nums')).then(() => keepVerse(y));
+});
+
+async function setXrefs(on) {
+  document.body.classList.toggle('xrefs', on);
+  $('#xrefs-toggle').setAttribute('aria-checked', String(on));
+  await db.meta.set('xrefs', on);
+}
+$('#xrefs-toggle').addEventListener('click', () => {
+  const y = topVerse();
+  setXrefs(!document.body.classList.contains('xrefs')).then(() => keepVerse(y));
 });
 
 // Theme: Light, Dark (charcoal grey with beige text) or System (follows the phone's
@@ -1322,6 +1471,7 @@ async function start() {
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
   setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
+  await setXrefs(Boolean(await db.meta.get('xrefs')));
   await setMeanings((await db.meta.get('meanings')) || {});
   chrono = Boolean(await db.meta.get('chrono'));
   const size = await db.meta.get('size');

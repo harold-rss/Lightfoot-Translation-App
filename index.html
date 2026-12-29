@@ -30,6 +30,7 @@
     <div id="copybar" class="copybar hidden" role="toolbar" aria-label="Copy">
       <button data-copy="verse">Copy verse</button>
       <button data-copy="text">Copy text</button>
+      <button data-copy="refs" class="ic" aria-label="Cross references"><svg viewBox="0 0 24 24"><path d="M4 9h15M15 5l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
       <button data-copy="share" class="ic" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg></button>
       <button data-copy="clear" class="x" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -51,6 +52,18 @@
     <div id="thumb" class="thumb"></div>
     <div id="bubble" class="bubble hidden"></div>
   </div>
+
+  <!-- Split screen: a referenced verse in its chapter, under the text you are reading -->
+  <section id="split" class="split-pane hidden" aria-label="Referenced verse">
+    <div id="split-head" class="split-head">
+      <div class="grip"></div>
+      <div class="split-row"><span id="split-from" class="eyebrow"></span>
+        <button id="split-open" class="chip">Open</button>
+        <button id="split-close" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div id="split-chips" class="split-chips"></div>
+    </div>
+    <div id="split-body" class="split-body"></div>
+  </section>
 
   <!-- Names page -->
   <main id="names" class="page hidden"></main>
@@ -86,6 +99,10 @@
     <div class="row">
       <span>Chapter and verse numbers</span>
       <button id="nums-toggle" class="switch" role="switch" aria-checked="false"><i></i></button>
+    </div>
+    <div class="row">
+      <span>Cross references ↔</span>
+      <button id="xrefs-toggle" class="switch" role="switch" aria-checked="false" aria-label="Cross references between verses"><i></i></button>
     </div>
     <div class="row">
       <span class="gem-row"><i class="gem gem-modern"></i>Green: God, the LORD</span>
