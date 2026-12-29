@@ -87,8 +87,8 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   bar beside highlighted verses, 2026-12-27, was a misreading and is gone). Dark colours made brighter 2026-12-27.
 - **The U along the bottom** (owner, 2026-12-28; there is no top bar any more): `#bar` is the floor, with an arm up each
   side. Left arm `#marks`: the highlight colours, from the bottom corner up, only while a verse is picked. Floor: book and
-  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the four
-  gems (Strong's, green, blue, orange), the menu in the corner. Jumps land on the reading line (below).
+  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the three
+  gems (Strong's violet, names green and blue, words orange), the menu in the corner. Jumps land on the reading line (below).
 - The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). `.bar.away` must move it past its tallest arm: raise that when a gem is added. It stays while verses are picked.
 - Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still, in every book that
@@ -117,12 +117,12 @@ bright gem (no dull off look); on is a touch brighter, glows, and its glare and 
 `#words-toggle`). Design changes go live at once, no preview first (owner, 2026-12-27: "Always changes live"; replaces the preview rule of 2026-12-18). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
-- Green crystal (owner, 2026-12-29: "green crystal to toggle normal names of God. Ie God, LORD"): `#modern-btn` / `#modern-toggle`,
+- Green crystal (owner, 2026-12-29: "green crystal to toggle normal names of God. Ie God, LORD"): `#names-btn` / `#names-seg`,
   body `names-modern`, saved as `meanings.modern`. It shows `modern` from names.json (span `.nm3`) with the article and capital its
   place needs (`modernNames` in js/app.js: "Adonai Yahweh" = "the Lord GOD", "O Yahweh" = "O LORD"). Green and blue change the same
-  names, so turning one on turns the other off; both off shows the names themselves. They sit on one pivot (owner, 2026-12-29:
-  "on a pivot since they're connected"): `#pivot`, a beam on a stud that tips to the crystal that is on (`data-tip`), level when both
-  are off. The menu has one row for the pair, `#names-seg`: Yahweh / LORD / He Is (the Words row: Spirit / Ruach / + more).
+  names, so turning one on turns the other off; both off shows the names themselves. They are one crystal (owner, 2026-12-29:
+  "on a pivot since they're connected"; a seesaw of two crystals "looks weird"): `#names-btn.turn`, `data-face`. Each tap turns it: half
+  green and half blue (names as they stand), green, blue. The menu has one row for the pair, `#names-seg`: Yahweh / LORD / He Is (the Words row: Spirit / Ruach / + more).
 - Dark highlights (owner, 2026-12-29: "lighter ... pink more pinky"): light, clear colours with dark words on them; mark 4 is pink in both themes.
 - Cross references (owner, 2026-12-29: "verse references between verses", "clickable with a split screen"): menu switch, body `xrefs`,
   a small ↔ after each verse (`.xr`); a picked verse has the same button in the copy bar. The split (`#split`, `openSplit`) shows the

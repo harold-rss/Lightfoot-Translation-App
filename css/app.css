@@ -59,7 +59,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
   position: fixed; inset: auto 0 0 0; z-index: 10; max-width: 680px; margin: 0 auto;
   height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--u); filter: drop-shadow(0 -3px 8px rgba(var(--clay-tint), .22)); transition: transform .15s; }
-.bar.away { transform: translateY(calc(100% + 230px)); } /* past the top of the tallest arm: four gems and the menu */
+.bar.away { transform: translateY(calc(100% + 230px)); } /* past the top of the tallest arm */
 .bar-nav { height: var(--bar-h); display: flex; align-items: center; justify-content: center; padding: 0 var(--arm) 0 10px; }
 .bar.picking .bar-nav { display: none; }
 .bar-side, .marks { position: absolute; bottom: env(safe-area-inset-bottom, 0px); width: var(--arm);
@@ -204,7 +204,7 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 
 /* ---- fast scroll rail ---- */
 .rail { position: fixed; right: 0; z-index: 9; width: 26px; pointer-events: none;
-  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 200px + env(safe-area-inset-bottom, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 156px + env(safe-area-inset-bottom, 0px));
   touch-action: none; opacity: 0; transition: opacity .25s; }
 .rail.on, .rail.drag { opacity: 1; transition: opacity .1s; pointer-events: auto; }
 .rail::before { content: ""; position: absolute; top: 0; bottom: 0; right: 6px; width: 3px; border-radius: 2px; background: var(--line); }
@@ -411,11 +411,8 @@ body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: in
    the kept Hebrew words. Each is an SVG (GEM in js/app.js): an octagon with uneven bevel facets in three tones of one
    colour (light, mid, dark), a table facet, an angular white glare and a sparkle. Off and on are the same bright gem;
    on is a touch brighter, glows in its colour, and its glare and sparkle move. The menu has a row for each. */
-#modern-btn, .gem-modern { --c: 31, 154, 95; --l: #8FEBB9; --m: #2DB673; --d: #127346; }
-#modern-btn[aria-pressed="true"] { --l: #BDF7D6; --m: #48D791; --d: #1B955C; }
-#names-btn, .gem-names { --c: 47, 111, 208; --l: #8CC4FF; --m: #3D8BEA; --d: #1F4FA8; }
+#names-btn { --c: 47, 111, 208; }
 #words-btn, .gem-words { --c: 217, 115, 26; --l: #FFC27A; --m: #F28A1E; --d: #B8560C; }
-#names-btn[aria-pressed="true"] { --l: #B8DCFF; --m: #5CA8FF; --d: #2C68CF; }
 #words-btn[aria-pressed="true"] { --l: #FFDCA8; --m: #FFA234; --d: #D86E12; }
 .mean-btn, .gem { flex: none; padding: 0; border: 0; background: none; box-shadow: none; }
 .mean-btn svg, .gem svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -523,20 +520,18 @@ body.strongs .sw .nm { text-decoration: none; }
 /* Afrikaans: AF beside chapter:verse, only in books that have it. */
 .draft { font: 700 .72rem var(--body); letter-spacing: .06em; color: var(--lilac-ink); margin: 8px 0 0; }
 
-/* Green and blue on one pivot (owner, 2026-12-29): two crystals on a beam that turns on a stud. The one that is on swings
-   out toward the text and grows; the other swings back. Level: both off. */
-.pivot { position: relative; display: flex; flex-direction: column; gap: 10px; transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); }
-.pivot .beam { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 12px; margin-left: -6px; border-radius: 6px;
-  background: linear-gradient(90deg, var(--lilac-soft), var(--lilac)); box-shadow: 0 2px 4px rgba(var(--clay-tint), .35), inset 0 2px 0 var(--clay-hi); }
-.pivot .stud { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--lilac) 45%, var(--accent)); box-shadow: 0 1px 3px rgba(var(--shade), .45); }
-.pivot .mean-btn { position: relative; transition: transform .28s cubic-bezier(.3, 1.7, .5, 1), filter .15s; }
-.pivot[data-tip="modern"] { transform: rotate(-17deg); }
-.pivot[data-tip="names"] { transform: rotate(17deg); }
-.pivot[data-tip="modern"] #names-btn, .pivot[data-tip="names"] #modern-btn { transform: scale(.8); }
-.pivot[data-tip="modern"] #modern-btn, .pivot[data-tip="names"] #names-btn { transform: scale(1.08); }
-.gem-row.pair .gem-modern { margin-right: 3px; }
-@media (prefers-reduced-motion: reduce) { .pivot, .pivot .mean-btn { transition: none; } }
+/* Green and blue in one crystal that turns (owner, 2026-12-29): half of each colour when the names stand as they are,
+   all green for God and the LORD, all blue for the names explained. */
+.turn { position: relative; }
+.turn .face { position: absolute; inset: 0; }
+.turn .green { --l: #8FEBB9; --m: #2DB673; --d: #127346; }
+.turn .blue { --l: #8CC4FF; --m: #3D8BEA; --d: #1F4FA8; }
+.turn[data-face=""] .green { clip-path: polygon(-10% -10%, 110% -10%, -10% 110%); }
+.turn[data-face=""] .blue { clip-path: polygon(110% -10%, 110% 110%, -10% 110%); }
+.turn[data-face="modern"] .blue, .turn[data-face="names"] .green { display: none; }
+.turn[data-face="modern"] .green { --l: #BDF7D6; --m: #48D791; --d: #1B955C; }
+.turn[data-face="names"] .blue { --l: #B8DCFF; --m: #5CA8FF; --d: #2C68CF; }
+#names-btn[data-face="modern"] { --c: 31, 154, 95; }
 #menu-sheet { max-height: 92vh; } /* the whole menu in view, no scrolling, on a common phone */
 .seg { flex: none; } .seg button { white-space: nowrap; }
 /* Chapter:verse beside the scroll thumb while scrolling (owner, 2026-12-29); bigger while the thumb is dragged. */

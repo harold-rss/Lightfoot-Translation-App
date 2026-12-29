@@ -181,7 +181,10 @@ const GEM = (() => {
     + `<g class="off"><polygon points="8.5,10.5 15,7.5 16.5,9 10,12.5" fill="#fff"/>${star(23.5, 21)}</g>`
     + `<g class="on"><polygon points="12,2.6 20,2.2 21.5,3.8 12.5,4.6" fill="#fff"/><polygon points="25,8 27.5,10.5 26.5,11.5 24,9" fill="#fff"/>${star(9, 21.5)}</g></svg>`;
 })();
-document.querySelectorAll('.mean-btn, .gem').forEach((el) => { el.innerHTML = GEM; });
+// The names' crystal has two colours, green and blue (.turn): both faces are drawn, css/app.css shows half of each or one.
+document.querySelectorAll('.mean-btn, .gem').forEach((el) => {
+  el.innerHTML = el.classList.contains('turn') ? `<span class="face green">${GEM}</span><span class="face blue">${GEM}</span>` : GEM;
+});
 // Green (owner, 2026-12-29: "normal names of God, ie God, LORD") changes the same names as blue, so only one of the
 // two is on at a time; both off shows the names themselves.
 async function setMeanings(m) {
@@ -193,13 +196,19 @@ async function setMeanings(m) {
   $('#words-btn').classList.toggle('all', Boolean(m.senses));
   document.querySelectorAll('#words-seg button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === (m.senses ? 2 : m.words ? 1 : 0))));
   document.body.classList.toggle('names-modern', Boolean(m.modern));
-  $('#modern-btn').setAttribute('aria-pressed', String(Boolean(m.modern)));
-  // The two crystals share one beam (owner, 2026-12-29: "on a pivot since they're connected"): it tips to the one that is on.
-  $('#pivot').dataset.tip = m.modern ? 'modern' : m.names ? 'names' : '';
-  document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === $('#pivot').dataset.tip)));
+  // One crystal for both (owner, 2026-12-29: "on a pivot since they're connected"): each tap turns it, half green and
+  // half blue (the names themselves), green (God, the LORD), blue (the names explained).
+  const face = m.modern ? 'modern' : m.names ? 'names' : '';
+  const gem = $('#names-btn');
+  if (gem.dataset.face !== face && motionOK()) {
+    gem.animate([{ transform: 'rotateY(-100deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
+  gem.dataset.face = face;
+  gem.setAttribute('aria-label', `Names of God: ${{ '': 'Yahweh', modern: 'the LORD', names: 'explained' }[face]}. Tap to change`);
+  document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === face)));
   document.body.classList.toggle('names-meaning', Boolean(m.names));
   document.body.classList.toggle('words-meaning', Boolean(m.words));
-  $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names)));
+  $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names || m.modern)));
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
   await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words), modern: Boolean(m.modern), senses: Boolean(m.senses) });
 }
@@ -1447,13 +1456,14 @@ $('#menu-names').addEventListener('click', openNames);
 
 // ---------- menu: names, numbers, size ----------
 // The round gems in the bar and their switches in the menu do the same (owner, 2026-12-18).
-for (const kind of ['modern', 'names', 'words']) {
+for (const kind of ['names', 'words']) {
   const flip = () => {
     const y = topVerse();
     const m = meanings();
-    if (kind === 'words' && m.words && !m.senses) m.senses = true; // the third step
+    if (kind === 'names') { // names, green, blue, and round again
+      if (m.modern) { m.modern = false; m.names = true; } else if (m.names) m.names = false; else m.modern = true;
+    } else if (kind === 'words' && m.words && !m.senses) m.senses = true; // the third step
     else m[kind] = !m[kind];
-    if (kind === 'names' && m.names) m.modern = false;
     setMeanings(m).then(() => keepVerse(y));
   };
   $(`#${kind}-btn`).addEventListener('click', flip);
