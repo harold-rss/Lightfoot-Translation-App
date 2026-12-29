@@ -16,7 +16,7 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - **Bump `VERSION` in `sw.js` on every change** to app files, or phones keep the old version.
   The service worker fetches app files with `cache: 'no-cache'` so a phone never mixes an old
   page with new scripts (that broke the menu once, 2026-12-07).
-- **Changes go live at once** (owner, 2026-12-27): test, merge to `main`, push, then say what changed. No preview or approval step.
+- **Changes go live at once** (owner, 2026-12-27): test, merge to `main`, push, then say what changed, with screenshots. No preview or approval step (confirmed 2026-12-29).
 - **Name every push** in `js/version.js`: `RELEASE = {name, at}`: a short, quirky name that says
   what the push did ("Ghost Five", "Lines Breathe Now") and its date and time (UTC+2).
   Names may run to about 3-4 words / 20 characters (what fits a 360px phone) for detail and quirk (owner, 2026-12-07);
@@ -87,14 +87,14 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   bar beside highlighted verses, 2026-12-27, was a misreading and is gone). Dark colours made brighter 2026-12-27.
 - **The U along the bottom** (owner, 2026-12-28; there is no top bar any more): `#bar` is the floor, with an arm up each
   side. Left arm `#marks`: the highlight colours, from the bottom corner up, only while a verse is picked. Floor: book and
-  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the three
-  gems, the menu in the corner. Jumps land at `topEdge()` (under the phone's status bar).
+  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the four
+  gems (Strong's, green, blue, orange), the menu in the corner. Jumps land at `topEdge()` (under the phone's status bar).
 - The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). It stays while verses are picked.
 - Swipe the text (owner, 2026-12-28): left goes to the next chapter, right to the previous one (`turnChapter`), on into the
   next or previous book at the ends. Swipes from the screen's edge stay the phone's own Back gesture.
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",
-  a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`).
+  a bare "21:20" means this book. A book not on the phone stays plain text (`linkRefs`, `openRef`); since 2026-12-29 they open in the split screen.
 
 ## Data format (`output/app/NN-book.json`)
 `{file, english, name, page, verses: [{c, v, s: [{t} | {p: 1, l: label|null, t}]}], notes: ["Genesis 18:22: ..."]}`
@@ -118,6 +118,19 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
   place needs (`modernNames` in js/app.js: "Adonai Yahweh" = "the Lord GOD", "O Yahweh" = "O LORD"). Green and blue change the same
   names, so turning one on turns the other off; both off shows the names themselves.
 - Dark highlights (owner, 2026-12-29: "lighter ... pink more pinky"): light, clear colours with dark words on them; mark 4 is pink in both themes.
+- Cross references (owner, 2026-12-29: "verse references between verses", "clickable with a split screen"): menu switch, body `xrefs`,
+  a small ↔ after each verse (`.xr`); a picked verse has the same button in the copy bar. The split (`#split`, `openSplit`) shows the
+  referenced chapter below the reader; it is a history step, its top edge drags, "Open" goes there. Data: `data/xrefs/NN.json`, verse
+  numbers only, from OpenBible.info (CC BY, credit in the split), built by `tools/build_xrefs.py`; cached apart (`XREFS` in sw.js:
+  bump it when the data changes).
+- Orange has three steps (owner, 2026-12-29: "words show the 2 or 3 we have in brackets"): English, original, and original with
+  `senses` from names.json, "ruach (breath, wind, spirit)" (body `words-senses`; menu `#words-seg`).
+- Strong's (owner, 2026-12-29): violet crystal, body `strongs`. `strongs/NN-book.json` in the data repo ties character places in a verse
+  to a number, `strongs/lexicon.json` explains it (STEPBible, CC BY 4.0, credit in the sheet). About 12 MB, fetched when first switched on
+  (`getStrongs`), then with every Update. Places that do not fit the text on the phone are left out (`loadStrong`).
+- Afrikaans (owner, 2026-12-29): `af/` in the data repo (index, books, names overrides). `#af-btn` shows only in books listed in
+  `af/index.json`; a `draft: true` book says so under its title. Strong's is English text only.
+- Extra folders (`strongs`, `af`) are kept in the IndexedDB store `extra`, synced by `syncExtra` in js/sync.js.
 - The Words button (owner, 2026-12-25: "button on should be the og language closest, button of just the english"): off is
   plain English for every `word: true` entry (spirit, teaching, emissary), on is its `translit` (ruach, torah, apostolos;
   "kavod / doxa" by testament). `forms` in js/app.js picks both. The blue Names button is unchanged (off name, on meaning).
@@ -132,6 +145,8 @@ css/app.css           the one theme
 js/app.js             reading, books, menu, names page, setup
 js/sync.js            read-only sync with GitHub (contents list + blobs, by sha)
 js/db.js              IndexedDB wrapper (files, meta)
+data/xrefs/           verse to verse references (numbers only)
+tools/                build_xrefs.py
 sw.js                 offline cache of app files and fonts
 ```
 
