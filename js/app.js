@@ -131,7 +131,7 @@ function nameTags(h) {
     const mod = modern[at++];
     if (!n) return k;
     if (!n.god && !n.word) return esc(n.render);
-    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(forms(n)[0])}</span><span class="ng">${esc(forms(n)[1])}</span>${n.word ? '' : `<span class="nm3">${esc(mod)}</span>`}</span>`;
+    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(forms(n)[0])}</span><span class="ng">${esc(forms(n)[1])}</span>${n.word ? (n.senses ? `<span class="ns"> (${esc(n.senses.join(', '))})</span>` : '') : `<span class="nm3">${esc(mod)}</span>`}</span>`;
   });
 }
 // The words as they show now (for copying).
@@ -141,7 +141,8 @@ function nameText(t) {
   const modern = green ? modernNames(t) : [];
   let at = 0;
   if (green) t = t.replace(/(\{n:Ehyeh\}) asher (?=\{n:Ehyeh\})/g, '$1 WHO ');
-  const shown = (n) => (green && n.god ? n.modern || n.render : forms(n)[on(n) ? 1 : 0]);
+  const wide = document.body.classList.contains('words-senses');
+  const shown = (n) => (wide && n.senses ? `${forms(n)[1]} (${n.senses.join(', ')})` : green && n.god ? n.modern || n.render : forms(n)[on(n) ? 1 : 0]);
   t = t.replace(ART, (all, a, sp, k) => { const n = names.table[k]; return n ? article(shown(n), a === 'A') + sp + `{n:${k}}` : all; });
   return t.replace(TAG, (all, k) => { const n = names.table[k]; const mod = modern[at++]; return !n ? k : green && n.god ? mod : shown(n); });
 }
@@ -171,6 +172,12 @@ document.querySelectorAll('.mean-btn, .gem').forEach((el) => { el.innerHTML = GE
 // two is on at a time; both off shows the names themselves.
 async function setMeanings(m) {
   if (m.modern) m.names = false;
+  // Orange has three steps: English, the Hebrew or Greek word, and that word with its meanings in brackets,
+  // "ruach (breath, wind, spirit)" ("senses" in names.json; owner, 2026-12-29).
+  if (!m.words) m.senses = false;
+  document.body.classList.toggle('words-senses', Boolean(m.senses));
+  $('#words-btn').classList.toggle('all', Boolean(m.senses));
+  document.querySelectorAll('#words-seg button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === (m.senses ? 2 : m.words ? 1 : 0))));
   document.body.classList.toggle('names-modern', Boolean(m.modern));
   $('#modern-btn').setAttribute('aria-pressed', String(Boolean(m.modern)));
   $('#modern-toggle').setAttribute('aria-checked', String(Boolean(m.modern)));
@@ -179,10 +186,9 @@ async function setMeanings(m) {
   $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names)));
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
   $('#names-toggle').setAttribute('aria-checked', String(Boolean(m.names)));
-  $('#words-toggle').setAttribute('aria-checked', String(Boolean(m.words)));
-  await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words), modern: Boolean(m.modern) });
+  await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words), modern: Boolean(m.modern), senses: Boolean(m.senses) });
 }
-const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning'), modern: document.body.classList.contains('names-modern') });
+const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning'), modern: document.body.classList.contains('names-modern'), senses: document.body.classList.contains('words-senses') });
 
 function parseNames(md) {
   const map = new Map();
@@ -1255,13 +1261,20 @@ for (const kind of ['modern', 'names', 'words']) {
   const flip = () => {
     const y = topVerse();
     const m = meanings();
-    m[kind] = !m[kind];
+    if (kind === 'words' && m.words && !m.senses) m.senses = true; // the third step
+    else m[kind] = !m[kind];
     if (kind === 'names' && m.names) m.modern = false;
     setMeanings(m).then(() => keepVerse(y));
   };
   $(`#${kind}-btn`).addEventListener('click', flip);
-  $(`#${kind}-toggle`).addEventListener('click', flip);
+  $(`#${kind}-toggle`)?.addEventListener('click', flip);
 }
+$('#words-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const y = topVerse();
+  setMeanings({ ...meanings(), words: b.dataset.w > 0, senses: b.dataset.w === '2' }).then(() => keepVerse(y));
+});
 async function setNums(on) {
   document.body.classList.toggle('nums', on);
   $('#nums-toggle').setAttribute('aria-checked', String(on));
@@ -1338,9 +1351,19 @@ function topIndex(y = topEdge()) {
   }
   return lo;
 }
-function topVerse() { const k = topIndex(); return k < 0 ? null : spans[k]; }
+let keptAt = 0; // where that verse stood on the screen
+function topVerse() {
+  const k = topIndex();
+  if (k < 0) return null;
+  keptAt = spans[k].getBoundingClientRect().top;
+  return spans[k];
+}
 // Keep the same verse at the top when the layout changes.
-function keepVerse(el) { if (el && window.scrollY > 40) el.scrollIntoView({ block: 'start' }); }
+// Keep it exactly where it was, and count it as no scroll, so the buttons stay under the finger (owner's gems, 2026-12-29).
+function keepVerse(el) {
+  if (el && window.scrollY > 40) window.scrollBy(0, el.getBoundingClientRect().top - keptAt);
+  lastY = window.scrollY;
+}
 
 const whenShort = (t) => { // "7 Dec 21:10"
   const d = new Date(t);

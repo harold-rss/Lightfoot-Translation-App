@@ -498,3 +498,8 @@ html.dark .v[data-mark].from:not(.picked):not(.flash) { color: var(--ink); }
 body.split .reader { padding-bottom: calc(var(--split-h, 50vh) + 40px); }
 body.split .rail { display: none; }
 @media (prefers-reduced-motion: reduce) { .split-pane { animation: none; } }
+
+/* Orange, third step: the word with its meanings in brackets (owner, 2026-12-29). */
+.ns { display: none; }
+body.words-senses .ns { display: inline; font-size: .86em; color: color-mix(in srgb, var(--words-orange) 55%, currentColor); }
+#words-btn.all { --l: #FFD0B0; --m: #FF7B3D; --d: #C93A12; --c: 240, 90, 40; }
