@@ -646,13 +646,7 @@ function rememberPlace() {
   if ($('#reader').classList.contains('hidden') || !st.file) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    const y = topEdge();
-    let i = 0;
-    if (window.scrollY > 40) {
-      const el = document.elementFromPoint(window.innerWidth / 2, y + 10)?.closest('.v')
-        || [...document.querySelectorAll('.v')].find((v) => v.getBoundingClientRect().bottom > y);
-      i = el ? Number(el.dataset.i) : 0;
-    }
+    const i = window.scrollY > 40 ? Number(posVerse()?.dataset.i ?? 0) : 0;
     const places = (await db.meta.get('places')) || {};
     places[st.file] = i;
     await db.meta.set('places', places);
@@ -669,7 +663,8 @@ window.addEventListener('scroll', () => {
   const bar = $('#bar');
   if (y === lastY) turnY = y; // a jump just landed here
   else if ((y > lastY) !== goingDown) { goingDown = y > lastY; turnY = lastY; }
-  if (autoScroll) { bar.classList.remove('away'); turnY = y; }
+  if (performance.now() < calmUntil) turnY = y;
+  else if (autoScroll) { bar.classList.remove('away'); turnY = y; }
   else if (y - turnY > 6 && y > 120 && !bar.classList.contains('picking')) bar.classList.add('away'); // stays while verses are picked
   else if (turnY - y > 6 || y < 60) bar.classList.remove('away');
   lastY = y;
@@ -682,16 +677,46 @@ window.addEventListener('scroll', () => {
 let posQueued = false;
 function updatePos() {
   if (!current || $('#reader').classList.contains('hidden')) return;
-  const v = current.verses[Number(posVerse()?.dataset.i ?? 0)];
-  if (v) $('#bar-pos').textContent = bubble.textContent = `${v.c}:${v.v}`; // the bubble beside the scroll thumb too
+  const el = posVerse();
+  const v = current.verses[Number(el?.dataset.i ?? 0)];
+  if (!v) return;
+  $('#bar-pos').textContent = bubble.textContent = `${v.c}:${v.v}`; // the bubble beside the scroll thumb too
+  light(el);
 }
-// Like topVerse, but if a new verse starts on the first line, that verse counts.
+// The number of the verse the bubble names glows faintly in purple while the bubble shows (owner, 2026-12-29).
+let lit = null;
+function light(el) {
+  const piece = el && rail.classList.contains('on') ? $(`#reader .v[data-i="${el.dataset.i}"]:not(.ptitle .v)`) : null;
+  const n = piece && (piece.querySelector('.cn, .vn') || piece.closest('p').previousElementSibling?.closest('.psalm'));
+  if (n === lit) return;
+  lit?.classList.remove('lit');
+  n?.classList.add('lit');
+  lit = n;
+}
+// The reading line: 16% down the screen, where the owner drew it (2026-12-29). A verse counts once the middle of its
+// first line reaches it, whichever way you scroll, and jumps land on it. At the end of a book the last verses cannot
+// come up that far, so over the last stretch the line itself runs down to meet them.
+const lineTop = () => topEdge() - 8 + window.innerHeight * 0.16;
+const halfLine = () => parseFloat(getComputedStyle($('#reader .text')).fontSize) * 0.65;
+function readingLine() {
+  const line = lineTop();
+  const end = maxScroll() - window.scrollY;
+  const below = $('#reader .text').getBoundingClientRect().bottom - end - line; // how far short the text's end stops
+  const zone = Math.min(below, maxScroll());
+  return zone > 0 && end < zone ? line + below * (1 - end / zone) : line;
+}
+let landed = null; // where a jump put a verse: it counts as current until you scroll, also at a book's end
 function posVerse() {
-  let k = topIndex();
-  if (k < 0) return null;
-  const y = topEdge() + 16;
-  while (k + 1 < spans.length && spans[k + 1].getBoundingClientRect().top < y) k++;
-  return spans[k];
+  if (!spans.length || $('#reader').classList.contains('hidden')) return null;
+  if (landed && Math.abs(window.scrollY - landed.y) < 2 && spans.includes(landed.el)) return landed.el;
+  const y = readingLine() - halfLine();
+  let lo = 0;
+  let hi = spans.length - 1;
+  while (lo < hi) { // the last piece that starts above the line
+    const mid = (lo + hi + 1) >> 1;
+    if (spans[mid].getBoundingClientRect().top <= y) lo = mid; else hi = mid - 1;
+  }
+  return spans[lo];
 }
 
 // ---------- go to: one button for book, chapter and verse ----------
@@ -819,18 +844,15 @@ function goVerses(c) {
   $('#go-body').innerHTML = `<div class="grid">${go.data.verses.map((v, i) => (v.c === c ? `<button data-i="${i}">${esc(v.v)}</button>` : '')).join('')}</div>`;
   $('#go-sheet').scrollTop = 0;
 }
-// Put verse piece i at the top of the screen (with its "Psalm N" label at a psalm's start).
+// Put verse piece i on the reading line.
 async function scrollToVerse(i, anim = false) {
   const el = $(`#reader .v[data-i="${i}"]`);
   if (!el) return null;
-  const para = el.parentElement;
-  const label = para.firstElementChild === el && para.previousElementSibling?.classList.contains('psalm')
-    ? para.previousElementSibling : null;
-  // Exactly at the top (scrollIntoView adds the page's scroll padding and lands a line low).
-  const y = window.scrollY + (label || el).getBoundingClientRect().top - topEdge() - 8;
+  const y = window.scrollY + el.getBoundingClientRect().top - (lineTop() - halfLine()) + 2;
   $('#bar').classList.remove('away');
   if (anim) await animScroll(y); else window.scrollTo(0, y);
   lastY = window.scrollY;               // so the bar stays put after the jump
+  landed = { el, y: window.scrollY };
   updatePos();
   return el;
 }
@@ -1154,13 +1176,13 @@ function placeThumb() {
 }
 function railWake() {
   if ($('#reader').classList.contains('hidden')) return;
-  if (maxScroll() < window.innerHeight * 4) { rail.classList.remove('on'); return; } // short books need no rail
+  if (maxScroll() < 40) { rail.classList.remove('on'); return; } // nothing to scroll; every other book has it (owner, 2026-12-29)
   // The chapter:verse floats beside the thumb on any scroll, and fades with it (owner, 2026-12-29).
   rail.classList.add('on');
   bubble.classList.remove('hidden');
   placeThumb();
   clearTimeout(railTimer);
-  railTimer = setTimeout(() => { if (!dragging) rail.classList.remove('on'); }, 1600);
+  railTimer = setTimeout(() => { if (!dragging) { rail.classList.remove('on'); light(null); } }, 1600);
 }
 function railMove(e) {
   const r = rail.getBoundingClientRect();
@@ -1527,10 +1549,12 @@ function topIndex(y = topEdge()) {
   }
   return lo;
 }
+let calmUntil = 0; // a switch changes the layout and the browser shifts the page: that is not the reader scrolling
 let keptAt = 0; // where that verse stood on the screen
 function topVerse() {
   const k = topIndex();
   if (k < 0) return null;
+  calmUntil = performance.now() + 400;
   keptAt = spans[k].getBoundingClientRect().top;
   return spans[k];
 }

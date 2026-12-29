@@ -88,10 +88,13 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - **The U along the bottom** (owner, 2026-12-28; there is no top bar any more): `#bar` is the floor, with an arm up each
   side. Left arm `#marks`: the highlight colours, from the bottom corner up, only while a verse is picked. Floor: book and
   chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the four
-  gems (Strong's, green, blue, orange), the menu in the corner. Jumps land at `topEdge()` (under the phone's status bar).
+  gems (Strong's, green, blue, orange), the menu in the corner. Jumps land on the reading line (below).
 - The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). `.bar.away` must move it past its tallest arm: raise that when a gem is added. It stays while verses are picked.
-- Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still (owner, 2026-12-29).
+- Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still, in every book that
+  scrolls (owner, 2026-12-29). A verse counts from the **reading line**, 16% down the screen (`lineTop`, `posVerse`; the owner drew it):
+  the bubble flips there both ways, jumps land there, and that verse's number glows faint purple (`.lit`) while the bubble shows.
+  Near a book's end the line runs down so the last verses count too.
 - Swipe the text (owner, 2026-12-28): left goes to the next chapter, right to the previous one (`turnChapter`), on into the
   next or previous book at the ends. Swipes from the screen's edge stay the phone's own Back gesture.
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",

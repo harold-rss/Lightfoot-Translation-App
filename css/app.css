@@ -542,3 +542,9 @@ body.strongs .sw .nm { text-decoration: none; }
 /* Chapter:verse beside the scroll thumb while scrolling (owner, 2026-12-29); bigger while the thumb is dragged. */
 .bubble { pointer-events: none; font-variant-numeric: tabular-nums; }
 .rail:not(.drag) .bubble { right: 20px; padding: 4px 9px; font: 700 .86rem var(--body); }
+/* The number of the verse beside the scroll thumb, lit faintly while scrolling (owner, 2026-12-29). */
+.vn, .cn, .psalm { transition: color .35s, text-shadow .35s, background-color .35s; }
+.vn.lit, .cn.lit { border-radius: 4px; background-color: rgba(var(--glow), .2); box-shadow: 0 0 0 .22em rgba(var(--glow), .2); }
+body.nums .vn.lit { color: var(--lilac-ink); }
+.psalm.lit { text-shadow: 0 0 12px rgba(var(--glow), .8); }
+html.dark .v[data-mark]:not(.picked) .vn.lit { color: #4A3789; opacity: 1; }
