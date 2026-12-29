@@ -23,8 +23,8 @@
   --underlight: 0 2px 0 rgba(var(--glow), .85), 0 9px 16px -7px rgba(var(--glow), .75);
   /* Verse highlights (owner, 2026-12-14) */
   /* sky, gold, mint, coral, peach, lime; no purple (owner, 2026-12-16) */
-  --names-blue: #2F6FD0; --words-orange: #D9731A; /* the Names and Words buttons (owner, 2026-12-17) */
-  --mark-1: #D2E8FF; --mark-2: #FFF0B8; --mark-3: #D3F2E4; --mark-4: #FFD6D2; --mark-5: #FFDDBF; --mark-6: #E6F5B8;
+  --names-blue: #2F6FD0; --words-orange: #D9731A; --modern-green: #1F9A5F; /* the Names and Words buttons (owner, 2026-12-17) */
+  --mark-1: #D2E8FF; --mark-2: #FFF0B8; --mark-3: #D3F2E4; --mark-4: #FFCFE2; --mark-5: #FFDDBF; --mark-6: #E6F5B8;
 }
 html.dark {
   --bg: #2A2A2D; --card: #333336; --paper: #3B3B3F; --ink: #FAF2E1; --soft: #CDC3AF;
@@ -34,8 +34,10 @@ html.dark {
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
   --glow: 160, 132, 255;
-  --names-blue: #5B9BF0; --words-orange: #F0974A;
-  --mark-1: #2F6399; --mark-2: #776213; --mark-3: #1D6F53; --mark-4: #A1453F; --mark-5: #945414; --mark-6: #556E1F; /* brighter (owner, 2026-12-25) */
+  --names-blue: #5B9BF0; --words-orange: #F0974A; --modern-green: #4CC98A;
+  /* Light, clear colours with dark words on them (owner, 2026-12-29: "lighter highlight colors in dark mode, pink more
+     pinky"). Beige words on a darker colour could not go lighter and stay readable. */
+  --mark-1: #9CCBF2; --mark-2: #F0D679; --mark-3: #92DBBE; --mark-4: #FF9EC4; --mark-5: #FFBD86; --mark-6: #C8DF7E;
   color-scheme: dark;
 }
 /* Light is "only light": that keyword forbids a phone in dark mode from painting its own dark over it
@@ -202,7 +204,7 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 
 /* ---- fast scroll rail ---- */
 .rail { position: fixed; right: 0; z-index: 9; width: 26px; pointer-events: none;
-  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 112px + env(safe-area-inset-bottom, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 156px + env(safe-area-inset-bottom, 0px));
   touch-action: none; opacity: 0; transition: opacity .25s; }
 .rail.on, .rail.drag { opacity: 1; transition: opacity .1s; pointer-events: auto; }
 .rail::before { content: ""; position: absolute; top: 0; bottom: 0; right: 6px; width: 3px; border-radius: 2px; background: var(--line); }
@@ -373,7 +375,11 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .v[data-mark="6"] { background: var(--mark-6); }
 .v[data-mark] { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .v.picked { background: var(--lilac-soft); }
-.v[data-mark] .vn { color: var(--ink); opacity: .75; }
+.v[data-mark] .vn { color: inherit; opacity: .75; }
+html.dark .v[data-mark]:not(.picked):not(.flash) { color: #26242B; }
+html.dark .v[data-mark]:not(.picked):not(.flash) :is(.fn, .cn, .ref) { color: #4A3789; }
+html.dark .v[data-mark]:not(.picked):not(.flash) .nm { text-decoration-color: #1F4FA8; }
+html.dark .v[data-mark]:not(.picked):not(.flash) .nm.nw { text-decoration-color: #A64A06; }
 /* The highlight colours: the left arm of the U, up from the bottom corner, while a verse is picked (owner, 2026-12-28). */
 .marks button { width: 34px; height: 34px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }
 .marks [data-mark="1"] { background: var(--mark-1); } .marks [data-mark="2"] { background: var(--mark-2); } .marks [data-mark="3"] { background: var(--mark-3); } .marks [data-mark="4"] { background: var(--mark-4); } .marks [data-mark="5"] { background: var(--mark-5); } .marks [data-mark="6"] { background: var(--mark-6); }
@@ -383,12 +389,16 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 
 /* Names mode (owner, 2026-12-17, app first): each name carries its Hebrew form (.nh) and
    its English meaning (.ng, italic); the menu's Names row picks Names or Meanings. */
-.nm .ng, .na .ng { display: none; }
+.nm .ng, .na .ng, .nm3 { display: none; }
 .nm { text-decoration-color: var(--names-blue); }
 .nm.nw { text-decoration-color: var(--words-orange); }
 body.names-meaning .nm:not(.nw) .nh, body.words-meaning .nm.nw .nh,
 body.names-meaning .na:not(.nw) .nh, body.words-meaning .na.nw .nh { display: none; }
 body.names-meaning .nm:not(.nw) .ng, body.words-meaning .nm.nw .ng { display: inline; font-style: italic; }
+/* Green: God, the LORD (owner, 2026-12-29). */
+body.names-modern :is(.nm, .na):not(.nw) .nh { display: none; }
+body.names-modern .nm3 { display: inline; }
+body.names-modern .nm:not(.nw) { text-decoration-color: var(--modern-green); }
 body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: inline; } /* a/an before a name */
 .name-gloss { font: 600 1.05rem var(--display); color: var(--lilac-ink); margin-top: 4px; }
 .name-gloss:empty, .name-modern:empty { display: none; }
@@ -401,6 +411,8 @@ body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: in
    the kept Hebrew words. Each is an SVG (GEM in js/app.js): an octagon with uneven bevel facets in three tones of one
    colour (light, mid, dark), a table facet, an angular white glare and a sparkle. Off and on are the same bright gem;
    on is a touch brighter, glows in its colour, and its glare and sparkle move. The menu has a row for each. */
+#modern-btn, .gem-modern { --c: 31, 154, 95; --l: #8FEBB9; --m: #2DB673; --d: #127346; }
+#modern-btn[aria-pressed="true"] { --l: #BDF7D6; --m: #48D791; --d: #1B955C; }
 #names-btn, .gem-names { --c: 47, 111, 208; --l: #8CC4FF; --m: #3D8BEA; --d: #1F4FA8; }
 #words-btn, .gem-words { --c: 217, 115, 26; --l: #FFC27A; --m: #F28A1E; --d: #B8560C; }
 #names-btn[aria-pressed="true"] { --l: #B8DCFF; --m: #5CA8FF; --d: #2C68CF; }

@@ -82,12 +82,12 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - Chapter:verse is its own button beside the book button (`#bar-pos`, owner 2026-12-16): it opens this book's chapters,
   so you stay in the book and only change chapter or verse.
 - Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses can be coloured, then Share (the phone's share sheet;
-  copies on a PC). Six colours, no purple: sky, gold, mint, coral, peach, lime or none (`--mark-1..6`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
+  copies on a PC). Six colours, no purple: sky, gold, mint, pink, peach, lime or none (`--mark-1..6`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
   The colours stand upright on the left (`#marks`) as soon as a verse is picked; one tap marks it (owner, 2026-12-28; the
   bar beside highlighted verses, 2026-12-27, was a misreading and is gone). Dark colours made brighter 2026-12-27.
 - **The U along the bottom** (owner, 2026-12-28; there is no top bar any more): `#bar` is the floor, with an arm up each
   side. Left arm `#marks`: the highlight colours, from the bottom corner up, only while a verse is picked. Floor: book and
-  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the two
+  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the three
   gems, the menu in the corner. Jumps land at `topEdge()` (under the phone's status bar).
 - The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). It stays while verses are picked.
@@ -113,6 +113,11 @@ bright gem (no dull off look); on is a touch brighter, glows, and its glare and 
 `#words-toggle`). Design changes go live at once, no preview first (owner, 2026-12-27: "Always changes live"; replaces the preview rule of 2026-12-18). Meanings show in italics, still tappable. A tap shows the
 name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the mode (`nameText`). Data without tags
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
+- Green crystal (owner, 2026-12-29: "green crystal to toggle normal names of God. Ie God, LORD"): `#modern-btn` / `#modern-toggle`,
+  body `names-modern`, saved as `meanings.modern`. It shows `modern` from names.json (span `.nm3`) with the article and capital its
+  place needs (`modernNames` in js/app.js: "Adonai Yahweh" = "the Lord GOD", "O Yahweh" = "O LORD"). Green and blue change the same
+  names, so turning one on turns the other off; both off shows the names themselves.
+- Dark highlights (owner, 2026-12-29: "lighter ... pink more pinky"): light, clear colours with dark words on them; mark 4 is pink in both themes.
 - The Words button (owner, 2026-12-25: "button on should be the og language closest, button of just the english"): off is
   plain English for every `word: true` entry (spirit, teaching, emissary), on is its `translit` (ruach, torah, apostolos;
   "kavod / doxa" by testament). `forms` in js/app.js picks both. The blue Names button is unchanged (off name, on meaning).

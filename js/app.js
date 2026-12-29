@@ -60,6 +60,56 @@ function forms(n) {
   const kept = n.render.toLowerCase() === (n.translit || '').toLowerCase();
   return [kept ? n.gloss || n.render : n.render, og];
 }
+// The third form of a name of God, for the green crystal (owner, 2026-12-29): what most English Bibles print
+// ("the LORD", "God"), read from "modern" in names.json. The article and the capital come from the place in the
+// sentence, so the whole text is needed: "Adonai Yahweh" is "the Lord GOD", never "Lord the LORD"; called on
+// ("O Yahweh", "Yahweh, hear me") it is "LORD" without "the". Returns one word per {n:KEY}, in order.
+const LORDS = new Set(['YHWH', 'Yah', 'Adonai']);
+const TITLES = new Set(['Shaddai', 'Elyon', 'Roi', 'Olam']); // "God Almighty" after a name, "the Almighty" alone
+const NAMED = new Set(['Yireh', 'Nissi', 'Shalom', 'Tsidqenu', 'Shammah']);
+function modernNames(t) {
+  const tags = [...t.matchAll(TAG)];
+  let prevEnd = -1;
+  let prevKey = '';
+  return tags.map((m, i) => {
+    const k = m[1];
+    const n = names.table[k];
+    const end = m.index + m[0].length;
+    const joined = prevEnd >= 0 && t.slice(prevEnd, m.index) === ' ' ? prevKey : ''; // the name right before it
+    const nextJoined = tags[i + 1] && t.slice(end, tags[i + 1].index) === ' ' ? tags[i + 1][1] : '';
+    prevEnd = end;
+    prevKey = k;
+    if (!n?.god) return '';
+    let w = n.modern || n.render;
+    if (k === 'Ehyeh') return w;
+    if (LORDS.has(k)) {
+      w = k === 'Adonai' ? 'Lord' : 'LORD';
+      if (k !== 'Adonai' && (joined === 'Adonai' || joined === 'Yah')) return 'GOD';
+      if (k === 'YHWH' && nextJoined === 'Adonai') return 'GOD'; // Yahweh Adonai: "GOD the Lord"
+      if (k === 'Adonai' && joined === 'YHWH') return 'the Lord';
+      if (NAMED.has(nextJoined)) return 'The LORD'; // a place or altar name: "The LORD Will Provide"
+    } else if (TITLES.has(k)) {
+      if (k === 'Olam' && joined === 'El') return 'God'; // El Olam: "the Eternal God"
+      w = w.replace(/^the /, '');
+      if (joined || k === 'Roi') return w;
+    } else if (k === 'El' && nextJoined === 'Olam') w = 'Eternal';
+    else if (k === 'El' && nextJoined === 'Elohim') w = 'Mighty One,'; // El Elohim Yahweh: "the Mighty One, God, the LORD"
+    else return k === 'Elohim' && joined === 'El' ? `${w},` : w; // God, gods, Is Peace
+    const before = t.slice(0, m.index).replace(/<[^>]*>/g, '').replace(/\[\^\w+\]/g, '');
+    if (/\b(the|my|your|our|his|her|their|an?|O|Oh)\s+$/i.test(before)) return w;
+    if (/\b(Ah|Alas|Please),\s*$/i.test(before)) return w; // "Ah, Lord GOD!"
+    const start = !before.trim() || /[.?!:;“‘"]\s*$/.test(before) || /&quot;\s*$/.test(before);
+    const tail = LORDS.has(nextJoined) ? tags[i + 1].index + tags[i + 1][0].length : end;
+    const after = t.slice(tail);
+    // Called on: it opens the sentence, or stands between commas, and the sentence goes on to "You".
+    const said = after.split(/[.?!”]/)[0];
+    const called = (start || /,\s*$/.test(before)) && !/\bI,\s*$/.test(before) && /^( \{n:\w+\})?( of [^,]*)?[,!?.]/.test(after)
+      && !/^, (the|who|He|he|and|a|an) /.test(after)
+      && (/^, (how|why|what|will|would|if)\b/.test(after) || /\b(You|Your|please|do not|let|hear|listen|save|remember)\b/.test(said) || (/,\s*$/.test(before) && /\b(You|Your)\b/.test(before.split(/[.?!“]/).pop())));
+    if (called) return w;
+    return `${start ? 'The' : 'the'} ${w}`;
+  });
+}
 const ART = /\b([Aa])n?(\s+)\{n:(\w+)\}/g;
 function article(word, cap) {
   const w = word.toLowerCase();
@@ -67,25 +117,33 @@ function article(word, cap) {
   return (cap ? 'A' : 'a') + (an ? 'n' : '');
 }
 function nameTags(h) {
+  const modern = modernNames(h);
+  let at = 0;
+  h = h.replace(/(\{n:Ehyeh\}) asher (?=\{n:Ehyeh\})/g, '$1 <span class="na"><span class="nh">asher</span><span class="ng">asher</span><span class="nm3">WHO</span></span> ');
   h = h.replace(ART, (all, a, sp, k) => {
     const n = names.table[k];
     if (!n || (!n.god && !n.word)) return all;
     const cap = a === 'A';
-    return `<span class="na${n.word ? ' nw' : ''}"><span class="nh">${article(forms(n)[0], cap)}</span><span class="ng">${article(forms(n)[1], cap)}</span></span>${sp}{n:${k}}`;
+    return `<span class="na${n.word ? ' nw' : ''}"><span class="nh">${article(forms(n)[0], cap)}</span><span class="ng">${article(forms(n)[1], cap)}</span>${n.word ? '' : `<span class="nm3">${article(n.modern || n.render, cap)}</span>`}</span>${sp}{n:${k}}`;
   });
   return h.replace(TAG, (all, k) => {
     const n = names.table[k];
+    const mod = modern[at++];
     if (!n) return k;
     if (!n.god && !n.word) return esc(n.render);
-    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(forms(n)[0])}</span><span class="ng">${esc(forms(n)[1])}</span></span>`;
+    return `<span class="nm${n.word ? ' nw' : ''}" data-k="${k}"><span class="nh">${esc(forms(n)[0])}</span><span class="ng">${esc(forms(n)[1])}</span>${n.word ? '' : `<span class="nm3">${esc(mod)}</span>`}</span>`;
   });
 }
 // The words as they show now (for copying).
 function nameText(t) {
   const on = (n) => document.body.classList.contains(n.word ? 'words-meaning' : 'names-meaning');
-  const shown = (n) => forms(n)[on(n) ? 1 : 0];
+  const green = document.body.classList.contains('names-modern');
+  const modern = green ? modernNames(t) : [];
+  let at = 0;
+  if (green) t = t.replace(/(\{n:Ehyeh\}) asher (?=\{n:Ehyeh\})/g, '$1 WHO ');
+  const shown = (n) => (green && n.god ? n.modern || n.render : forms(n)[on(n) ? 1 : 0]);
   t = t.replace(ART, (all, a, sp, k) => { const n = names.table[k]; return n ? article(shown(n), a === 'A') + sp + `{n:${k}}` : all; });
-  return t.replace(TAG, (all, k) => { const n = names.table[k]; return !n ? k : shown(n); });
+  return t.replace(TAG, (all, k) => { const n = names.table[k]; const mod = modern[at++]; return !n ? k : green && n.god ? mod : shown(n); });
 }
 // Two switches (owner, 2026-12-17): the blue Names button shows the names' meanings,
 // the orange Words button the Hebrew and Greek words themselves (off: plain English; see forms). Saved as {names, words}.
@@ -109,16 +167,22 @@ const GEM = (() => {
     + `<g class="on"><polygon points="12,2.6 20,2.2 21.5,3.8 12.5,4.6" fill="#fff"/><polygon points="25,8 27.5,10.5 26.5,11.5 24,9" fill="#fff"/>${star(9, 21.5)}</g></svg>`;
 })();
 document.querySelectorAll('.mean-btn, .gem').forEach((el) => { el.innerHTML = GEM; });
+// Green (owner, 2026-12-29: "normal names of God, ie God, LORD") changes the same names as blue, so only one of the
+// two is on at a time; both off shows the names themselves.
 async function setMeanings(m) {
+  if (m.modern) m.names = false;
+  document.body.classList.toggle('names-modern', Boolean(m.modern));
+  $('#modern-btn').setAttribute('aria-pressed', String(Boolean(m.modern)));
+  $('#modern-toggle').setAttribute('aria-checked', String(Boolean(m.modern)));
   document.body.classList.toggle('names-meaning', Boolean(m.names));
   document.body.classList.toggle('words-meaning', Boolean(m.words));
   $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names)));
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
   $('#names-toggle').setAttribute('aria-checked', String(Boolean(m.names)));
   $('#words-toggle').setAttribute('aria-checked', String(Boolean(m.words)));
-  await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words) });
+  await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words), modern: Boolean(m.modern) });
 }
-const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning') });
+const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning'), modern: document.body.classList.contains('names-modern') });
 
 function parseNames(md) {
   const map = new Map();
@@ -1048,11 +1112,12 @@ $('#menu-names').addEventListener('click', openNames);
 
 // ---------- menu: names, numbers, size ----------
 // The round gems in the bar and their switches in the menu do the same (owner, 2026-12-18).
-for (const kind of ['names', 'words']) {
+for (const kind of ['modern', 'names', 'words']) {
   const flip = () => {
     const y = topVerse();
     const m = meanings();
     m[kind] = !m[kind];
+    if (kind === 'names' && m.names) m.modern = false;
     setMeanings(m).then(() => keepVerse(y));
   };
   $(`#${kind}-btn`).addEventListener('click', flip);

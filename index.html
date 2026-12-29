@@ -19,7 +19,7 @@
   <!-- The U along the bottom: highlight colours up the left, book and place (or copy and share) along the floor,
        gems and menu up the right -->
   <header id="bar" class="bar hidden">
-    <div id="marks" class="marks hidden" role="toolbar" aria-label="Highlight colour"><button data-mark="1" aria-label="Sky"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="4" aria-label="Coral"></button><button data-mark="5" aria-label="Peach"></button><button data-mark="6" aria-label="Lime"></button><button data-mark="0" aria-label="No highlight"></button></div>
+    <div id="marks" class="marks hidden" role="toolbar" aria-label="Highlight colour"><button data-mark="1" aria-label="Sky"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="4" aria-label="Pink"></button><button data-mark="5" aria-label="Peach"></button><button data-mark="6" aria-label="Lime"></button><button data-mark="0" aria-label="No highlight"></button></div>
     <div class="bar-nav">
       <button id="book-btn" class="book-btn" aria-label="Go to a book">
         <span id="bar-title">Lightfoot</span>
@@ -34,6 +34,7 @@
       <button data-copy="clear" class="x" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="bar-side">
+      <button id="modern-btn" class="mean-btn" aria-pressed="false" aria-label="Show God and the LORD, as in most English Bibles" title="God, the LORD"></button>
       <button id="names-btn" class="mean-btn" aria-pressed="false" aria-label="Show the meanings of the names of God" title="Meanings of God’s names"></button>
       <button id="words-btn" class="mean-btn" aria-pressed="false" aria-label="Show the original Hebrew and Greek words" title="Hebrew and Greek words"></button>
       <button id="menu-btn" class="icon-btn" aria-label="Menu">
@@ -85,6 +86,10 @@
     <div class="row">
       <span>Chapter and verse numbers</span>
       <button id="nums-toggle" class="switch" role="switch" aria-checked="false"><i></i></button>
+    </div>
+    <div class="row">
+      <span class="gem-row"><i class="gem gem-modern"></i>Green: God, the LORD</span>
+      <button id="modern-toggle" class="switch" role="switch" aria-checked="false" aria-label="God and the LORD, as in most English Bibles"><i></i></button>
     </div>
     <div class="row">
       <span class="gem-row"><i class="gem gem-names"></i>Blue: God’s names explained</span>
