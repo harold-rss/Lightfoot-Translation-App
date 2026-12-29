@@ -539,3 +539,6 @@ body.strongs .sw .nm { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .pivot, .pivot .mean-btn { transition: none; } }
 #menu-sheet { max-height: 92vh; } /* the whole menu in view, no scrolling, on a common phone */
 .seg { flex: none; } .seg button { white-space: nowrap; }
+/* Chapter:verse beside the scroll thumb while scrolling (owner, 2026-12-29); bigger while the thumb is dragged. */
+.bubble { pointer-events: none; font-variant-numeric: tabular-nums; }
+.rail:not(.drag) .bubble { right: 20px; padding: 4px 9px; font: 700 .86rem var(--body); }

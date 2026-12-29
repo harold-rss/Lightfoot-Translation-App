@@ -91,6 +91,7 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   gems (Strong's, green, blue, orange), the menu in the corner. Jumps land at `topEdge()` (under the phone's status bar).
 - The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). `.bar.away` must move it past its tallest arm: raise that when a gem is added. It stays while verses are picked.
+- Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still (owner, 2026-12-29).
 - Swipe the text (owner, 2026-12-28): left goes to the next chapter, right to the previous one (`turnChapter`), on into the
   next or previous book at the ends. Swipes from the screen's edge stay the phone's own Back gesture.
 - Verse references in notes (book list at the bottom and the footnote sheet) are links: "2 Kings 8:26", "Psalm 18:47",

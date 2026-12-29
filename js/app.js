@@ -683,7 +683,7 @@ let posQueued = false;
 function updatePos() {
   if (!current || $('#reader').classList.contains('hidden')) return;
   const v = current.verses[Number(posVerse()?.dataset.i ?? 0)];
-  if (v) $('#bar-pos').textContent = `${v.c}:${v.v}`;
+  if (v) $('#bar-pos').textContent = bubble.textContent = `${v.c}:${v.v}`; // the bubble beside the scroll thumb too
 }
 // Like topVerse, but if a new verse starts on the first line, that verse counts.
 function posVerse() {
@@ -1149,12 +1149,15 @@ function placeThumb() {
   const span = rail.clientHeight - thumb.offsetHeight;
   const top = maxScroll() ? (window.scrollY / maxScroll()) * span : 0;
   thumb.style.top = `${top}px`;
+  bubble.style.top = `${top + thumb.offsetHeight / 2}px`;
   return top + thumb.offsetHeight / 2;
 }
 function railWake() {
   if ($('#reader').classList.contains('hidden')) return;
   if (maxScroll() < window.innerHeight * 4) { rail.classList.remove('on'); return; } // short books need no rail
+  // The chapter:verse floats beside the thumb on any scroll, and fades with it (owner, 2026-12-29).
   rail.classList.add('on');
+  bubble.classList.remove('hidden');
   placeThumb();
   clearTimeout(railTimer);
   railTimer = setTimeout(() => { if (!dragging) rail.classList.remove('on'); }, 1600);
@@ -1164,10 +1167,8 @@ function railMove(e) {
   const span = r.height - thumb.offsetHeight;
   const f = Math.max(0, Math.min(1, (e.clientY - r.top - thumb.offsetHeight / 2) / span));
   window.scrollTo(0, f * maxScroll());
-  const el = posVerse();
-  const v = el ? current.verses[Number(el.dataset.i)] : null;
-  bubble.textContent = v ? chapterWord(v.c) : '';
-  bubble.style.top = `${placeThumb()}px`;
+  updatePos();
+  placeThumb();
 }
 rail.addEventListener('pointerdown', (e) => {
   if (!current) return;
@@ -1183,7 +1184,6 @@ const railEnd = () => {
   if (!dragging) return;
   dragging = false;
   rail.classList.remove('drag');
-  bubble.classList.add('hidden');
   railWake();
 };
 rail.addEventListener('pointerup', railEnd);
