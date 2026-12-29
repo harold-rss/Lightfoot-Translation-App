@@ -128,6 +128,12 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Light blue crystal (owner, 2026-12-29: "bring verses on or off into ui as a crystal, light blue opaque"): `#nums-btn`, on top of the arm, pale and
   milky so it is not taken for the names' clear blue; the same switch as the menu's `#nums-toggle` (`flipNums`). Gems are 29px with 5px between, so
   four take the height three did and cover no more text; each takes taps over the arm's whole width.
+- Crystal colour (owner, 2026-12-29): the interface takes the colour of the crystals that are on: `html[data-mood]`, set by
+  `setMood` in js/app.js (call it after any crystal changes). Two mix: green+orange gold, blue+orange plum, green+violet teal,
+  blue+violet indigo, orange+violet ruby; all three pearl with a rainbow edge; none the usual lilac. Menu row "Crystal colour":
+  Buttons (buttons and lights) or Whole page (backdrop and sheets too: `html[data-room]`, `localStorage.moodRoom`). The text, its
+  paper card, the picked verse (`--pick`) and the Strong's lines (`--strong-line`) never change colour. `css/moods.css` is made
+  by `node tools/build_moods.mjs`, which also checks contrast (4.5): change the colours there. The verse-number crystal is not in the mix.
 - Dark highlights (owner, 2026-12-29: "lighter ... pink more pinky"): light, clear colours with dark words on them; mark 4 is pink in both themes.
 - Cross references (owner, 2026-12-29: "verse references between verses", "clickable with a split screen"): menu switch, body `xrefs`,
   a small ↔ after each verse (`.xr`); a picked verse has the same button in the copy bar. The split (`#split`, `openSplit`) shows the
@@ -153,11 +159,12 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 ```
 index.html            reader, names page, setup, sheets
 css/app.css           the one theme
+css/moods.css         crystal colours (made by tools/build_moods.mjs)
 js/app.js             reading, books, menu, names page, setup
 js/sync.js            read-only sync with GitHub (contents list + blobs, by sha)
 js/db.js              IndexedDB wrapper (files, meta)
 data/xrefs/           verse to verse references (numbers only)
-tools/                build_xrefs.py
+tools/                build_xrefs.py, build_moods.mjs
 sw.js                 offline cache of app files and fonts
 ```
 

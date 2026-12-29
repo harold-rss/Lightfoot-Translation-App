@@ -1,0 +1,55 @@
+/* Made by tools/build_moods.mjs: change that file, not this one.
+   The interface takes the colour of the crystals that are on (html[data-mood], set in js/app.js); two mix into a new one.
+   Buttons and lights always; the page behind the text too with html[data-room] (the menu's Crystal colour row). */
+html:not(.dark)[data-mood="green"] { --accent: #066639; --lilac: #4EAB74; --lilac-ink: #006336; --lilac-soft: #CFEED8; --glow: 16, 174, 101; }
+html:not(.dark)[data-mood="green"][data-room] { --bg: #DDF3E4; --card: #F0FAF3; --clay-rim: #CAEDD5; --line: #C7DECE; --clay-tint: 4, 93, 51; }
+html.dark[data-mood="green"] { --accent: #057743; --lilac: #58B57D; --lilac-ink: #93DAAC; --lilac-soft: #274833; --glow: 18, 203, 118; }
+html.dark[data-mood="green"][data-room] { --bg: #152B1D; --card: #24352A; --clay-rim: #172C1E; --line: #34483B; --clay-tint: 0, 0, 0; }
+html:not(.dark)[data-mood="blue"] { --accent: #03569C; --lilac: #5A99DE; --lilac-ink: #045397; --lilac-soft: #D4E7FD; --glow: 33, 148, 254; }
+html:not(.dark)[data-mood="blue"][data-room] { --bg: #E0EFFF; --card: #F2F7FE; --clay-rim: #D0E5FE; --line: #C8D9ED; --clay-tint: 21, 78, 135; }
+html.dark[data-mood="blue"] { --accent: #1064B1; --lilac: #63A2E8; --lilac-ink: #9FCBFE; --lilac-soft: #2A415C; --glow: 103, 175, 254; }
+html.dark[data-mood="blue"][data-room] { --bg: #172637; --card: #25313F; --clay-rim: #192838; --line: #364454; --clay-tint: 0, 0, 0; }
+html:not(.dark)[data-mood="orange"] { --accent: #843F05; --lilac: #D07E49; --lilac-ink: #813C00; --lilac-soft: #FEDDCA; --glow: 223, 110, 7; }
+html:not(.dark)[data-mood="orange"][data-room] { --bg: #FFE8DA; --card: #FFF4EE; --clay-rim: #FFDBC6; --line: #EAD2C4; --clay-tint: 120, 57, 3; }
+html.dark[data-mood="orange"] { --accent: #994A06; --lilac: #DA8753; --lilac-ink: #FAB68D; --lilac-soft: #563724; --glow: 254, 133, 40; }
+html.dark[data-mood="orange"][data-room] { --bg: #342013; --card: #3D2C22; --clay-rim: #352115; --line: #513E32; --clay-tint: 0, 0, 0; }
+html:not(.dark)[data-mood="violet"] { --accent: #623E95; --lilac: #A183D5; --lilac-ink: #5F3C91; --lilac-soft: #E9DFFE; --glow: 167, 110, 248; }
+html:not(.dark)[data-mood="violet"][data-room] { --bg: #EFE9FD; --card: #F8F5FD; --clay-rim: #E7DDFD; --line: #DAD3EB; --clay-tint: 87, 60, 127; }
+html.dark[data-mood="violet"] { --accent: #714CA7; --lilac: #AA8CDF; --lilac-ink: #D1B9FE; --lilac-soft: #443958; --glow: 186, 146, 254; }
+html.dark[data-mood="violet"][data-room] { --bg: #282135; --card: #322D3D; --clay-rim: #292236; --line: #453F52; --clay-tint: 0, 0, 0; }
+/* gold */
+html:not(.dark)[data-mood="green-orange"] { --accent: #6A5207; --lilac: #B4902B; --lilac-ink: #674F02; --lilac-soft: #F1E4C4; --glow: 180, 140, 14; }
+html:not(.dark)[data-mood="green-orange"][data-room] { --bg: #F5ECD6; --card: #FBF6EC; --clay-rim: #F1E2BF; --line: #E0D7BF; --clay-tint: 97, 73, 0; }
+html.dark[data-mood="green-orange"] { --accent: #7B5F01; --lilac: #BE9937; --lilac-ink: #E2C47C; --lilac-soft: #4C3E1C; --glow: 210, 164, 18; }
+html.dark[data-mood="green-orange"][data-room] { --bg: #2D240E; --card: #37301F; --clay-rim: #2E2510; --line: #4A422E; --clay-tint: 0, 0, 0; }
+/* plum */
+html:not(.dark)[data-mood="blue-orange"] { --accent: #83306F; --lilac: #C576AF; --lilac-ink: #802D6C; --lilac-soft: #F9DAEF; --glow: 219, 87, 188; }
+html:not(.dark)[data-mood="blue-orange"][data-room] { --bg: #FCE5F4; --card: #FEF3FA; --clay-rim: #FAD7EE; --line: #E7D0DF; --clay-tint: 114, 50, 98; }
+html.dark[data-mood="blue-orange"] { --accent: #943D7F; --lilac: #CF7FB9; --lilac-ink: #F1AFDD; --lilac-soft: #52344A; --glow: 241, 120, 210; }
+html.dark[data-mood="blue-orange"][data-room] { --bg: #311E2C; --card: #3B2B36; --clay-rim: #321F2D; --line: #4E3C49; --clay-tint: 0, 0, 0; }
+/* teal */
+html:not(.dark)[data-mood="green-violet"] { --accent: #0D6164; --lilac: #00AAAE; --lilac-ink: #065F61; --lilac-soft: #C4EEEF; --glow: 2, 167, 171; }
+html:not(.dark)[data-mood="green-violet"][data-room] { --bg: #D6F4F4; --card: #EDFAFA; --clay-rim: #BEEEEF; --line: #BFDFDF; --clay-tint: 5, 88, 91; }
+html.dark[data-mood="green-violet"] { --accent: #0D7174; --lilac: #09B4B9; --lilac-ink: #73DBDE; --lilac-soft: #14484A; --glow: 17, 194, 199; }
+html.dark[data-mood="green-violet"][data-room] { --bg: #092B2C; --card: #1D3536; --clay-rim: #0C2C2D; --line: #2D4849; --clay-tint: 0, 0, 0; }
+/* indigo */
+html:not(.dark)[data-mood="blue-violet"] { --accent: #434A9F; --lilac: #818EE0; --lilac-ink: #40479C; --lilac-soft: #DEE3FD; --glow: 119, 131, 254; }
+html:not(.dark)[data-mood="blue-violet"][data-room] { --bg: #E8ECFD; --card: #F5F6FE; --clay-rim: #DBE1FF; --line: #D1D6EE; --clay-tint: 62, 69, 136; }
+html.dark[data-mood="blue-violet"] { --accent: #4F58B2; --lilac: #8A97EA; --lilac-ink: #B8C3FF; --lilac-soft: #383D5C; --glow: 148, 163, 253; }
+html.dark[data-mood="blue-violet"][data-room] { --bg: #202438; --card: #2C2F40; --clay-rim: #212539; --line: #3D4154; --clay-tint: 0, 0, 0; }
+/* ruby */
+html:not(.dark)[data-mood="orange-violet"] { --accent: #922B3A; --lilac: #D5747B; --lilac-ink: #8E2838; --lilac-soft: #FEDADB; --glow: 243, 78, 103; }
+html:not(.dark)[data-mood="orange-violet"][data-room] { --bg: #FFE6E7; --card: #FDF4F4; --clay-rim: #FDD9DA; --line: #EDCFD0; --clay-tint: 126, 47, 56; }
+html.dark[data-mood="orange-violet"] { --accent: #A43847; --lilac: #E07D84; --lilac-ink: #FEAFB3; --lilac-soft: #593436; --glow: 255, 124, 136; }
+html.dark[data-mood="orange-violet"][data-room] { --bg: #361D1F; --card: #3E2A2B; --clay-rim: #361F20; --line: #533B3C; --clay-tint: 0, 0, 0; }
+/* all three */
+html:not(.dark)[data-mood="pearl"] { --accent: #58554E; --lilac: #98958D; --lilac-ink: #55524B; --lilac-soft: #E5E4E2; --glow: 148, 146, 139; }
+html:not(.dark)[data-mood="pearl"][data-room] { --bg: #EDEDEA; --card: #F7F7F5; --clay-rim: #E4E3E0; --line: #D8D7D5; --clay-tint: 77, 77, 77; }
+html.dark[data-mood="pearl"] { --accent: #66635C; --lilac: #A19E96; --lilac-ink: #CAC7BF; --lilac-soft: #40403D; --glow: 173, 171, 164; }
+html.dark[data-mood="pearl"][data-room] { --bg: #262524; --card: #31302F; --clay-rim: #272625; --line: #434241; --clay-tint: 0, 0, 0; }
+/* Pearl: all the colours together are white light, so quiet buttons with a rainbow edge. */
+html[data-mood="pearl"] { --prism: linear-gradient(90deg, #1FAA6E, #2F7DDC, #8C5CF0, #E04682, #F08C28); }
+html[data-mood="pearl"] :is(.book-btn, .pos-btn) { position: relative; }
+html[data-mood="pearl"] :is(.book-btn, .pos-btn)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; border-radius: 2px; background: var(--prism); }
+html[data-mood="pearl"] .book-head::after { background: var(--prism); }
+html[data-mood="pearl"] .reader .text { background: var(--prism) top / 100% 5px no-repeat, var(--paper); }
