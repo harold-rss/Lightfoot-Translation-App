@@ -194,12 +194,13 @@ async function setMeanings(m) {
   document.querySelectorAll('#words-seg button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === (m.senses ? 2 : m.words ? 1 : 0))));
   document.body.classList.toggle('names-modern', Boolean(m.modern));
   $('#modern-btn').setAttribute('aria-pressed', String(Boolean(m.modern)));
-  $('#modern-toggle').setAttribute('aria-checked', String(Boolean(m.modern)));
+  // The two crystals share one beam (owner, 2026-12-29: "on a pivot since they're connected"): it tips to the one that is on.
+  $('#pivot').dataset.tip = m.modern ? 'modern' : m.names ? 'names' : '';
+  document.querySelectorAll('#names-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === $('#pivot').dataset.tip)));
   document.body.classList.toggle('names-meaning', Boolean(m.names));
   document.body.classList.toggle('words-meaning', Boolean(m.words));
   $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names)));
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
-  $('#names-toggle').setAttribute('aria-checked', String(Boolean(m.names)));
   await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words), modern: Boolean(m.modern), senses: Boolean(m.senses) });
 }
 const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning'), modern: document.body.classList.contains('names-modern'), senses: document.body.classList.contains('words-senses') });
@@ -613,7 +614,9 @@ async function openBook(name, place = null, anim = false) {
   nameLang(name);
   await loadStrong(name, current);
   $('#af-btn').classList.toggle('hidden', !af.books.has(name));
-  $('#af-btn').setAttribute('aria-pressed', String(af.on));
+  // The button names the language it goes to (owner, 2026-12-29: "AF should be EN when in Afrikaans").
+  $('#af-btn').textContent = inAf(name) ? 'EN' : 'AF';
+  $('#af-btn').setAttribute('aria-label', inAf(name) ? 'Read in English' : 'Read in Afrikaans');
   reader.innerHTML = bookHTML(current);
   spans = [...document.querySelectorAll('#reader .v')];
   await paintMarks();
@@ -1432,8 +1435,13 @@ for (const kind of ['modern', 'names', 'words']) {
     setMeanings(m).then(() => keepVerse(y));
   };
   $(`#${kind}-btn`).addEventListener('click', flip);
-  $(`#${kind}-toggle`)?.addEventListener('click', flip);
 }
+$('#names-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const y = topVerse();
+  setMeanings({ ...meanings(), modern: b.dataset.m === 'modern', names: b.dataset.m === 'names' }).then(() => keepVerse(y));
+});
 $('#words-seg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;

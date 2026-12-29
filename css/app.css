@@ -59,7 +59,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
   position: fixed; inset: auto 0 0 0; z-index: 10; max-width: 680px; margin: 0 auto;
   height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--u); filter: drop-shadow(0 -3px 8px rgba(var(--clay-tint), .22)); transition: transform .15s; }
-.bar.away { transform: translateY(calc(100% + 120px)); }
+.bar.away { transform: translateY(calc(100% + 230px)); } /* past the top of the tallest arm: four gems and the menu */
 .bar-nav { height: var(--bar-h); display: flex; align-items: center; justify-content: center; padding: 0 var(--arm) 0 10px; }
 .bar.picking .bar-nav { display: none; }
 .bar-side, .marks { position: absolute; bottom: env(safe-area-inset-bottom, 0px); width: var(--arm);
@@ -521,5 +521,21 @@ body.strongs .sw .nm { text-decoration: none; }
 .sw-uses span { padding: 5px 10px; border-radius: var(--cut); background: var(--lilac-soft); color: var(--lilac-ink); font: 500 .98rem var(--display); }
 .sw-uses i { font: 700 .72rem var(--body); opacity: .75; }
 /* Afrikaans: AF beside chapter:verse, only in books that have it. */
-.af-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .draft { font: 700 .72rem var(--body); letter-spacing: .06em; color: var(--lilac-ink); margin: 8px 0 0; }
+
+/* Green and blue on one pivot (owner, 2026-12-29): two crystals on a beam that turns on a stud. The one that is on swings
+   out toward the text and grows; the other swings back. Level: both off. */
+.pivot { position: relative; display: flex; flex-direction: column; gap: 10px; transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); }
+.pivot .beam { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 12px; margin-left: -6px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--lilac-soft), var(--lilac)); box-shadow: 0 2px 4px rgba(var(--clay-tint), .35), inset 0 2px 0 var(--clay-hi); }
+.pivot .stud { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--lilac) 45%, var(--accent)); box-shadow: 0 1px 3px rgba(var(--shade), .45); }
+.pivot .mean-btn { position: relative; transition: transform .28s cubic-bezier(.3, 1.7, .5, 1), filter .15s; }
+.pivot[data-tip="modern"] { transform: rotate(-17deg); }
+.pivot[data-tip="names"] { transform: rotate(17deg); }
+.pivot[data-tip="modern"] #names-btn, .pivot[data-tip="names"] #modern-btn { transform: scale(.8); }
+.pivot[data-tip="modern"] #modern-btn, .pivot[data-tip="names"] #names-btn { transform: scale(1.08); }
+.gem-row.pair .gem-modern { margin-right: 3px; }
+@media (prefers-reduced-motion: reduce) { .pivot, .pivot .mean-btn { transition: none; } }
+#menu-sheet { max-height: 92vh; } /* the whole menu in view, no scrolling, on a common phone */
+.seg { flex: none; } .seg button { white-space: nowrap; }
