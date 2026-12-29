@@ -2,7 +2,7 @@
 // translation is printed. Numbers can be shown with a switch.
 
 import { db } from './db.js';
-import { sync } from './sync.js';
+import { sync, syncExtra } from './sync.js';
 import { RELEASE } from './version.js';
 import { swipeToClose } from './swipe.js';
 
@@ -23,10 +23,10 @@ const st = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TAG = /\{n:(\w+)\}/g;
 const fmt = (t) => {
-  let h = esc(t);
+  let h = esc(t); // may hold Strong's marks (see strongMarks); they become spans at the end
   if (t.includes('{n:')) h = nameTags(h);
   else if (names.re) h = h.replace(names.re, (w) => (ONLY_IN[w] && !ONLY_IN[w].includes(st.file) ? w : `<span class="nm" data-k="${w}">${w}</span>`));
-  return h.replace(/\[\^(\w+)\]/g, '<sup class="fn" data-n="$1">$1</sup>');
+  return strongSpans(h.replace(/\[\^(\w+)\]/g, '<sup class="fn" data-n="$1">$1</sup>'));
 };
 // Notes are marked 1a, 1b ... 1z, 2a ... 9z: 234 per book (owner, 2026-12-17).
 const noteLabel = (i) => `${Math.floor(i / 26) + 1}${String.fromCharCode(97 + (i % 26))}`;
@@ -38,7 +38,7 @@ const noteIndex = (label) => (/^\d+$/.test(label) ? Number(label) - 1 : (Number(
 const NOT_NAMES = new Set(['messenger', 'Torah', 'Azazel', 'ruach', 'elohim', 'el', 'elim']);
 // Elah is God only in the Aramaic chapters; elsewhere it is a man or a valley.
 const ONLY_IN = { Elah: ['15-ezra', '27-daniel'] };
-const names = { map: new Map(), re: null, table: {} };
+const names = { map: new Map(), re: null, table: {}, base: {}, af: {}, lang: 'en' }; // af lies over base while Afrikaans is read
 
 // App first (owner, 2026-12-17): the text marks each name as {n:KEY}; names.json
 // (from the translation's data/names.json) gives its name, Hebrew, meaning and
@@ -64,10 +64,24 @@ function forms(n) {
 // ("the LORD", "God"), read from "modern" in names.json. The article and the capital come from the place in the
 // sentence, so the whole text is needed: "Adonai Yahweh" is "the Lord GOD", never "Lord the LORD"; called on
 // ("O Yahweh", "Yahweh, hear me") it is "LORD" without "the". Returns one word per {n:KEY}, in order.
+// Afrikaans: "die HERE", "o HERE", "Die HERE" at the start of a sentence.
+function modernAf(t) {
+  return [...t.matchAll(TAG)].map((m) => {
+    const n = names.table[m[1]];
+    if (!n?.god) return '';
+    let w = n.modern || n.render;
+    const before = t.slice(0, m.index);
+    if (['Shaddai', 'Elyon'].includes(m[1]) && !/\{n:\w+\} $/.test(before) && !/^die /.test(w)) w = `die ${w}`; // "die Almagtige"
+    if (/\b(die|o|my|ons|jou|jul|julle|u|sy|haar|hul|hulle)\s+$/i.test(before)) return w.replace(/^die /, '');
+    return !before.trim() || /[.?!:;“‘"]\s*$/.test(before) ? w[0].toUpperCase() + w.slice(1) : w;
+  });
+}
 const LORDS = new Set(['YHWH', 'Yah', 'Adonai']);
 const TITLES = new Set(['Shaddai', 'Elyon', 'Roi', 'Olam']); // "God Almighty" after a name, "the Almighty" alone
 const NAMED = new Set(['Yireh', 'Nissi', 'Shalom', 'Tsidqenu', 'Shammah']);
 function modernNames(t) {
+  t = t.replace(MARKS, '');
+  if (names.lang === 'af') return modernAf(t);
   const tags = [...t.matchAll(TAG)];
   let prevEnd = -1;
   let prevKey = '';
@@ -110,7 +124,7 @@ function modernNames(t) {
     return `${start ? 'The' : 'the'} ${w}`;
   });
 }
-const ART = /\b([Aa])n?(\s+)\{n:(\w+)\}/g;
+const ART = /\b([Aa])n?([\s\ue000-\uf8ff]+)\{n:(\w+)\}/g;
 function article(word, cap) {
   const w = word.toLowerCase();
   const an = /^(hour|honou?r|heir)/.test(w) || (/^[aeiou]/.test(w) && !/^(one|uni|use|usu|eu)/.test(w));
@@ -119,7 +133,7 @@ function article(word, cap) {
 function nameTags(h) {
   const modern = modernNames(h);
   let at = 0;
-  h = h.replace(/(\{n:Ehyeh\}) asher (?=\{n:Ehyeh\})/g, '$1 <span class="na"><span class="nh">asher</span><span class="ng">asher</span><span class="nm3">WHO</span></span> ');
+  h = h.replace(/(\{n:Ehyeh\}[\ue000-\uf8ff]*) ([\ue000-\uf8ff]*)asher([\ue000-\uf8ff]*) (?=[\ue000-\uf8ff]*\{n:Ehyeh\})/g, '$1 $2<span class="na"><span class="nh">asher</span><span class="ng">asher</span><span class="nm3">WHO</span></span>$3 ');
   h = h.replace(ART, (all, a, sp, k) => {
     const n = names.table[k];
     if (!n || (!n.god && !n.word)) return all;
@@ -219,7 +233,148 @@ function parseNames(md) {
 async function loadNames() {
   const md = await file('names.md');
   if (md) parseNames(md); else { names.map = new Map(); names.re = null; }
-  try { names.table = JSON.parse((await file('names.json')) || '{}'); } catch { names.table = {}; }
+  try { names.base = JSON.parse((await file('names.json')) || '{}'); } catch { names.base = {}; }
+  names.table = names.base;
+  names.lang = 'en';
+  await loadAf();
+}
+// ---------- Afrikaans (owner, 2026-12-29) ----------
+// The books listed in af/index.json also exist in Afrikaans (Claude's drafts, marked as such). The AF button shows
+// only in those books; the choice is kept, so the next one opens in Afrikaans too.
+const af = { on: false, books: new Set() };
+const extra = async (name) => { const f = await db.get('extra', name); return f ? JSON.parse(f.text) : null; };
+async function loadAf() {
+  try {
+    af.books = new Set(((await extra('af/index.json'))?.books || []).map((b) => b.file));
+    const over = (await extra('af/names.json')) || {};
+    names.af = Object.fromEntries(Object.entries(names.base).map(([k, n]) => [k, { ...n, ...over[k] }]));
+  } catch { af.books = new Set(); }
+}
+const inAf = (f) => af.on && af.books.has(f);
+async function bookText(f) {
+  const t = inAf(f) ? (await db.get('extra', `af/${f}.json`))?.text : null;
+  return t || file(`${f}.json`);
+}
+function nameLang(f) {
+  names.lang = inAf(f) ? 'af' : 'en';
+  names.table = names.lang === 'af' ? names.af : names.base;
+}
+async function flipAf() {
+  const v = current.verses[Number(posVerse()?.dataset.i ?? 0)];
+  const top = window.scrollY <= 40;
+  af.on = !af.on;
+  await db.meta.set('af', af.on);
+  const d = JSON.parse(await bookText(st.file));
+  const i = d.verses.findIndex((x) => x.c === v.c && x.v === v.v);
+  clearPicks();
+  await openBook(st.file, top || i < 0 ? 0 : i);
+}
+
+// ---------- Strong's: the violet crystal (owner, 2026-12-29) ----------
+// strongs/NN-book.json ties places in a verse to a Hebrew or Greek word: [start, end, "H7225", parsing, level]
+// (level 2 = matched by script); strongs/lexicon.json explains each number. With the crystal on every tied word is
+// underlined and tappable. The places become marks in the private-use letters U+E000 up, so the names' own
+// formatting still sees whole sentences; strongSpans turns them into spans.
+const strong = { on: false, file: null, data: null, lex: null };
+const MARKS = /[\ue000-\uf8ff]/g;
+function strongMarks(t, base, key) {
+  const list = strong.on && names.lang === 'en' && strong.file === st.file && strong.data?.v[key];
+  if (!list) return t;
+  let out = '';
+  let at = 0;
+  list.forEach(([a, b], k) => {
+    const from = Math.max(a - base, at);
+    const to = Math.min(b - base, t.length);
+    if (from >= to) return;
+    out += `${t.slice(at, from)}${String.fromCharCode(0xe001 + k)}${t.slice(from, to)}\ue000`;
+    at = to;
+  });
+  return out + t.slice(at);
+}
+const strongSpans = (h) => h.replace(MARKS, (c) => (c === '\ue000' ? '</span>' : `<span class="sw" data-s="${c.charCodeAt(0) - 0xe001}">`));
+// Read a book's places. If they do not fit the text on this phone (one was updated without the other), leave them out.
+async function loadStrong(f, d) {
+  strong.file = f;
+  strong.data = null;
+  if (!strong.on) return;
+  const s = await extra(`strongs/${f}.json`);
+  if (!s) return;
+  let bad = 0;
+  let n = 0;
+  for (const v of d.verses) {
+    const t = v.s.map((x) => x.t).join('');
+    for (const [a, b] of s.v[`${v.c}:${v.v}`] || []) {
+      n++;
+      if (b > t.length || /[\p{L}]/u.test(t[a - 1] || '') || /^\s/.test(t[a] || ' ')) bad++;
+    }
+  }
+  if (bad <= n * 0.02) strong.data = s;
+}
+let fetching = null; // the background download of all the Strong's files
+function getStrongs() {
+  fetching ||= (async () => {
+    const mine = `${st.file}.json`;
+    try {
+      await syncExtra(st.cfg, 'strongs', ['lexicon.json', mine], async (name) => {
+        if (name === mine && strong.on && !strong.data) { await redraw(); $('#toast').classList.add('hidden'); }
+      });
+    } catch {
+      if (strong.on && !strong.data) toast('Strong’s needs internet the first time');
+    } finally { fetching = null; }
+  })();
+  return fetching;
+}
+// Draw the open book again where it stands.
+async function redraw() {
+  const v = topVerse();
+  const i = v?.dataset.i;
+  const was = keptAt;
+  await loadStrong(st.file, current);
+  $('#reader').innerHTML = bookHTML(current);
+  spans = [...document.querySelectorAll('#reader .v')];
+  await paintMarks();
+  showPicks();
+  keptAt = was;
+  if (i != null) keepVerse($(`#reader .v[data-i="${i}"]`));
+}
+async function setStrong(on) {
+  strong.on = on;
+  document.body.classList.toggle('strongs', on);
+  $('#strong-btn').setAttribute('aria-pressed', String(on));
+  $('#strong-toggle').setAttribute('aria-checked', String(on));
+  await db.meta.set('strongs', on);
+}
+async function flipStrong() {
+  await setStrong(!strong.on);
+  if (!current) return;
+  await redraw();
+  if (strong.on && !strong.data) {
+    if (names.lang === 'af') toast('Strong’s is in the English text');
+    else if (await db.get('extra', `strongs/${st.file}.json`)) toast('Tap Update in the menu to match Strong’s to the text');
+    else toast('Getting Strong’s...', 8000);
+  }
+  if (strong.on) getStrongs();
+}
+async function openStrong(el) {
+  const v = current.verses[Number(el.closest('.v').dataset.i)];
+  const [, , num, parse, level] = strong.data.v[`${v.c}:${v.v}`][Number(el.dataset.s)];
+  strong.lex ||= await extra('strongs/lexicon.json');
+  const e = strong.lex?.[num];
+  if (!e) { toast(num); return; }
+  const said = el.cloneNode(true);
+  said.querySelectorAll('.fn').forEach((x) => x.remove());
+  const shown = [...el.querySelectorAll('.nh, .ng, .nm3, .ns')].filter((x) => !x.offsetParent && getComputedStyle(x).display === 'none').map((x) => x.className);
+  if (shown.length) said.querySelectorAll('.nh, .ng, .nm3, .ns').forEach((x) => { if (shown.includes(x.className)) x.remove(); });
+  $('#sw-kind').textContent = `${num[0] === 'H' ? 'Hebrew' : 'Greek'} · ${num}`;
+  $('#sw-said').textContent = said.textContent.trim();
+  $('#sw-word').textContent = e.w;
+  $('#sw-word').lang = num[0] === 'H' ? 'he' : 'el';
+  $('#sw-translit').textContent = e.t;
+  $('#sw-gloss').textContent = e.g;
+  $('#sw-parse').textContent = (strong.data.p[parse] || '') + (level === 2 ? ' (matched by script)' : '');
+  const uses = (e.r || []).slice(0, 8);
+  $('#sw-uses').innerHTML = uses.length ? `<b>In this translation</b> ${uses.map(([w, n]) => `<span>${esc(w)} <i>${n}</i></span>`).join('')}` : '';
+  openSheet('#strong-sheet');
 }
 // A tapped name: the name, its Hebrew, its meaning (names page wording where it has one).
 function openName(key) {
@@ -384,18 +539,21 @@ function pulse(el) {
 const POETRY = /^\d+-(psalms|proverbs|lamentations|song)/;
 function bookHTML(d) {
   let h = `<header class="book-head"><div class="eyebrow">${esc(d.name)}</div><h1>${esc(d.english)}</h1>`
-    + (d.page ? `<p class="meaning">${esc(d.page)}</p>` : '') + `</header><div class="text${POETRY.test(d.file) ? ' poetry' : ''}"><p>`;
+    + (d.page ? `<p class="meaning">${esc(d.page)}</p>` : '') + (d.draft ? '<p class="draft">Konsep: nog nie nagesien nie</p>' : '') + `</header><div class="text${POETRY.test(d.file) ? ' poetry' : ''}"><p>`;
   let lastC = null;
   // Psalms are 150 separate poems: each starts on its own with a small label.
   const poems = d.file === '19-psalms';
   // Poetry books read line by line: each verse starts on its own line (owner, 2026-12-07).
   const poetry = POETRY.test(d.file);
   d.verses.forEach((v, i) => {
+    let from = 0; // where this piece starts in the verse, for Strong's places
     v.s.forEach((s, k) => {
+      const text = strongMarks(s.t, from, `${v.c}:${v.v}`);
+      from += s.t.length;
       const newPoem = poems && k === 0 && v.c !== lastC;
       if (newPoem) h += `</p><div class="psalm" id="psalm-${esc(v.c)}">Psalm ${esc(v.c)}</div><p>`;
       if (s.h) { // a psalm's title: its own line, in italics
-        h += `</p><p class="ptitle"><span class="v" data-i="${i}" data-c="${esc(v.c)}">${fmt(s.t)}</span></p><p>`;
+        h += `</p><p class="ptitle"><span class="v" data-i="${i}" data-c="${esc(v.c)}">${fmt(text)}</span></p><p>`;
         lastC = v.c;
         return;
       }
@@ -408,7 +566,7 @@ function bookHTML(d) {
         else num = `<sup class="vn">${esc(v.v)}</sup>`;
         lastC = v.c;
       }
-      h += `<span class="v" data-i="${i}" data-c="${esc(v.c)}">${num}${fmt(s.t)}${k === v.s.length - 1 && xrefs[`${v.c}:${v.v}`] ? `<a class="xr" data-x="${i}" role="button" aria-label="Cross references">↔</a>` : ''}</span> `;
+      h += `<span class="v" data-i="${i}" data-c="${esc(v.c)}">${num}${fmt(text)}${k === v.s.length - 1 && xrefs[`${v.c}:${v.v}`] ? `<a class="xr" data-x="${i}" role="button" aria-label="Cross references">↔</a>` : ''}</span> `;
     });
   });
   h += '</p></div>';
@@ -436,7 +594,7 @@ let spans = [];     // the verse pieces on screen, in order
 const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
 
 async function openBook(name, place = null, anim = false) {
-  const text = await file(`${name}.json`);
+  const text = await bookText(name);
   if (!text) return false;
   if (name !== st.file) { picked.clear(); $('#copybar').classList.add('hidden'); $('#marks').classList.add('hidden'); $('#bar').classList.remove('picking'); }
   const reader = $('#reader');
@@ -452,6 +610,10 @@ async function openBook(name, place = null, anim = false) {
   current = JSON.parse(text);
   xrefs = await loadXrefs(name);
   st.file = name;
+  nameLang(name);
+  await loadStrong(name, current);
+  $('#af-btn').classList.toggle('hidden', !af.books.has(name));
+  $('#af-btn').setAttribute('aria-pressed', String(af.on));
   reader.innerHTML = bookHTML(current);
   spans = [...document.querySelectorAll('#reader .v')];
   await paintMarks();
@@ -542,7 +704,7 @@ function chapterList(d = current) {
 }
 async function bookData(f) {
   if (f === st.file && current) return current;
-  const t = await file(`${f}.json`);
+  const t = await bookText(f);
   return t ? JSON.parse(t) : null;
 }
 // The sheet's header: chips with a chevron, one per level ("Psalms ⌄", "Psalm 23 ⌄").
@@ -816,6 +978,7 @@ async function showRef(k) {
   let h = '';
   let lastC = null;
   st.file = r.f;
+  nameLang(r.f);
   try {
     d.verses.forEach((v) => {
       if (Number(v.c) < Number(r.c) || Number(v.c) > Number(r.c2)) return;
@@ -827,7 +990,7 @@ async function showRef(k) {
         h += `<span class="sv${hit ? ' hit' : ''}">${n === 0 || v.s[n - 1].h ? `<sup class="vn">${esc(v.v)}</sup>` : ''}${fmt(s.t)}</span> `;
       });
     });
-  } finally { st.file = reading; }
+  } finally { st.file = reading; nameLang(reading); }
   h = `<p>${h}</p>`.replace(/<p>\s*<\/p>/g, '').replace(/<sup class="fn"[^>]*>\w+<\/sup>/g, '');
   const box = $('#split-body');
   box.innerHTML = `<div class="text${poetry ? ' poetry' : ''}">${h}</div><p class="credit">Cross references: <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY)</p>`;
@@ -1037,6 +1200,8 @@ $('#reader').addEventListener('click', (e) => {
     openSheet('#note-sheet');
     return;
   }
+  const sw = e.target.closest('.sw');
+  if (sw && !selRange()) { openStrong(sw); return; }
   const nm = e.target.closest('.nm');
   if (nm) { openName(nm.dataset.k); return; }
   const nav = e.target.closest('[data-book]');
@@ -1285,6 +1450,9 @@ $('#nums-toggle').addEventListener('click', () => {
   setNums(!document.body.classList.contains('nums')).then(() => keepVerse(y));
 });
 
+$('#strong-btn').addEventListener('click', flipStrong);
+$('#strong-toggle').addEventListener('click', flipStrong);
+$('#af-btn').addEventListener('click', flipAf);
 async function setXrefs(on) {
   document.body.classList.toggle('xrefs', on);
   $('#xrefs-toggle').setAttribute('aria-checked', String(on));
@@ -1395,11 +1563,14 @@ async function runSync({ quiet = false, say = toast } = {}) {
   st.syncing = true;
   try {
     const res = await sync(st.cfg, (n, total) => { if (total > 1) say(`Downloading ${n} of ${total}`, 60000); });
+    // Afrikaans always (small); Strong's once it has been used, in the same go, so its places fit the text.
+    let more = await syncExtra(st.cfg, 'af').catch(() => 0);
+    if (await db.get('extra', 'strongs/lexicon.json')) { more += await syncExtra(st.cfg, 'strongs'); strong.lex = null; }
     await db.meta.set('syncedAt', Date.now());
     await loadIndex();
     await loadNames();
     const books = res.changed.filter((n) => /^\d\d-/.test(n)).length;
-    if (res.changed.length || res.removed.length) {
+    if (res.changed.length || res.removed.length || more) {
       say(books ? `Updated: ${books} book${books === 1 ? '' : 's'}` : 'Updated');
       if (st.file && st.books.some((b) => b.file === st.file)) {
         const y = topVerse();
@@ -1494,6 +1665,8 @@ async function start() {
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
   setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
+  await setStrong(Boolean(await db.meta.get('strongs')));
+  af.on = Boolean(await db.meta.get('af'));
   await setXrefs(Boolean(await db.meta.get('xrefs')));
   await setMeanings((await db.meta.get('meanings')) || {});
   chrono = Boolean(await db.meta.get('chrono'));
@@ -1508,6 +1681,8 @@ async function start() {
     await openBook(st.books.some((b) => b.file === last) ? last : st.books[0].file);
     history.replaceState(here(), '');
     if (st.cfg.repo === OLD_REPO) openSetup(true); // read on with Cancel; Connect moves to the data repo
+    // A phone new to Afrikaans gets the books in the background.
+    if (!af.books.size) syncExtra(st.cfg, 'af').then(loadAf).then(() => $('#af-btn').classList.toggle('hidden', !af.books.has(st.file))).catch(() => {});
   } else openSetup(false);
 }
 start();

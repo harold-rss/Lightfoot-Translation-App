@@ -204,7 +204,7 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 
 /* ---- fast scroll rail ---- */
 .rail { position: fixed; right: 0; z-index: 9; width: 26px; pointer-events: none;
-  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 156px + env(safe-area-inset-bottom, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 200px + env(safe-area-inset-bottom, 0px));
   touch-action: none; opacity: 0; transition: opacity .25s; }
 .rail.on, .rail.drag { opacity: 1; transition: opacity .1s; pointer-events: auto; }
 .rail::before { content: ""; position: absolute; top: 0; bottom: 0; right: 6px; width: 3px; border-radius: 2px; background: var(--line); }
@@ -503,3 +503,23 @@ body.split .rail { display: none; }
 .ns { display: none; }
 body.words-senses .ns { display: inline; font-size: .86em; color: color-mix(in srgb, var(--words-orange) 55%, currentColor); }
 #words-btn.all { --l: #FFD0B0; --m: #FF7B3D; --d: #C93A12; --c: 240, 90, 40; }
+
+/* ==== Strong's (owner, 2026-12-29): the violet crystal; every tied word gets a faint violet line and opens a sheet. ==== */
+#strong-btn, .gem-strong { --c: 124, 77, 219; --l: #CDB5FF; --m: #8E5CF0; --d: #54299F; }
+#strong-btn[aria-pressed="true"] { --l: #E4D6FF; --m: #A67DFF; --d: #6C3AC4; }
+.sw { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--lilac) 60%, transparent);
+  text-decoration-thickness: 1px; text-underline-offset: .28em; }
+.sw:active { background: var(--lilac-soft); border-radius: 3px; }
+body.strongs .sw .nm { text-decoration: none; }
+.sw-head { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+.sw-word { font: 500 2.1rem/1.3 var(--display); }
+.sw-translit { font: italic 1.15rem var(--display); color: var(--soft); }
+.sw-said { font: 1.05rem/1.5 var(--display); margin: 10px 0 2px; }
+.sw-uses { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+.sw-uses:empty { display: none; }
+.sw-uses b { flex-basis: 100%; font: 700 .7rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+.sw-uses span { padding: 5px 10px; border-radius: var(--cut); background: var(--lilac-soft); color: var(--lilac-ink); font: 500 .98rem var(--display); }
+.sw-uses i { font: 700 .72rem var(--body); opacity: .75; }
+/* Afrikaans: AF beside chapter:verse, only in books that have it. */
+.af-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.draft { font: 700 .72rem var(--body); letter-spacing: .06em; color: var(--lilac-ink); margin: 8px 0 0; }

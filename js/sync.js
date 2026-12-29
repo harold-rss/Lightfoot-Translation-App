@@ -53,3 +53,22 @@ export async function sync(cfg, onProgress = () => {}) {
   for (const k of gone) await db.del('files', k);
   return { changed: todo.map((e) => e.name), removed: gone };
 }
+
+// The extra folders beside the books: "strongs" (12 MB, only once its crystal has been switched on) and "af".
+// Downloads what changed, kept in the "extra" store as "af/08-ruth.json". first = names to fetch before the others.
+export async function syncExtra(cfg, folder, first = [], each = () => {}) {
+  const list = (await api(`/repos/${cfg.repo}/contents/${DIR}/${folder}?ref=${BRANCH}`, cfg)).filter((e) => e.type === 'file');
+  const rank = (e) => (first.includes(e.name) ? 0 : 1);
+  list.sort((a, b) => rank(a) - rank(b));
+  let changed = 0;
+  for (const e of list) {
+    const name = `${folder}/${e.name}`;
+    if ((await db.get('extra', name))?.sha !== e.sha) {
+      const blob = await api(`/repos/${cfg.repo}/git/blobs/${e.sha}`, cfg);
+      await db.put('extra', { name, sha: e.sha, text: decode(blob.content) });
+      changed++;
+    }
+    await each(e.name);
+  }
+  return changed;
+}

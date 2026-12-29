@@ -26,6 +26,7 @@
         <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
       </button>
       <button id="bar-pos" class="pos-btn hidden" aria-label="Go to a chapter or verse in this book"></button>
+      <button id="af-btn" class="pos-btn af-btn hidden" aria-pressed="false" aria-label="Afrikaans">AF</button>
     </div>
     <div id="copybar" class="copybar hidden" role="toolbar" aria-label="Copy">
       <button data-copy="verse">Copy verse</button>
@@ -35,6 +36,7 @@
       <button data-copy="clear" class="x" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="bar-side">
+      <button id="strong-btn" class="mean-btn" aria-pressed="false" aria-label="Strong’s: tap a word for its Hebrew or Greek" title="Strong’s"></button>
       <button id="modern-btn" class="mean-btn" aria-pressed="false" aria-label="Show God and the LORD, as in most English Bibles" title="God, the LORD"></button>
       <button id="names-btn" class="mean-btn" aria-pressed="false" aria-label="Show the meanings of the names of God" title="Meanings of God’s names"></button>
       <button id="words-btn" class="mean-btn" aria-pressed="false" aria-label="Show the original Hebrew and Greek words" title="Hebrew and Greek words"></button>
@@ -105,6 +107,10 @@
       <button id="xrefs-toggle" class="switch" role="switch" aria-checked="false" aria-label="Cross references between verses"><i></i></button>
     </div>
     <div class="row">
+      <span class="gem-row"><i class="gem gem-strong"></i>Violet: Strong’s, tap a word</span>
+      <button id="strong-toggle" class="switch" role="switch" aria-checked="false" aria-label="Strong’s"><i></i></button>
+    </div>
+    <div class="row">
       <span class="gem-row"><i class="gem gem-modern"></i>Green: God, the LORD</span>
       <button id="modern-toggle" class="switch" role="switch" aria-checked="false" aria-label="God and the LORD, as in most English Bibles"><i></i></button>
     </div>
@@ -157,6 +163,17 @@
     <div id="name-modern" class="name-modern"></div>
     <p id="name-text" class="note-text"></p>
     <button id="name-all" class="names-link">All the names</button>
+  </section>
+
+  <section id="strong-sheet" class="sheet hidden" aria-label="Strong’s">
+    <div class="grip"></div>
+    <div id="sw-kind" class="eyebrow"></div>
+    <div class="sw-head"><span id="sw-word" class="sw-word"></span><span id="sw-translit" class="sw-translit"></span></div>
+    <div id="sw-gloss" class="name-gloss"></div>
+    <p class="sw-said">Here: “<span id="sw-said"></span>”</p>
+    <div id="sw-parse" class="name-modern"></div>
+    <div id="sw-uses" class="sw-uses"></div>
+    <p class="credit">Data: <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org</a>, Tyndale House Cambridge (CC BY 4.0), shortened</p>
   </section>
 
   <div id="toast" class="toast hidden"></div>

@@ -1,8 +1,9 @@
 // Tiny promise wrapper around IndexedDB, the browser's on-device database.
-// Stores: files (the synced text files, by name), meta (settings and place).
+// Stores: files (the synced text files, by name), extra (Strong's and Afrikaans files, by folder/name),
+// meta (settings and place).
 
 const DB_NAME = 'lightfoot';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 2: the extra store (2026-12-29)
 let dbPromise;
 
 function open() {
@@ -11,8 +12,9 @@ function open() {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const d = req.result;
-        d.createObjectStore('files', { keyPath: 'name' });
-        d.createObjectStore('meta');
+        for (const [name, opt] of [['files', { keyPath: 'name' }], ['meta', undefined], ['extra', { keyPath: 'name' }]]) {
+          if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, opt);
+        }
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
