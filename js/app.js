@@ -1496,12 +1496,15 @@ $('#words-seg').addEventListener('click', (e) => {
 async function setNums(on) {
   document.body.classList.toggle('nums', on);
   $('#nums-toggle').setAttribute('aria-checked', String(on));
+  $('#nums-btn').setAttribute('aria-pressed', String(on));
   await db.meta.set('nums', on);
 }
-$('#nums-toggle').addEventListener('click', () => {
+function flipNums() {
   const y = topVerse();
   setNums(!document.body.classList.contains('nums')).then(() => keepVerse(y));
-});
+}
+$('#nums-toggle').addEventListener('click', flipNums);
+$('#nums-btn').addEventListener('click', flipNums);
 
 $('#strong-btn').addEventListener('click', flipStrong);
 $('#strong-toggle').addEventListener('click', flipStrong);

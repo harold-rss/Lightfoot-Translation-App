@@ -64,7 +64,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 .bar.picking .bar-nav { display: none; }
 .bar-side, .marks { position: absolute; bottom: env(safe-area-inset-bottom, 0px); width: var(--arm);
   display: flex; flex-direction: column; align-items: center; background: var(--u); }
-.bar-side { right: 0; gap: 10px; padding: 12px 0 9px; border-radius: 22px 0 0 0; }
+.bar-side { right: 0; gap: 5px; padding: 8px 0 9px; border-radius: 22px 0 0 0; }
 .marks { left: 0; gap: 8px; padding: 12px 0 12px; border-radius: 0 22px 0 0; }
 /* the round inner corners where the arms meet the floor */
 .bar-side::before, .marks::before { content: ""; position: absolute; bottom: var(--bar-h); width: 18px; height: 18px; pointer-events: none; }
@@ -416,10 +416,11 @@ body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: in
 #words-btn[aria-pressed="true"] { --l: #FFDCA8; --m: #FFA234; --d: #D86E12; }
 .mean-btn, .gem { flex: none; padding: 0; border: 0; background: none; box-shadow: none; }
 .mean-btn svg, .gem svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bar .mean-btn { width: 34px; height: 34px; transition: transform .1s, filter .15s;
+.bar .mean-btn { position: relative; width: 29px; height: 29px; transition: transform .1s, filter .15s;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28)); }
 .bar .mean-btn[aria-pressed="true"] { filter: drop-shadow(0 0 3px rgba(var(--c), .95)) drop-shadow(0 0 9px rgba(var(--c), .8)); }
 .bar .mean-btn:active { transform: translateY(2px) scale(.96); }
+.bar .mean-btn::after { content: ""; position: absolute; inset: -2.5px -12px; } /* the whole width of the arm takes the tap */
 .gem .on, .mean-btn .on, .mean-btn[aria-pressed="true"] .off { display: none; }
 .mean-btn[aria-pressed="true"] .on { display: inline; }
 .gem { display: inline-block; width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
@@ -500,6 +501,11 @@ body.split .rail { display: none; }
 .ns { display: none; }
 body.words-senses .ns { display: inline; font-size: .86em; color: color-mix(in srgb, var(--words-orange) 55%, currentColor); }
 #words-btn.all { --l: #FFD0B0; --m: #FF7B3D; --d: #C93A12; --c: 240, 90, 40; }
+
+/* ==== Chapter and verse numbers (owner, 2026-12-29: "a crystal, light blue opaque"): a pale, milky stone, its facets
+   close in tone so it reads as solid, not as the clear blue of the names. ==== */
+#nums-btn, .gem-nums { --c: 120, 190, 230; --l: #DDF0F9; --m: #B9DFF1; --d: #8FC1DB; }
+#nums-btn[aria-pressed="true"] { --l: #F6FCFF; --m: #D3EFFC; --d: #9CD3EF; }
 
 /* ==== Strong's (owner, 2026-12-29): the violet crystal; every tied word gets a faint violet line and opens a sheet. ==== */
 #strong-btn, .gem-strong { --c: 124, 77, 219; --l: #CDB5FF; --m: #8E5CF0; --d: #54299F; }
