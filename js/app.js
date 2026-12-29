@@ -210,6 +210,7 @@ async function setMeanings(m) {
   document.body.classList.toggle('words-meaning', Boolean(m.words));
   $('#names-btn').setAttribute('aria-pressed', String(Boolean(m.names || m.modern)));
   $('#words-btn').setAttribute('aria-pressed', String(Boolean(m.words)));
+  setMood();
   await db.meta.set('meanings', { names: Boolean(m.names), words: Boolean(m.words), modern: Boolean(m.modern), senses: Boolean(m.senses) });
 }
 const meanings = () => ({ names: document.body.classList.contains('names-meaning'), words: document.body.classList.contains('words-meaning'), modern: document.body.classList.contains('names-modern'), senses: document.body.classList.contains('words-senses') });
@@ -352,6 +353,7 @@ async function setStrong(on) {
   document.body.classList.toggle('strongs', on);
   $('#strong-btn').setAttribute('aria-pressed', String(on));
   $('#strong-toggle').setAttribute('aria-checked', String(on));
+  setMood();
   await db.meta.set('strongs', on);
 }
 async function flipStrong() {
@@ -1533,10 +1535,25 @@ function setTheme(t) {
   document.documentElement.classList.toggle('dark', on);
   document.querySelectorAll('#theme-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
   try { localStorage.theme = t; } catch (e) { /* private mode */ }
-  $('#theme-color').content = on ? '#2A2A2D' : '#EFEAE1';
   // Light says "only light": a phone in dark mode may then not paint its own dark over it (Chrome's Auto Dark).
   $('#color-scheme').content = on ? 'dark' : 'only light';
+  setMood();
 }
+// The interface takes the colour of the crystals that are on (owner, 2026-12-29); two mix into a new colour, all three
+// are pearl, none is the usual lilac. css/moods.css holds the colours. The menu picks how far it goes: the buttons and
+// lights, or the page behind the text too (data-room). Read from the crystals themselves, so call it after any change.
+function setMood(room) {
+  const root = document.documentElement;
+  if (room !== undefined) { try { localStorage.moodRoom = room ? '1' : ''; } catch (e) { /* private mode */ } root.toggleAttribute('data-room', room); }
+  const on = document.body.classList;
+  const lit = [on.contains('names-modern') ? 'green' : on.contains('names-meaning') ? 'blue' : '', on.contains('words-meaning') && 'orange', on.contains('strongs') && 'violet'].filter(Boolean);
+  if (lit.length) root.dataset.mood = lit.length === 3 ? 'pearl' : lit.join('-'); else delete root.dataset.mood;
+  const inRoom = root.hasAttribute('data-room');
+  document.querySelectorAll('#mood-seg button').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(b.dataset.room) === inRoom)));
+  // the phone's status bar
+  $('#theme-color').content = inRoom && lit.length ? getComputedStyle(root).getPropertyValue('--bg').trim() : root.classList.contains('dark') ? '#2A2A2D' : '#EFEAE1';
+}
+$('#mood-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMood(Boolean(b.dataset.room)); });
 $('#theme-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.theme); });
 darkQuery.addEventListener('change', () => { if (savedTheme() === 'system') setTheme('system'); });
 
@@ -1718,6 +1735,9 @@ async function start() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const cfg = await db.meta.get('cfg');
   st.cfg = cfg ? { ...cfg, apiBase: localStorage.apiBase || undefined } : null;
+  let room = false;
+  try { room = Boolean(localStorage.moodRoom); } catch (e) { /* private mode */ }
+  setMood(room);
   setTheme(savedTheme());
   await setNums(Boolean(await db.meta.get('nums')));
   await setStrong(Boolean(await db.meta.get('strongs')));

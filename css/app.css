@@ -13,6 +13,7 @@
   /* Clay (owner, 2026-12-08): puffy raised surfaces. tint = shadow colour, hi = top light, rim = bottom lip. */
   --clay-tint: 91, 71, 150; --clay-hi: rgba(255, 255, 255, .6); --clay-lo: rgba(47, 44, 51, .16);
   --clay-rim: #E6E0F2; --clay-well: rgba(91, 71, 150, .10); --on-accent: #FFFEFB;
+  --pick: #E6E0F2; --strong-line: #9C8BD0; /* a picked verse and the Strong's lines stay lilac in every crystal colour */
   --clay-card: 0 12px 24px rgba(var(--clay-tint), .14), inset 0 -6px 0 var(--clay-rim), inset 0 3px 0 var(--clay-hi);
   --clay-btn: 0 6px 14px rgba(var(--clay-tint), .26), inset 0 -4px 0 var(--clay-lo), inset 0 3px 0 var(--clay-hi);
   --clay-tile: 0 5px 10px rgba(var(--clay-tint), .16), inset 0 -3px 0 rgba(var(--clay-tint), .14), inset 0 2px 0 var(--clay-hi);
@@ -33,6 +34,7 @@ html.dark {
   --bar-bg: rgba(42, 42, 45, .94); --accent: #6E5BB4; --err: #E39A9A; --shade: 0, 0, 0;
   --clay-tint: 0, 0, 0; --clay-hi: rgba(255, 255, 255, .09); --clay-lo: rgba(0, 0, 0, .35);
   --clay-rim: #2F2E33; --clay-well: rgba(0, 0, 0, .28); --on-accent: #FFFEFB;
+  --pick: #433C58; --strong-line: #9F8FD6;
   --glow: 160, 132, 255;
   --names-blue: #5B9BF0; --words-orange: #F0974A; --modern-green: #4CC98A;
   /* Light, clear colours with dark words on them (owner, 2026-12-29: "lighter highlight colors in dark mode, pink more
@@ -107,7 +109,7 @@ body.nums .cn { display: inline; font: 700 1.05em var(--display); color: var(--l
 body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone); vertical-align: .55em; margin-right: .2em; }
 .fn { font: 700 .62em var(--body); color: var(--lilac-ink); vertical-align: .6em; padding: 0 .15em; cursor: pointer; }
 .v { scroll-margin-top: 4px; border-radius: 3px; transition: background .8s; }
-.v.flash { background: var(--lilac-soft); transition: none; }
+.v.flash { background: var(--pick); transition: none; }
 .book-head h1, .psalm { transform-origin: center; }
 /* Names of God: quietly tappable */
 .nm { cursor: pointer; text-decoration: underline dotted var(--lilac); text-decoration-thickness: 1px; text-underline-offset: .22em; }
@@ -325,7 +327,7 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .copybar .x { padding: 9px 11px; background: none; color: var(--soft); box-shadow: none; }
 .copybar .x svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 /* A tapped verse is picked for copying: lilac behind it (owner, 2026-12-10). */
-.v.picked { background: var(--lilac-soft); box-shadow: 0 0 0 2px var(--lilac-soft); border-radius: 4px; transition: none; }
+.v.picked { background: var(--pick); box-shadow: 0 0 0 2px var(--pick); border-radius: 4px; transition: none; }
 .copybar button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
 
 /* Theme picker: Light / Dark / System, three small clay buttons; the chosen one is purple. */
@@ -374,7 +376,7 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .v[data-mark="5"] { background: var(--mark-5); }
 .v[data-mark="6"] { background: var(--mark-6); }
 .v[data-mark] { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.v.picked { background: var(--lilac-soft); }
+.v.picked { background: var(--pick); }
 .v[data-mark] .vn { color: inherit; opacity: .75; }
 html.dark .v[data-mark]:not(.picked):not(.flash) { color: #26242B; }
 html.dark .v[data-mark]:not(.picked):not(.flash) :is(.fn, .cn, .ref) { color: #4A3789; }
@@ -465,7 +467,7 @@ html.dark .chrono-btn::after { display: none; }
 body.xrefs .xr { display: inline; font: 700 .68em var(--body); color: var(--lilac-ink); opacity: .8; vertical-align: .32em;
   padding: .5em .35em; margin-right: -.2em; cursor: pointer; text-indent: 0; }
 html.dark .v[data-mark]:not(.picked):not(.flash) .xr { color: #4A3789; }
-.v.from { background: var(--lilac-soft); }
+.v.from { background: var(--pick); }
 html.dark .v[data-mark].from:not(.picked):not(.flash) { color: var(--ink); }
 .split-pane { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-width: 680px; margin: 0 auto;
   height: var(--split-h, 50vh); display: flex; flex-direction: column; background: var(--card);
@@ -489,7 +491,7 @@ html.dark .v[data-mark].from:not(.picked):not(.flash) { color: var(--ink); }
 .split-body .psalm { margin: .6em 0 .8em; }
 .split-body .psalm::before { display: none; }
 .split-body .vn { display: inline; font: 600 .58em var(--body); color: var(--stone); vertical-align: .55em; margin-right: .2em; }
-.split-body .sv.hit { background: var(--lilac-soft); border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.split-body .sv.hit { background: var(--pick); border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .credit { font: .74rem var(--body); color: var(--soft); margin: 18px 0 0; }
 .credit a { color: inherit; }
 body.split .reader { padding-bottom: calc(var(--split-h, 50vh) + 40px); }
@@ -504,7 +506,7 @@ body.words-senses .ns { display: inline; font-size: .86em; color: color-mix(in s
 /* ==== Strong's (owner, 2026-12-29): the violet crystal; every tied word gets a faint violet line and opens a sheet. ==== */
 #strong-btn, .gem-strong { --c: 124, 77, 219; --l: #CDB5FF; --m: #8E5CF0; --d: #54299F; }
 #strong-btn[aria-pressed="true"] { --l: #E4D6FF; --m: #A67DFF; --d: #6C3AC4; }
-.sw { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--lilac) 60%, transparent);
+.sw { cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--strong-line) 60%, transparent);
   text-decoration-thickness: 1px; text-underline-offset: .28em; }
 .sw:active { background: var(--lilac-soft); border-radius: 3px; }
 body.strongs .sw .nm { text-decoration: none; }

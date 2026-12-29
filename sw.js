@@ -1,8 +1,8 @@
 // Service worker: keeps a copy of the app's own files (and its fonts) so
 // it opens offline. Bump VERSION whenever app files change.
-const VERSION = 'lightfoot-v51';
+const VERSION = 'lightfoot-v52';
 const FILES = [
-  './', 'index.html', 'css/app.css', 'manifest.webmanifest',
+  './', 'index.html', 'css/app.css', 'css/moods.css', 'manifest.webmanifest',
   'js/app.js', 'js/db.js', 'js/sync.js', 'js/version.js', 'js/swipe.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
