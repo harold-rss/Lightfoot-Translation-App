@@ -92,8 +92,10 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). `.bar.away` must move it past its tallest arm: raise that when a gem is added. It stays while verses are picked.
 - Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still, in every book that
-  scrolls (owner, 2026-12-29). A verse counts from the **reading line**, 16% down the screen (`lineTop`, `posVerse`; the owner drew it):
-  the bubble flips there both ways, jumps land there, and that verse's number glows faint purple (`.lit`) while the bubble shows.
+  scrolls (owner, 2026-12-29). The **reading line** is just under the row
+  about 19% down the screen (`lineTop`, `rowFoot`, `posVerse`; the owner drew it twice). A verse becomes current when its own number crosses that line,
+  scrolling down or up (`crossed`): going up, the verse before waits until its number has come down to the line, so nothing flips or lights at
+  the top of the screen. Jumps land there, and that verse's number glows faint purple (`.lit`) while the bubble shows.
   Near a book's end the line runs down so the last verses count too.
 - Swipe the text (owner, 2026-12-28): left goes to the next chapter, right to the previous one (`turnChapter`), on into the
   next or previous book at the ends. Swipes from the screen's edge stay the phone's own Back gesture.

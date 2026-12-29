@@ -341,7 +341,7 @@ async function redraw() {
   const was = keptAt;
   await loadStrong(st.file, current);
   $('#reader').innerHTML = bookHTML(current);
-  spans = [...document.querySelectorAll('#reader .v')];
+  listSpans();
   await paintMarks();
   showPicks();
   keptAt = was;
@@ -375,7 +375,8 @@ async function openStrong(el) {
   said.querySelectorAll('.fn').forEach((x) => x.remove());
   const shown = [...el.querySelectorAll('.nh, .ng, .nm3, .ns')].filter((x) => !x.offsetParent && getComputedStyle(x).display === 'none').map((x) => x.className);
   if (shown.length) said.querySelectorAll('.nh, .ng, .nm3, .ns').forEach((x) => { if (shown.includes(x.className)) x.remove(); });
-  $('#sw-kind').textContent = `${num[0] === 'H' ? 'Hebrew' : 'Greek'} · ${num}`;
+  // H9000 and up are STEPBible's own numbers for joined-on small words ("and"), not Strong's: not shown.
+  $('#sw-kind').textContent = (num[0] === 'H' ? 'Hebrew' : 'Greek') + (/^H9\d{3}/.test(num) ? '' : ` · ${num}`);
   $('#sw-said').textContent = said.textContent.trim();
   $('#sw-word').textContent = e.w;
   $('#sw-word').lang = num[0] === 'H' ? 'he' : 'el';
@@ -600,6 +601,11 @@ function bookHTML(d) {
 let current = null; // parsed book JSON
 let xrefs = {};     // its verse references: {"1:1": "43.1.1-3 58.11.3"} (see the split screen below)
 let spans = [];     // the verse pieces on screen, in order
+let starts = [];    // the first piece of each verse
+function listSpans() {
+  spans = [...document.querySelectorAll('#reader .v')];
+  starts = spans.filter((s, k) => s.dataset.i !== spans[k - 1]?.dataset.i);
+}
 
 const chapterWord = (c, f = st.file) => (f === '19-psalms' ? `Psalm ${c}` : `Chapter ${c}`);
 
@@ -627,7 +633,8 @@ async function openBook(name, place = null, anim = false) {
   $('#af-btn').textContent = inAf(name) ? 'EN' : 'AF';
   $('#af-btn').setAttribute('aria-label', inAf(name) ? 'Read in English' : 'Read in Afrikaans');
   reader.innerHTML = bookHTML(current);
-  spans = [...document.querySelectorAll('#reader .v')];
+  listSpans();
+  crossed = landed = null;
   await paintMarks();
   $('#bar-title').textContent = current.english;
   show('#reader');
@@ -696,17 +703,17 @@ function updatePos() {
 let lit = null;
 function light(el) {
   const piece = el && rail.classList.contains('on') ? $(`#reader .v[data-i="${el.dataset.i}"]:not(.ptitle .v)`) : null;
-  const n = piece && (piece.querySelector('.cn, .vn') || piece.closest('p').previousElementSibling?.closest('.psalm'));
+  const n = piece && (piece.querySelector('.cn, .vn') || el.closest('p').previousElementSibling?.closest('.psalm'));
   if (n === lit) return;
   lit?.classList.remove('lit');
   n?.classList.add('lit');
   lit = n;
 }
-// The reading line: 16% down the screen, where the owner drew it (2026-12-29). A verse counts once the middle of its
-// first line reaches it, whichever way you scroll, and jumps land on it. At the end of a book the last verses cannot
-// come up that far, so over the last stretch the line itself runs down to meet them.
-const lineTop = () => topEdge() - 8 + window.innerHeight * 0.16;
-const halfLine = () => parseFloat(getComputedStyle($('#reader .text')).fontSize) * 0.65;
+// The reading line: just under the row of text about a fifth down the screen, where the owner drew it (2026-12-29, twice).
+// A verse becomes current when its own number crosses that line, whichever way you scroll, and jumps land on it. At the
+// end of a book the last verses cannot come up that far, so over the last stretch the line runs down to meet them.
+const lineTop = () => topEdge() - 8 + window.innerHeight * 0.188;
+const rowFoot = () => parseFloat(getComputedStyle($('#reader .text')).fontSize) * 1.1; // from a row's top to the foot of its letters
 function readingLine() {
   const line = lineTop();
   const end = maxScroll() - window.scrollY;
@@ -715,17 +722,23 @@ function readingLine() {
   return zone > 0 && end < zone ? line + below * (1 - end / zone) : line;
 }
 let landed = null; // where a jump put a verse: it counts as current until you scroll, also at a book's end
+let crossed = null; // {k, at}: k = the last verse above the line, at = the verse whose number crossed it last
 function posVerse() {
   if (!spans.length || $('#reader').classList.contains('hidden')) return null;
-  if (landed && Math.abs(window.scrollY - landed.y) < 2 && spans.includes(landed.el)) return landed.el;
-  const y = readingLine() - halfLine();
-  let lo = 0;
-  let hi = spans.length - 1;
-  while (lo < hi) { // the last piece that starts above the line
+  const y = readingLine() - rowFoot();
+  let lo = -1;
+  let hi = starts.length - 1;
+  while (lo < hi) { // the last verse that starts above the line
     const mid = (lo + hi + 1) >> 1;
-    if (spans[mid].getBoundingClientRect().top <= y) lo = mid; else hi = mid - 1;
+    if (starts[mid].getBoundingClientRect().top <= y) lo = mid; else hi = mid - 1;
   }
-  return spans[lo];
+  // Going down, the number that went up over the line. Going up, the one that came down over it: the verse before
+  // it waits until its own number is down there too, not still at the top of the screen.
+  if (!crossed || crossed.at >= starts.length) crossed = { k: lo, at: Math.max(lo, 0) };
+  else if (lo !== crossed.k) crossed = { k: lo, at: lo > crossed.k ? lo : lo + 1 };
+  if (landed && (Math.abs(window.scrollY - landed.y) >= 2 || !starts.includes(landed.el))) landed = null; // scrolled on
+  if (landed) crossed.at = starts.indexOf(landed.el);
+  return starts[crossed.at];
 }
 
 // ---------- go to: one button for book, chapter and verse ----------
@@ -857,7 +870,7 @@ function goVerses(c) {
 async function scrollToVerse(i, anim = false) {
   const el = $(`#reader .v[data-i="${i}"]`);
   if (!el) return null;
-  const y = window.scrollY + el.getBoundingClientRect().top - (lineTop() - halfLine()) + 2;
+  const y = window.scrollY + el.getBoundingClientRect().top - (lineTop() - rowFoot()) + 2;
   $('#bar').classList.remove('away');
   if (anim) await animScroll(y); else window.scrollTo(0, y);
   lastY = window.scrollY;               // so the bar stays put after the jump
