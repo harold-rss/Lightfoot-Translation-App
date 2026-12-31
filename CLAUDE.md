@@ -121,7 +121,7 @@ name, Hebrew, gloss and "Modern Bibles: the LORD" (`modern`). Copy follows the m
 falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Green crystal (owner, 2026-12-29: "green crystal to toggle normal names of God. Ie God, LORD"): `#names-btn` / `#names-seg`,
   body `names-modern`, saved as `meanings.modern`. It shows `modern` from names.json (span `.nm3`) with the article and capital its
-  place needs (`modernNames` in js/app.js: "Adonai Yahweh" = "the Lord GOD", "O Yahweh" = "O LORD"). Green and blue change the same
+  place needs (`modernNames` in js/app.js: "Adonai Yahweh" = "the Lord GOD", "O Yahweh" = "O LORD"); in Afrikaans `modernAf`: "die Here HERE", called on "Here HERE, hoe ..." (2026-12-31). Green and blue change the same
   names, so turning one on turns the other off; both off shows the names themselves. They are one crystal (owner, 2026-12-29:
   "on a pivot since they're connected"; a seesaw of two crystals "looks weird"): `#names-btn.turn`, `data-face`. Each tap turns it: half
   green and half blue (names as they stand), green, blue. The menu has one row for the pair, `#names-seg`: Yahweh / LORD / He Is (the Words row: Spirit / Ruach / + more).

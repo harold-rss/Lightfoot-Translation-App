@@ -64,21 +64,48 @@ function forms(n) {
 // ("the LORD", "God"), read from "modern" in names.json. The article and the capital come from the place in the
 // sentence, so the whole text is needed: "Adonai Yahweh" is "the Lord GOD", never "Lord the LORD"; called on
 // ("O Yahweh", "Yahweh, hear me") it is "LORD" without "the". Returns one word per {n:KEY}, in order.
-// Afrikaans: "die HERE", "o HERE", "Die HERE" at the start of a sentence.
-function modernAf(t) {
-  return [...t.matchAll(TAG)].map((m) => {
-    const n = names.table[m[1]];
-    if (!n?.god) return '';
-    let w = n.modern || n.render;
-    const before = t.slice(0, m.index);
-    if (['Shaddai', 'Elyon'].includes(m[1]) && !/\{n:\w+\} $/.test(before) && !/^die /.test(w)) w = `die ${w}`; // "die Almagtige"
-    if (/\b(die|o|my|ons|jou|jul|julle|u|sy|haar|hul|hulle)\s+$/i.test(before)) return w.replace(/^die /, '');
-    return !before.trim() || /[.?!:;“‘"]\s*$/.test(before) ? w[0].toUpperCase() + w.slice(1) : w;
-  });
-}
 const LORDS = new Set(['YHWH', 'Yah', 'Adonai']);
 const TITLES = new Set(['Shaddai', 'Elyon', 'Roi', 'Olam']); // "God Almighty" after a name, "the Almighty" alone
 const NAMED = new Set(['Yireh', 'Nissi', 'Shalom', 'Tsidqenu', 'Shammah']);
+// Afrikaans: "die HERE", "o HERE", "Die HERE" at the start of a sentence. "Adonai Yahweh" is "die Here HERE", with one
+// "die" (2026-12-31; it said "die Here die HERE"), and called on ("Here HERE, hoe ...") there is no "die" at all.
+function modernAf(t) {
+  const tags = [...t.matchAll(TAG)];
+  let prevEnd = -1;
+  let prevKey = '';
+  return tags.map((m, i) => {
+    const k = m[1];
+    const n = names.table[k];
+    const end = m.index + m[0].length;
+    const joined = prevEnd >= 0 && t.slice(prevEnd, m.index) === ' ' ? prevKey : ''; // the name right before it
+    const nextJoined = tags[i + 1] && t.slice(end, tags[i + 1].index) === ' ' ? tags[i + 1][1] : '';
+    prevEnd = end;
+    prevKey = k;
+    if (!n?.god) return '';
+    let w = n.modern || n.render;
+    const before = t.slice(0, m.index).replace(/<[^>]*>/g, '').replace(/\[\^\w+\]/g, '');
+    const start = !before.trim() || /[.?!:;“‘"]\s*$/.test(before) || /&quot;\s*$/.test(before);
+    if (LORDS.has(k)) {
+      if (k !== 'Adonai' && (joined === 'Adonai' || joined === 'Yah' || /\bHere $/.test(before))) return 'HERE'; // "die Here HERE"
+      if (k === 'Adonai' && joined === 'YHWH') return 'die Here';
+      if (NAMED.has(nextJoined)) return 'Die HERE'; // a place or altar name: "Die HERE is Vrede"
+      if (nextJoined === 'Adonai') w += ','; // Yahweh Adonai: "die HERE, die Here"
+    } else if (k === 'El' && nextJoined === 'Elohim') w = 'die Magtige,'; // El Elohim Yahweh: "die Magtige, God, die HERE"
+    else if (k === 'Elohim' && joined === 'El') w += ',';
+    if (['Shaddai', 'Elyon'].includes(k) && !joined && !/^die /.test(w)) w = `die ${w}`; // "die Almagtige"
+    if (/\b(die|o|my|ons|jou|jul|julle|u|sy|haar|hul|hulle)\s+$/i.test(before) || /\b(Ag|Asseblief),\s*$/i.test(before)) return w.replace(/^die /, '');
+    if (LORDS.has(k) && calledAf(before, start, t.slice(LORDS.has(nextJoined) ? tags[i + 1].index + tags[i + 1][0].length : end))) return w.replace(/^die /, '');
+    return start ? w[0].toUpperCase() + w.slice(1) : w;
+  });
+}
+// Called on: the name opens the sentence or stands between commas, and the sentence speaks to "Jy".
+function calledAf(before, start, after) {
+  const said = after.split(/[.?!”]/)[0];
+  return (start || /,\s*$/.test(before)) && !/\bEk,\s*$/.test(before) && /^( \{n:\w+\})?( van [^,]*)?[,!?.]/.test(after)
+    && !/^, (die|wat|Hy|hy|en|’n) /.test(after)
+    && (/^, (hoe|hoekom|waarom|wat|as)\b/.test(after) || /\b(Jy|Jou|Joune|asseblief|moenie|laat|hoor|luister|red|onthou|dink|gee)\b/.test(said)
+      || (/,\s*$/.test(before) && /\b(Jy|Jou)\b/.test(before.split(/[.?!“]/).pop())));
+}
 function modernNames(t) {
   t = t.replace(MARKS, '');
   if (names.lang === 'af') return modernAf(t);
