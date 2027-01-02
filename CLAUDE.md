@@ -98,7 +98,8 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   longest chapter:verse so it never changes while scrolling. A new button in the bar means checking all 66 books at 360px.
 - The bar hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
   finger turned (`turnY`), not per scroll event (owner, 2026-12-28). It stays while verses are picked.
-- Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still, in every book that
+- Scroll mark (`#rail`): one piece (owner, 2027-01-02: "just one with the verses on"), the chapter:verse label at the screen's edge, which is
+  also the handle to drag; no track, no thumb, no browser scrollbar. Any scroll shows it; it fades 1.6 s after the finger holds still, in every book that
   scrolls (owner, 2026-12-29). The **reading line** is just under the row
   about 19% down the screen (`lineTop`, `rowFoot`, `posVerse`; the owner drew it twice). A verse becomes current when its own number crosses that line,
   scrolling down or up (`crossed`): going up, the verse before waits until its number has come down to the line, so nothing flips or lights at
