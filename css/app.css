@@ -21,7 +21,6 @@
   --clay-in: inset 0 3px 7px var(--clay-well), inset 0 -2px 0 var(--clay-hi);
   /* Electric edge (owner, 2026-12-14): a light strip glowing under buttons, angular corners. */
   --glow: 124, 92, 255; --cut: 7px; --cut-big: 14px;
-  --underlight: 0 2px 0 rgba(var(--glow), .85), 0 9px 16px -7px rgba(var(--glow), .75);
   /* Verse highlights (owner, 2026-12-14) */
   /* sky, gold, mint, coral, peach, lime; no purple (owner, 2026-12-16) */
   --names-blue: #2F6FD0; --words-orange: #D9731A; --modern-green: #1F9A5F; /* the Names and Words buttons (owner, 2026-12-17) */
@@ -72,7 +71,7 @@ h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 /* Chapter:verse is its own button beside the book (owner, 2026-12-16): it opens this book's chapters. */
 .pos-btn { flex: none; padding: 9px 12px; border-radius: 14px; background: var(--lilac-soft);
   color: var(--lilac-ink); font: 700 .95rem var(--body); font-variant-numeric: tabular-nums;
-  box-shadow: var(--clay-tile), var(--underlight); }
+  box-shadow: var(--clay-tile); }
 .pos-btn:active { box-shadow: var(--clay-press), 0 1px 0 rgba(var(--glow), .9), 0 0 12px rgba(var(--glow), .55); }
 .book-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--lilac-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; }
@@ -268,7 +267,7 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .icon-btn svg { stroke: var(--lilac-ink); }
 .book-btn:active, .icon-btn:active, .nav button:active, .grid button:active, .sizer button:active,
 .names-link:active, .primary:active, .jump-form .go:active, .crumbs .chip:active {
-  transform: translateY(2px); box-shadow: var(--clay-press); }
+  transform: translateY(2px); }
 
 /* reading text on one raised paper card */
 .reader { padding-left: 14px; padding-right: 14px; }
@@ -322,7 +321,7 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .copybar .x svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 /* A tapped verse is picked for copying: lilac behind it (owner, 2026-12-10). */
 .v.picked { background: var(--pick); box-shadow: 0 0 0 2px var(--pick); border-radius: 4px; transition: none; }
-.copybar button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
+.copybar button:active { transform: translateY(2px); }
 
 /* Theme picker: Light / Dark / System, three small clay buttons; the chosen one is purple. */
 .seg button { min-width: 0; padding: 7px 11px; font-size: .86rem; }
@@ -341,26 +340,10 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 .btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac); }
 .btiles button.cur { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); }
 .btiles button.cur .tie { color: var(--on-accent); }
-.btiles button:active { transform: translateY(2px); box-shadow: var(--clay-press); }
+.btiles button:active { transform: translateY(2px); }
 /* Verse references in notes open the verse (owner, 2026-12-14). */
 .ref { color: var(--lilac-ink); text-decoration: underline; text-decoration-color: var(--lilac); text-underline-offset: .18em; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .btiles button { transition: none; } }
-
-/* ==== Electric edge (owner, 2026-12-14): clay with a future-tech edge. Corners cut angular, and buttons
-   stand on a violet light strip ("under-button lights"). Glow colour: --glow at the top. ==== */
-.book-btn, .primary, .jump-form .go, .copybar button:not(.x), .grid button.cur, .btiles button.cur, .seg button[aria-pressed="true"], .toast, .bubble {
-  border-radius: var(--cut); box-shadow: var(--clay-btn), var(--underlight); }
-.icon-btn, .back, .crumbs .chip, .sizer button, .grid button, .btiles button, .names-link, .seg button, .copybar .x {
-  border-radius: var(--cut); }
-.icon-btn, .back, .crumbs .chip, .names-link { box-shadow: var(--clay-tile), 0 2px 0 rgba(var(--glow), .45); }
-.btiles button.tied { box-shadow: var(--clay-tile), inset 0 0 0 1.5px var(--lilac), 0 2px 0 rgba(var(--glow), .5); }
-.pos-btn { border-radius: var(--cut); }
-.reader .text, .notes, .nav button, .sheet { border-radius: var(--cut-big); }
-.sheet { border-radius: var(--cut-big) var(--cut-big) 0 0; }
-.setup input, .jump-form input { border-radius: var(--cut); }
-.book-head::after { box-shadow: 0 0 10px rgba(var(--glow), .7); background: rgb(var(--glow)); }
-.book-btn:active, .icon-btn:active, .primary:active, .jump-form .go:active, .copybar button:active, .crumbs .chip:active, .btiles button:active {
-  box-shadow: var(--clay-press), 0 1px 0 rgba(var(--glow), .9), 0 0 12px rgba(var(--glow), .55); }
 
 /* Verse highlights: tap verses, then the marker in the bar (owner, 2026-12-14). Kept on this phone. */
 .v[data-mark="1"] { background: var(--mark-1); }
@@ -425,37 +408,12 @@ body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: in
 .bar.tight .book-btn { padding: 8px 10px; }
 .bar.tight .book-btn svg { display: none; }
 @media (prefers-reduced-motion: reduce) { .bar .mean-btn { transition: none; } }
-/* Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God", the same glass as the
-   Names and Words buttons. On: books grouped by era in the order the events happened (CHRONO in js/app.js). */
-:root { --brown: #8A5A2B; --brown-rgb: 138, 90, 43; }
-html.dark { --brown: #C99464; --brown-rgb: 201, 148, 100; }
+/* Chronological (owner, 2026-12-18): beside "The names of God". On: books grouped by era in the order the events
+   happened (CHRONO in js/app.js). One pair of matching buttons since 2027-01-02. */
 .books-top { display: flex; gap: 8px; }
 .books-top .names-link { flex: 1; width: auto; min-width: 0; }
-.chrono-btn { --c: var(--brown-rgb); position: relative; overflow: hidden; isolation: isolate; flex: none;
-  display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-radius: var(--cut); white-space: nowrap;
-  font: 700 .95rem var(--body); color: color-mix(in srgb, var(--brown) 80%, var(--lilac-ink)); text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
-  background: linear-gradient(160deg, rgba(var(--c), .08) 0%, rgba(var(--c), .20) 45%, rgba(var(--c), .32) 100%),
-    color-mix(in srgb, var(--lilac-soft) 20%, transparent);
-  border: 1px solid rgba(var(--c), .5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(var(--c), .25),
-    0 2px 0 rgba(var(--c), .85), 0 9px 16px -7px rgba(var(--c), .75); transition: transform .1s; }
+.chrono-btn { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .chrono-btn svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.chrono-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8;
-  clip-path: polygon(0 0, 78% 0, 34% 58%, 0 74%); background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1)); }
-.chrono-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8;
-  background: linear-gradient(120deg, transparent 58%, rgba(255, 255, 255, .55) 61%, transparent 64%); }
-.chrono-btn[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
-  background: linear-gradient(160deg, rgba(var(--c), .6) 0%, rgba(var(--c), .82) 50%, rgba(var(--c), .95) 100%);
-  border-color: rgba(var(--c), .95);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .14),
-    0 2px 0 rgba(var(--c), 1), 0 0 14px rgba(var(--c), .55), 0 9px 16px -7px rgba(var(--c), .85); }
-.chrono-btn[aria-pressed="true"]::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); }
-.chrono-btn:active { transform: translateY(1px) scale(.97); }
-html.dark .chrono-btn::before { opacity: .36; }
-html.dark .chrono-btn:not([aria-pressed="true"]) { text-shadow: none; }
-html.dark .chrono-btn::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .chrono-btn { transition: none; } }
-
 /* ==== Cross references and the split screen (owner, 2026-12-29) ====
    ↔ between verses (menu switch, body.xrefs); the lower half shows the referenced verse in its chapter. */
 .xr { display: none; }
@@ -476,8 +434,7 @@ html.dark .v[data-mark].from:not(.picked):not(.flash) { color: var(--ink); }
 .split-row .x svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .split-pane .chip { flex: none; padding: 7px 12px; border-radius: var(--cut); background: var(--lilac-soft); color: var(--lilac-ink);
   font: 700 .88rem var(--body); white-space: nowrap; box-shadow: var(--clay-tile); }
-.split-pane .chip:active { transform: translateY(2px); box-shadow: var(--clay-press); }
-.split-pane .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn), var(--underlight); }
+.split-pane .chip:active { transform: translateY(2px); }
 .split-chips { position: relative; display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 0; padding: 4px 16px 14px;
   touch-action: pan-x; scrollbar-width: none; }
 .split-chips::-webkit-scrollbar { display: none; }
@@ -544,3 +501,40 @@ body.strongs .sw .nm { text-decoration: none; }
 body.nums .vn.lit { color: var(--lilac-ink); }
 .psalm.lit { text-shadow: 0 0 12px rgba(var(--glow), .8); }
 html.dark .v[data-mark]:not(.picked) .vn.lit { color: #4A3789; opacity: 1; }
+
+/* ==== Crystal cut (owner, 2027-01-02, picked from pictures; replaces the clay buttons and the light strip under them) ====
+   Every button is cut like the crystals: two corners really cut off (clip-path), a light facet at the top left and a dark
+   one at the bottom right, one font. Full colour = the main button or the one that is on; pale = the others.
+   A clipped button cannot have a shadow or an outline outside itself. Kept last: it overrides the shapes above. */
+:is(.book-btn, .pos-btn, .icon-btn, .primary, .jump-form .go, .copybar button:not(.x), .grid button, .btiles button, .names-link,
+  .chrono-btn, .back, .nav button, .crumbs .chip, .split-pane .chip, .sizer button, .seg, .marks button, .toast, .bubble, .sw-uses span) {
+  --k: 8px; border: 0; border-radius: 0; box-shadow: none;
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k)); }
+:is(.sizer button, .split-pane .chip, .bubble, .sw-uses span) { --k: 6px; }
+:is(.book-btn, .pos-btn, .icon-btn, .primary, .jump-form .go, .copybar button:not(.x), .grid button, .btiles button, .names-link,
+  .chrono-btn, .back, .nav button, .crumbs .chip, .split-pane .chip, .sizer button, .toast, .bubble) {
+  --face: var(--lilac-soft); --facet-hi: color-mix(in srgb, var(--lilac-soft) 40%, var(--paper)); --facet-lo: color-mix(in srgb, var(--lilac-soft) 78%, var(--lilac));
+  color: var(--lilac-ink); font-family: var(--body); font-weight: 700;
+  background: linear-gradient(135deg, var(--facet-hi) 0 calc(var(--k) * 1.4), transparent calc(var(--k) * 1.4)),
+    linear-gradient(315deg, var(--facet-lo) 0 calc(var(--k) * 1.4), transparent calc(var(--k) * 1.4)), var(--face); }
+:is(.book-btn, .primary, .jump-form .go, .copybar button[data-copy="verse"], .grid button.cur, .btiles button.cur, .toast, .bubble,
+  .chrono-btn[aria-pressed="true"], .split-pane .chip[aria-pressed="true"], .seg button[aria-pressed="true"]) {
+  --face: var(--accent); --facet-hi: color-mix(in srgb, var(--accent) 78%, #fff); --facet-lo: color-mix(in srgb, var(--accent) 72%, #000);
+  color: var(--on-accent); }
+:is(.book-btn, .icon-btn, .pos-btn, .primary, .jump-form .go, .copybar button, .grid button, .btiles button, .names-link, .chrono-btn,
+  .back, .nav button, .chip, .sizer button):active { filter: brightness(1.08); }
+:is(button, a):focus-visible { outline: 2px solid var(--lilac); outline-offset: -3px; }
+/* the pick of a row: one tray, the chosen one a stone in it */
+.nav button small { color: inherit; opacity: .85; }
+.seg { gap: 0; padding: 3px; background: var(--bg); }
+.seg button[aria-pressed="false"] { background: none; color: var(--soft); }
+.seg button { padding: 6px 10px; }
+.btiles .ab { font-family: var(--body); font-weight: 700; }
+.books-top > * { flex: 1; min-width: 0; width: auto; padding: 11px 6px; font-size: .92rem; text-align: center; white-space: nowrap; }
+.books-top .names-link, .go-head .books-top { font-size: .92rem; }
+.crumbs { font-family: var(--body); font-size: 1.05rem; }
+.crumbs .chip { padding: 7px 10px 7px 14px; }
+.reader .text, .notes, .sheet { border-radius: var(--cut-big); }
+.sheet { border-radius: var(--cut-big) var(--cut-big) 0 0; }
+.setup input, .jump-form input { border-radius: var(--cut); }
+.book-head::after { box-shadow: 0 0 10px rgba(var(--glow), .7); background: rgb(var(--glow)); }

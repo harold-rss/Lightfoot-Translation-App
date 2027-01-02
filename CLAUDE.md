@@ -36,9 +36,10 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - Body text is left-aligned, not justified (justify left big gaps on a phone, owner 2026-12-10).
 - An empty go-to box: Go reads from the book/chapter picked in the sheet (or stays put if none was picked).
   Colours live only in the CSS variables at the top of `css/app.css`.
-- Style: clay (owner, 2026-12-08): puffy raised shapes, a purple pill for the go-to button, the text on one
-  raised paper card, inset fields and switches. Shadows are the `--clay-*` variables; the "Clay style" block
-  at the end of `css/app.css` places them.
+- Style: **crystal cut** (owner, 2027-01-02, picked from pictures: "more professional and industry standard, while keeping the quirks"):
+  every button is cut like the crystals, two corners really cut off (`clip-path`), a light and a dark facet, one font (Karla). Full
+  colour = main or on, pale = the others. All in the "Crystal cut" block at the end of `css/app.css`; give a new button a place in its
+  lists. It replaced the clay buttons (2026-12-08) and the light strips (2026-12-14); cards, fields and switches stay soft clay.
 - Names of God in the text are tappable; their meanings come from `names.md`
   (the bold terms). Words there that are not names of God are listed in `NOT_NAMES`
   in `js/app.js`; `ONLY_IN` limits a name to some books (Elah: Ezra, Daniel).
@@ -70,14 +71,11 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
 - Book list (owner, 2026-12-14): Bible order kept, grouped by kind (Torah, History, Poetry and wisdom, Major and Minor
   prophets; Gospels, Acts, Paul's letters, Other letters, Revelation: `GROUPS` in js/app.js), each group on its own line of
   left-aligned clay tiles with short names (`ABBR`). (Organic coloured pools were tried and undone, owner 2026-12-28.) Strong ties across books (`LINKS`: Luke-Acts, Kings-Chronicles,
-  John-1 John, Ephesians-Colossians, 2 Peter-Jude, Daniel-Revelation) get a lilac rim and "↔ Acts" on the tile.
-- Electric edge (owner, 2026-12-14: "future tech edge, under-button lights, angular buttons"): the clay stays, corners
-  are cut (`--cut` 7px, `--cut-big` 14px) and buttons stand on a violet light strip (`--glow`, `--underlight`). The
-  "Electric edge" block at the end of `css/app.css` places them.
+  John-1 John, Ephesians-Colossians, 2 Peter-Jude, Daniel-Revelation) get "↔ Acts" on the tile.
 - The bar's book button opens the go-to sheet on the grouped book list (owner, 2026-12-14); the book chip leads to its chapters.
-- Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God" (`.chrono-btn`, same glass as
-  Names/Words). On: books grouped by era in the order the events happened, letters in writing order (`CHRONO` in js/app.js),
-  saved as `chrono` in IndexedDB meta. Dark mode: no white glare line on the glass buttons (brown, blue, orange).
+- Chronological (owner, 2026-12-18): a toggle beside "The names of God" (`.chrono-btn`; a matching pair since
+  2027-01-02, was brown glass). On: books grouped by era in the order the events happened, letters in writing order (`CHRONO` in js/app.js),
+  saved as `chrono` in IndexedDB meta.
 - Chapter:verse is its own button beside the book button (`#bar-pos`, owner 2026-12-16): it opens this book's chapters,
   so you stay in the book and only change chapter or verse.
 - Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses can be coloured, then Share (the phone's share sheet;

@@ -49,7 +49,7 @@ for (const [mood, hue] of Object.entries(HUE)) {
 out += `/* Pearl: all the colours together are white light, so quiet buttons with a rainbow edge. */
 html[data-mood="pearl"] { --prism: linear-gradient(90deg, #1FAA6E, #2F7DDC, #8C5CF0, #E04682, #F08C28); }
 html[data-mood="pearl"] :is(.book-btn, .pos-btn) { position: relative; }
-html[data-mood="pearl"] :is(.book-btn, .pos-btn)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; border-radius: 2px; background: var(--prism); }
+html[data-mood="pearl"] :is(.book-btn, .pos-btn)::after { content: ""; position: absolute; left: 0; right: 8px; bottom: 0; height: 3px; background: var(--prism); }
 html[data-mood="pearl"] .book-head::after { background: var(--prism); }
 html[data-mood="pearl"] .reader .text { background: var(--prism) top / 100% 5px no-repeat, var(--paper); }
 `;
