@@ -97,20 +97,13 @@
 
   <section id="menu-sheet" class="sheet hidden" aria-label="Menu">
     <div class="grip"></div>
+    <h2 class="mh">On the page</h2>
     <div class="row">
       <span class="gem-row"><i class="gem gem-nums"></i>Chapter and verse numbers</span>
       <button id="nums-toggle" class="switch" role="switch" aria-checked="false"><i></i></button>
     </div>
-    <div id="af-row" class="row hidden">
-      <span>Language</span>
-      <span id="af-seg" class="sizer seg"><button data-af="" aria-pressed="true">English</button><button data-af="1" aria-pressed="false">Afrikaans</button></span>
-    </div>
     <div class="row">
-      <span>Cross references ↔</span>
-      <button id="xrefs-toggle" class="switch" role="switch" aria-checked="false" aria-label="Cross references between verses"><i></i></button>
-    </div>
-    <div class="row">
-      <span class="gem-row"><i class="gem gem-strong"></i>Violet: Strong’s, tap a word</span>
+      <span class="gem-row"><i class="gem gem-strong"></i>Strong’s</span>
       <button id="strong-toggle" class="switch" role="switch" aria-checked="false" aria-label="Strong’s"><i></i></button>
     </div>
     <div class="row">
@@ -122,9 +115,14 @@
       <span id="words-seg" class="sizer seg"><button data-w="0" aria-pressed="true">Spirit</button><button data-w="1" aria-pressed="false">Ruach</button><button data-w="2" aria-pressed="false">+ more</button></span>
     </div>
     <div class="row">
-      <span>Crystal colour</span>
-      <span id="mood-seg" class="sizer seg"><button data-room="" aria-pressed="true">Buttons</button><button data-room="1" aria-pressed="false">Whole page</button></span>
+      <span>Cross references</span>
+      <button id="xrefs-toggle" class="switch" role="switch" aria-checked="false" aria-label="Cross references between verses"><i></i></button>
     </div>
+    <div id="af-row" class="row hidden">
+      <span>Language</span>
+      <span id="af-seg" class="sizer seg"><button data-af="" aria-pressed="true">English</button><button data-af="1" aria-pressed="false">Afrikaans</button></span>
+    </div>
+    <h2 class="mh">Look</h2>
     <div class="row">
       <span>Theme</span>
       <span id="theme-seg" class="sizer seg">
@@ -132,16 +130,16 @@
       </span>
     </div>
     <div class="row">
-      <span>Text size</span>
-      <span class="sizer"><button id="size-down" aria-label="Smaller">A&minus;</button><button id="size-up" aria-label="Larger">A+</button></span>
+      <span>Crystal colour</span>
+      <span id="mood-seg" class="sizer seg"><button data-room="" aria-pressed="true">Buttons</button><button data-room="1" aria-pressed="false">Whole page</button></span>
     </div>
     <div class="row">
-      <span>Line spacing</span>
-      <span class="sizer">
+      <span>Text</span>
+      <span class="sizer"><button id="size-down" aria-label="Smaller">A&minus;</button><button id="size-up" aria-label="Larger">A+</button>
         <button id="lh-down" aria-label="Tighter lines"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 12h14M5 15h14"/></svg></button>
-        <button id="lh-up" aria-label="Wider lines"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14"/></svg></button>
-      </span>
+        <button id="lh-up" aria-label="Wider lines"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14"/></svg></button></span>
     </div>
+    <h2 class="mh">App</h2>
     <button id="menu-names" class="row link">The names of God</button>
     <button id="menu-sync" class="row link update">
       <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>

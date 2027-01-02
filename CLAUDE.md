@@ -51,7 +51,9 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   put each verse on its own line, left-aligned with a hanging indent (owner, 2026-12-07).
   The go-to sheet has one fixed height (72vh), whatever list it shows; its header (`.go-head`: typing box, chips, or the
   names link and Chronological) always stays visible while the list scrolls (owner, 2026-12-28).
-  The menu has Text size and, under it, Line spacing (5 steps, `SPACINGS`, saved per phone).
+  The menu has three groups (owner, 2027-01-02): On the page (numbers, Strong's, names, words, cross references, language), Look (theme,
+  crystal colour, text size and line spacing in one row, 5 steps, `SPACINGS`), App (names of God, update, connection). It must fit a 760px
+  high phone without scrolling.
   The menu keeps each row to one line. Update and the app version share one row: "Update" on
   the left, the release name and time on the right (owner, 2026-12-07).
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,

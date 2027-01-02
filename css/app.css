@@ -548,3 +548,9 @@ html.dark .v[data-mark]:not(.picked) .vn.lit { color: #4A3789; opacity: 1; }
 .offer, .more { margin: 4px 0 12px; padding: 11px 14px; }
 .parts { width: 100%; }
 .parts button { flex: 1; }
+
+/* The menu in three groups: On the page, Look, App (owner, 2027-01-02). */
+.mh { margin: 14px 2px 2px; font: 700 .7rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac-ink); }
+.grip + .mh { margin-top: 2px; }
+#menu-sheet .row { min-height: 46px; padding: 5px 2px; }
+#menu-sheet .row:has(+ .mh) { border-bottom: 0; }
