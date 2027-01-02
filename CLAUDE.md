@@ -64,6 +64,10 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   (owner, 2026-12-07): attention goes to the text itself. Book: its title swells purple.
   Chapter: a big purple number appears in front of the text where it starts and fades (owner, 2026-12-07) (numbers on:
   the chapter number swells; Psalms: the "Psalm N" label swells). The landing verse lights up.
+- Word search (owner, 2027-01-02): the go-to box searches the whole Bible for anything that is not a place (`runSearch`, `findWords`).
+  Whole words; the phrase, else all the words, else beginnings. A verse is found by any form its names can take (`readings`) and shown
+  in that form. Tabs All / Old / New; while typing, "Search for “mark”" on top of the list, since a word can be a book's name too;
+  the last search stays one tap away on the book list. Reads the language that is on (Afrikaans where a book has it).
 - The phone's Back button walks the history (`history.pushState`): a sheet is a step
   (Back closes it; Back after previewing in the go-to sheet cancels to where you were),
   every jump and the names/setup pages are steps. At the first step Back leaves the app. Footnote markers are small raised numbers.

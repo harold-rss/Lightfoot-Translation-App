@@ -538,3 +538,13 @@ html.dark .v[data-mark]:not(.picked) .vn.lit { color: #4A3789; opacity: 1; }
 .sheet { border-radius: var(--cut-big) var(--cut-big) 0 0; }
 .setup input, .jump-form input { border-radius: var(--cut); }
 .book-head::after { box-shadow: 0 0 10px rgba(var(--glow), .7); background: rgb(var(--glow)); }
+
+/* Word search (owner, 2027-01-02): the go-to sheet lists the verses. */
+.hit-row { display: block; width: 100%; padding: 12px 2px; border-bottom: 1px solid var(--line); text-align: left; font: 1.05rem/1.5 var(--display); }
+.hit-row b { display: block; font: 700 .84rem var(--body); color: var(--lilac-ink); margin-bottom: 2px; }
+.hit-row mark { background: var(--pick); color: inherit; padding: 0 2px; }
+.hit-row:active { background: var(--lilac-soft); }
+.again { padding: 9px 14px; font-size: .92rem; }
+.offer, .more { margin: 4px 0 12px; padding: 11px 14px; }
+.parts { width: 100%; }
+.parts button { flex: 1; }

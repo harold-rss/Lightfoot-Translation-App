@@ -864,7 +864,8 @@ const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
 function goBooks() {
   // The names link and Chronological sit in the header, which stays put while the list scrolls (owner, 2026-12-28).
   $('#go-crumbs').innerHTML = '<div class="books-top"><button class="names-link" data-act="names">The names of God</button>'
-    + `<button class="chrono-btn" data-act="chrono" aria-pressed="${chrono}">${CLOCK}Chronological</button></div>`;
+    + `<button class="chrono-btn" data-act="chrono" aria-pressed="${chrono}">${CLOCK}Chronological</button></div>`
+    + (search.hits.length ? `<button class="names-link again" data-act="again">Back to “${esc(search.q)}” (${search.hits.length})</button>` : '');
   let h = '';
   let testament = '';
   const groups = chrono ? CHRONO : BIBLE;
@@ -975,6 +976,11 @@ $('#go-sheet').addEventListener('click', (e) => {
   else if (act === 'chap') goChapters(go.file, go.resume);
   else if (act === 'names') openNames();
   else if (act === 'chrono') setChrono(!chrono).then(goBooks);
+  else if (act === 'search') { $('#go-in').blur(); runSearch($('#go-in').value); }
+  else if (act === 'again') showSearch();
+  else if (act === 'more') { search.shown += SEARCH_PAGE * 2; const y = $('#go-sheet').scrollTop; showSearch(); $('#go-sheet').scrollTop = y; }
+  else if (b.dataset.part) { search.part = b.dataset.part; search.shown = SEARCH_PAGE; showSearch(); $('#go-sheet').scrollTop = 0; }
+  else if (b.dataset.f) goTo(b.dataset.f, Number(b.dataset.i));
   else if (act === 'resume') { closeSheets(); scrollToVerse(go.resume, true).then(() => commit()); }
   else if (b.dataset.book) pickBook(b.dataset.book);
   else if (b.dataset.c) goVerses(b.dataset.c);
@@ -1142,6 +1148,111 @@ $('#split-head').addEventListener('pointerdown', (e) => {
   head.addEventListener('pointercancel', end);
 });
 
+// ---------- word search (owner, 2027-01-02) ----------
+// Anything in the go-to box that is not a place is searched for in every verse on the phone: whole words, the phrase
+// first, else all the words in any order, else words that begin that way. A verse is found by any form its names can
+// take (Yahweh, the LORD, spirit, ruach), and shown in the form that was found, the one on the page first.
+// The list of all verses is made on the first search and kept until the text or the language changes.
+const search = { q: '', hits: [], part: 'all', shown: 0, list: null, key: '' };
+const SEARCH_PAGE = 60;
+// Every way a verse can read: {names: itself, meaning, modern} x {words: English, original}; [form, text], no doubles.
+function readings(t) {
+  const clean = (x) => x.replace(/\[\^\w+\]/g, '').replace(/\s+/g, ' ').trim();
+  if (!t.includes('{n:')) return [['', clean(t)]];
+  const modern = modernNames(t);
+  const out = new Map();
+  for (const n of ['', 'modern', 'names']) {
+    for (const w of ['', 'w']) {
+      const word = (k, at) => {
+        const x = names.table[k];
+        if (!x) return k;
+        if (!x.word && x.god && n === 'modern') return at == null ? x.modern || x.render : modern[at];
+        return forms(x)[x.word ? (w ? 1 : 0) : n === 'names' ? 1 : 0];
+      };
+      let at = 0;
+      const s = clean(t.replace(ART, (all, a, sp, k) => article(word(k), a === 'A') + sp + `{n:${k}}`).replace(TAG, (all, k) => word(k, at++)));
+      if (!out.has(s)) out.set(s, n + w);
+    }
+  }
+  return [...out].map(([s, form]) => [form, s]);
+}
+async function searchList() {
+  const key = `${af.on}|${await db.meta.get('syncedAt')}`;
+  if (search.list && search.key === key) return search.list;
+  const list = [];
+  for (const b of st.books) {
+    const d = JSON.parse(await bookText(b.file));
+    const reading = st.file; // the words' forms look at the open book for Hebrew or Greek
+    st.file = b.file;
+    nameLang(b.file);
+    try {
+      d.verses.forEach((v, i) => list.push({ f: b.file, i, ref: `${d.english.replace(/^Psalms$/, 'Psalm')} ${v.c}:${v.v}`, r: readings(v.s.map((s) => s.t).join(' ')) }));
+    } finally { st.file = reading; nameLang(reading); }
+  }
+  search.key = key;
+  search.list = list;
+  return list;
+}
+const wordRe = (w, end = true) => `(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’‘]/g, "['’‘]").replace(/\s+/g, '[^\\p{L}\\p{N}]+')}${end ? '(?![\\p{L}\\p{N}])' : ''}`;
+function findWords(list, q) {
+  const words = q.split(/\s+/);
+  const on = `${document.body.classList.contains('names-modern') ? 'modern' : document.body.classList.contains('names-meaning') ? 'names' : ''}${document.body.classList.contains('words-meaning') ? 'w' : ''}`;
+  const ways = [[wordRe(q)]];
+  if (words.length > 1) ways.push(words.map((w) => wordRe(w)));
+  ways.push(words.map((w) => wordRe(w, false)));
+  for (const way of ways) {
+    const res = way.map((w) => new RegExp(w, 'iu'));
+    const hits = [];
+    for (const v of list) {
+      const ok = v.r.filter(([, t]) => res.every((re) => re.test(t)));
+      if (ok.length) hits.push({ ...v, t: (ok.find(([form]) => form === on) || ok[0])[1] });
+    }
+    if (hits.length) return { hits, mark: new RegExp(way.join('|'), 'giu') };
+  }
+  return { hits: [], mark: null };
+}
+async function runSearch(q) {
+  q = q.trim().replace(/^["“”']+|["“”']+$/g, '').replace(/\s+/g, ' ');
+  if (!/[\p{L}\p{N}]/u.test(q)) return;
+  $('#go-crumbs').innerHTML = '';
+  $('#go-body').innerHTML = '<p class="soft">Searching...</p>';
+  await new Promise((r) => setTimeout(r, 30)); // let that line show; the first search reads all the books
+  const found = findWords(await searchList(), q);
+  Object.assign(search, { q, part: 'all', shown: SEARCH_PAGE }, found);
+  showSearch();
+}
+function showSearch() {
+  const ot = search.hits.filter((h) => bookNum(h.f) < 40);
+  const nt = search.hits.filter((h) => bookNum(h.f) >= 40);
+  const hits = { all: search.hits, ot, nt }[search.part];
+  $('#go-in').value = search.q;
+  $('#go-crumbs').innerHTML = search.hits.length ? `<span class="sizer seg parts">${[['all', 'All', search.hits], ['ot', 'Old', ot], ['nt', 'New', nt]]
+    .map(([p, label, l]) => `<button data-part="${p}" aria-pressed="${p === search.part}">${label} ${l.length}</button>`).join('')}</span>` : '';
+  const bold = (t) => { // mark first, then make the pieces safe for the page
+    let h = '';
+    let at = 0;
+    for (const m of t.matchAll(search.mark)) { h += `${esc(t.slice(at, m.index))}<mark>${esc(m[0])}</mark>`; at = m.index + m[0].length; }
+    return h + esc(t.slice(at));
+  };
+  $('#go-body').innerHTML = hits.slice(0, search.shown).map((h) => `<button class="hit-row" data-f="${h.f}" data-i="${h.i}"><b>${esc(h.ref)}</b>${bold(h.t)}</button>`).join('')
+    + (hits.length > search.shown ? '<button class="names-link more" data-act="more">Show more</button>' : '')
+    + (hits.length ? '' : `<p class="soft">${search.hits.length ? 'Nothing in this part.' : `No verse has “${esc(search.q)}”.`}</p>`);
+}
+// While typing, offer the search at the top of the list: a word can also be a book's name ("mark", "acts").
+$('#go-in').addEventListener('input', () => {
+  const q = $('#go-in').value.trim();
+  $('#go-body .offer')?.remove();
+  if (!q) { if ($('#go-body .hit-row') || !$('#go-body').children.length || !$('#go-crumbs').children.length) goBooks(); return; }
+  if (!/\p{L}{2}/u.test(q) || /\d/.test(q)) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'names-link offer';
+  b.dataset.act = 'search';
+  b.textContent = `Search for “${q}”`;
+  $('#go-body').prepend(b);
+  $('#go-sheet').scrollTop = 0;
+});
+
 // "1 sam 3:4" -> {book: "1sam", c: "3", v: "4"}; any part may be missing.
 function parseGo(q) {
   const m = q.trim().toLowerCase().match(/^(\d?\s*[a-z][a-z\s]*?)?\s*(\d+)?(?:\s*[^\da-z\s]\s*|\s+)?(\d+)?$/);
@@ -1162,11 +1273,11 @@ $('#go-form').addEventListener('submit', async (e) => {
     return;
   }
   const q = parseGo($('#go-in').value);
-  if (!q) return;
+  if (!q) { $('#go-in').blur(); runSearch($('#go-in').value); return; }
   let f = go.file || st.file;
   if (q.book) {
     const b = findBook(q.book);
-    if (!b) { toast(`No book "${$('#go-in').value.trim()}"`); return; }
+    if (!b) { $('#go-in').blur(); runSearch($('#go-in').value); return; }
     f = b.file;
   }
   $('#go-in').blur();
