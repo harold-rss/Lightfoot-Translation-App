@@ -19,9 +19,9 @@ function api(path, { token, apiBase }) {
   }).then(async (res) => {
     if (res.ok) return res.json();
     const err = new Error(
-      res.status === 401 ? 'The token was not accepted.'
-        : res.status === 404 ? 'Repository not found, or the token cannot read it.'
-          : res.status === 403 ? 'GitHub refused (rate limit or token permissions).'
+      res.status === 401 ? 'That access key was not accepted.'
+        : res.status === 404 ? 'This access key cannot open the text.'
+          : res.status === 403 ? 'GitHub refused. Wait a few minutes and try again.'
             : `GitHub error ${res.status}.`);
     err.status = res.status;
     throw err;

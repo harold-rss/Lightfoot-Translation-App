@@ -1878,7 +1878,9 @@ function openSetup(cancelable) {
   const moved = st.cfg?.repo === OLD_REPO;
   $('#repo-in').value = moved ? DEFAULT_REPO : st.cfg?.repo || DEFAULT_REPO;
   $('#token-in').value = moved ? '' : st.cfg?.token || '';
-  $('#setup-msg').textContent = moved ? 'The text has moved to a new repository. Paste its token.' : '';
+  $('#setup-msg').textContent = moved ? 'The text has moved. Paste its new access key.' : '';
+  $('#connect-btn').textContent = cancelable ? 'Save and update' : 'Start reading';
+  $('#setup details').open = false;
   $('#setup-cancel').classList.toggle('hidden', !cancelable);
   show('#setup');
 }
@@ -1889,12 +1891,17 @@ $('#connect-btn').addEventListener('click', async () => {
   const token = $('#token-in').value.trim();
   const msg = $('#setup-msg');
   msg.classList.remove('err');
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { msg.textContent = 'Fill in both.'; msg.classList.add('err'); return; }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) {
+    msg.textContent = token ? 'The repository should look like owner/name.' : 'Paste your access key first.';
+    if (token) $('#setup details').open = true;
+    msg.classList.add('err');
+    return;
+  }
   st.cfg = { repo, token, apiBase: localStorage.apiBase || undefined };
   $('#connect-btn').disabled = true;
-  msg.textContent = 'Connecting...';
+  msg.textContent = 'Getting the books...';
   try {
-    await runSync({ quiet: true });
+    await runSync({ quiet: true, say: (m) => { msg.textContent = m; } });
     await db.meta.set('cfg', { repo, token });
     if (!st.books.length) { msg.textContent = 'Connected, but no books found yet.'; return; }
     const last = await db.meta.get('book');

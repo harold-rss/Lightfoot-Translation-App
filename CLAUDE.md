@@ -66,6 +66,9 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   (owner, 2026-12-07): attention goes to the text itself. Book: its title swells purple.
   Chapter: a big purple number appears in front of the text where it starts and fades (owner, 2026-12-07) (numbers on:
   the chapter number swells; Psalms: the "Psalm N" label swells). The landing verse lights up.
+- Welcome screen and logo (owner, 2027-01-02): a violet crystal with a white L (`.logo`, the same `GEM`), one field "Your access key" (the
+  GitHub token); the repository sits folded under "Where the text comes from". The icons in `icons/` are the same crystal, drawn by
+  `tools/build_icons.cjs`. The wording for readers never says token, sync or repository outside that fold.
 - Word search (owner, 2027-01-02): the go-to box searches the whole Bible for anything that is not a place (`runSearch`, `findWords`).
   Whole words; the phrase, else all the words, else beginnings. A verse is found by any form its names can take (`readings`) and shown
   in that form. Tabs All / Old / New; while typing, "Search for “mark”" on top of the list, since a word can be a book's name too;
@@ -167,7 +170,7 @@ js/app.js             reading, books, menu, names page, setup
 js/sync.js            read-only sync with GitHub (contents list + blobs, by sha)
 js/db.js              IndexedDB wrapper (files, meta)
 data/xrefs/           verse to verse references (numbers only)
-tools/                build_xrefs.py, build_moods.mjs
+tools/                build_xrefs.py, build_moods.mjs, build_icons.cjs
 sw.js                 offline cache of app files and fonts
 ```
 

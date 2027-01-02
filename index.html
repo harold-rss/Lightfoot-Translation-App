@@ -71,14 +71,20 @@
 
   <!-- First run / settings -->
   <main id="setup" class="page setup hidden">
-    <div class="eyebrow">Lightfoot Translation</div>
-    <h1>Connect</h1>
-    <p class="soft">The text is read from your private repository with a read-only token. It is kept on this phone, so it reads offline.</p>
-    <label>Repository<input id="repo-in" autocomplete="off" spellcheck="false"></label>
-    <label>Token<input id="token-in" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
-    <button id="connect-btn" class="primary">Connect and sync</button>
+    <div class="welcome">
+      <div class="logo" aria-hidden="true"><i class="gem"></i><span>L</span></div>
+      <h1>Lightfoot</h1>
+      <p class="soft">A Bible translation that brings back the names of God</p>
+    </div>
+    <label>Your access key<input id="token-in" type="password" autocomplete="off" spellcheck="false" placeholder="Paste it here"></label>
+    <button id="connect-btn" class="primary">Start reading</button>
     <button id="setup-cancel" class="plain hidden">Cancel</button>
-    <p id="setup-msg" class="msg"></p>
+    <p id="setup-msg" class="msg" role="status"></p>
+    <p class="soft small">Reads offline once it has loaded</p>
+    <details class="soft small"><summary>Where the text comes from</summary>
+      <label>Repository<input id="repo-in" autocomplete="off" spellcheck="false"></label>
+      <p>A private GitHub repository. Your access key is a read-only token for it, kept only on this phone.</p>
+    </details>
   </main>
 
   <!-- Sheets -->
