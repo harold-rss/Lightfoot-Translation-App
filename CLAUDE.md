@@ -135,7 +135,7 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
   `setMood` in js/app.js (call it after any crystal changes). Two mix: green+orange gold, blue+orange plum, green+violet teal,
   blue+violet indigo, orange+violet ruby; all three pearl with a rainbow edge; none the usual lilac. Menu row "Crystal colour":
   Buttons (buttons and lights) or Whole page (backdrop and sheets too: `html[data-room]`, `localStorage.moodRoom`). The text, its
-  paper card, the picked verse (`--pick`) and the Strong's lines (`--strong-line`) never change colour. `css/moods.css` is made
+  paper card, and the picked verse (`--pick`) never change colour. `css/moods.css` is made
   by `node tools/build_moods.mjs`, which also checks contrast (4.5): change the colours there. The verse-number crystal is not in the mix.
 - Dark highlights (owner, 2026-12-29: "lighter ... pink more pinky"): light, clear colours with dark words on them; mark 4 is pink in both themes.
 - Cross references (owner, 2026-12-29: "verse references between verses", "clickable with a split screen"): menu switch, body `xrefs`,
@@ -145,7 +145,7 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
   bump it when the data changes).
 - Orange has three steps (owner, 2026-12-29: "words show the 2 or 3 we have in brackets"): English, original, and original with
   `senses` from names.json, "ruach (breath, wind, spirit)" (body `words-senses`; menu `#words-seg`).
-- Strong's (owner, 2026-12-29): violet crystal, body `strongs`. `strongs/NN-book.json` in the data repo ties character places in a verse
+- Strong's (owner, 2026-12-29): violet crystal, body `strongs`. No lines under the words (owner, 2027-01-02): switching it on says "Tap any word". `strongs/NN-book.json` in the data repo ties character places in a verse
   to a number, `strongs/lexicon.json` explains it (STEPBible, CC BY 4.0, credit in the sheet). About 12 MB, fetched when first switched on
   (`getStrongs`), then with every Update. Places that do not fit the text on the phone are left out (`loadStrong`).
 - Afrikaans (owner, 2026-12-29): `af/` in the data repo (index, books, names overrides). the menu's Language row (`#af-row`, in the bar until

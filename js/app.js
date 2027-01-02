@@ -316,7 +316,7 @@ async function flipAf() {
 // ---------- Strong's: the violet crystal (owner, 2026-12-29) ----------
 // strongs/NN-book.json ties places in a verse to a Hebrew or Greek word: [start, end, "H7225", parsing, level]
 // (level 2 = matched by script); strongs/lexicon.json explains each number. With the crystal on every tied word is
-// underlined and tappable. The places become marks in the private-use letters U+E000 up, so the names' own
+// tappable. The places become marks in the private-use letters U+E000 up, so the names' own
 // formatting still sees whole sentences; strongSpans turns them into spans.
 const strong = { on: false, file: null, data: null, lex: null };
 const MARKS = /[\ue000-\uf8ff]/g;
@@ -359,7 +359,7 @@ function getStrongs() {
     const mine = `${st.file}.json`;
     try {
       await syncExtra(st.cfg, 'strongs', ['lexicon.json', mine], async (name) => {
-        if (name === mine && strong.on && !strong.data) { await redraw(); $('#toast').classList.add('hidden'); }
+        if (name === mine && strong.on && !strong.data) { await redraw(); toast('Tap any word', 1600); }
       });
     } catch {
       if (strong.on && !strong.data) toast('Strong’s needs internet the first time');
@@ -397,6 +397,7 @@ async function flipStrong() {
     else if (await db.get('extra', `strongs/${st.file}.json`)) toast('Tap Update in the menu to match Strong’s to the text');
     else toast('Getting Strong’s...', 8000);
   }
+  if (strong.data) toast('Tap any word', 1600); // nothing in the text shows it any more
   if (strong.on) getStrongs();
 }
 async function openStrong(el) {
