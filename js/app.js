@@ -277,8 +277,8 @@ async function loadNames() {
   await loadAf();
 }
 // ---------- Afrikaans (owner, 2026-12-29) ----------
-// The books listed in af/index.json also exist in Afrikaans (Claude's drafts, marked as such). The AF button shows
-// only in those books; the choice is kept, so the next one opens in Afrikaans too.
+// The books listed in af/index.json also exist in Afrikaans (Claude's drafts, marked as such). The menu's Language row
+// shows only in those books; the choice is kept, so the next one opens in Afrikaans too.
 const af = { on: false, books: new Set() };
 const extra = async (name) => { const f = await db.get('extra', name); return f ? JSON.parse(f.text) : null; };
 async function loadAf() {
@@ -289,6 +289,11 @@ async function loadAf() {
   } catch { af.books = new Set(); }
 }
 const inAf = (f) => af.on && af.books.has(f);
+// The menu's Language row (in the bar until 2027-01-02): only for a book that exists in Afrikaans.
+function showLang() {
+  $('#af-row').classList.toggle('hidden', !af.books.has(st.file));
+  document.querySelectorAll('#af-seg button').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(b.dataset.af) === inAf(st.file))));
+}
 async function bookText(f) {
   const t = inAf(f) ? (await db.get('extra', `af/${f}.json`))?.text : null;
   return t || file(`${f}.json`);
@@ -657,16 +662,13 @@ async function openBook(name, place = null, anim = false) {
   st.file = name;
   nameLang(name);
   await loadStrong(name, current);
-  $('#af-btn').classList.toggle('hidden', !af.books.has(name));
-  // The button names the language it goes to (owner, 2026-12-29: "AF should be EN when in Afrikaans").
-  $('#af-btn').textContent = inAf(name) ? 'EN' : 'AF';
-  $('#af-btn').setAttribute('aria-label', inAf(name) ? 'Read in English' : 'Read in Afrikaans');
+  showLang();
   reader.innerHTML = bookHTML(current);
   listSpans();
   crossed = landed = null;
   await paintMarks();
-  $('#bar-title').textContent = current.english;
   show('#reader');
+  fitBar();
   await db.meta.set('book', name);
   const pos = place ?? ((await db.meta.get('places')) || {})[name] ?? null;
   if (pos == null || pos === 0) window.scrollTo(0, 0);
@@ -717,6 +719,34 @@ window.addEventListener('scroll', () => {
   if (!posQueued) { posQueued = true; requestAnimationFrame(() => { posQueued = false; updatePos(); }); }
   railWake();
 }, { passive: true });
+
+// The bar holds the book, the place, four gems and the menu, so on a narrow phone a long book name gives way: the full
+// name if it fits beside the book's longest chapter:verse, else the short one, else the short one without its arrow.
+// Measured with the longest place, so the name never changes while you scroll.
+function fitBar() {
+  if (!current || $('#reader').classList.contains('hidden')) return;
+  const bar = $('#bar');
+  const nav = $('.bar-nav');
+  const title = $('#bar-title');
+  const pos = $('#bar-pos');
+  const was = pos.textContent;
+  const picking = bar.classList.contains('picking'); // the name is not on screen then, so it cannot be measured
+  const len = (v) => `${v.c}:${v.v}`.length;
+  const long = current.verses.reduce((a, v) => (len(v) > len(a) ? v : a));
+  const full = current.english;
+  const short = names.lang === 'af' ? full.replace(/^(\d )?(\S{3}).*$/, '$1$2') : ABBR[bookNum(st.file)] || full;
+  const wide = () => title.scrollWidth > title.clientWidth;
+  bar.classList.remove('tight', 'picking');
+  pos.textContent = `${long.c}:${long.v}`;
+  title.textContent = full;
+  if (wide()) title.textContent = short;
+  if (wide()) bar.classList.add('tight');
+  bar.classList.toggle('picking', picking);
+  pos.textContent = was;
+  $('#book-btn').setAttribute('aria-label', `${full}. Go to a book`);
+}
+window.addEventListener('resize', fitBar);
+document.fonts?.ready.then(fitBar);
 
 // ---------- where am I: the c:v pill in the bar ----------
 let posQueued = false;
@@ -1285,7 +1315,12 @@ $('#reader').addEventListener('click', (e) => {
   if (!e.target.closest('a, button')) $('#bar').classList.remove('away');
   // One tap picks a verse for copying; tap more to add them, tap again to drop one.
   const v = e.target.closest('.v');
-  if (v && !selRange()) togglePick(Number(v.dataset.i));
+  if (v && !selRange()) {
+    togglePick(Number(v.dataset.i));
+    // The colours now stand above the bar: lift a verse tapped down there clear of them.
+    const over = picked.size ? e.clientY + 24 - $('#marks').getBoundingClientRect().top : 0;
+    if (over > 0) window.scrollBy({ top: over, behavior: motionOK() ? 'smooth' : 'auto' });
+  }
 });
 
 // ---------- copy: tap verses (or long-press to select text), then copy ----------
@@ -1428,7 +1463,7 @@ function chosenText(kind) {
 }
 
 // ---------- verse highlights (owner, 2026-12-14) ----------
-// Tap verses and the colours stand upright on the left (owner, 2026-12-28): pick sky, gold, mint, coral, peach or lime (or × to clear; 2026-12-16: no purple). Saved on this phone
+// Tap verses and the colours stand in a row above the bar (2027-01-02): pick sky, gold, mint, coral, peach or lime (or × to clear; 2026-12-16: no purple). Saved on this phone
 // by chapter:verse ("marks" in IndexedDB), so they survive new text from the translation.
 async function paintMarks() {
   const marks = ((await db.meta.get('marks')) || {})[st.file] || {};
@@ -1487,7 +1522,8 @@ async function renderNames() {
   const md = await file('names.md');
   $('#names').innerHTML = '<button class="back" id="names-back">&larr; Back to reading</button>'
     + (md ? mdHTML(md) : '<p class="soft">Not synced yet.</p>');
-  $('#bar-title').textContent = 'The names of God';
+  $('#bar-title').textContent = 'Names';
+  $('#bar').classList.remove('tight');
   $('#bar-pos').textContent = '';
   show('#names');
   window.scrollTo(0, 0);
@@ -1537,7 +1573,7 @@ $('#nums-btn').addEventListener('click', flipNums);
 
 $('#strong-btn').addEventListener('click', flipStrong);
 $('#strong-toggle').addEventListener('click', flipStrong);
-$('#af-btn').addEventListener('click', flipAf);
+$('#af-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && Boolean(b.dataset.af) !== inAf(st.file)) flipAf(); });
 async function setXrefs(on) {
   document.body.classList.toggle('xrefs', on);
   $('#xrefs-toggle').setAttribute('aria-checked', String(on));
@@ -1787,7 +1823,7 @@ async function start() {
     history.replaceState(here(), '');
     if (st.cfg.repo === OLD_REPO) openSetup(true); // read on with Cancel; Connect moves to the data repo
     // A phone new to Afrikaans gets the books in the background.
-    if (!af.books.size) syncExtra(st.cfg, 'af').then(loadAf).then(() => $('#af-btn').classList.toggle('hidden', !af.books.has(st.file))).catch(() => {});
+    if (!af.books.size) syncExtra(st.cfg, 'af').then(loadAf).then(showLang).catch(() => {});
   } else openSetup(false);
 }
 start();

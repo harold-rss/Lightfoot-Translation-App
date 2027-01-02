@@ -17,8 +17,7 @@
   <link rel="stylesheet" href="css/moods.css">
 </head>
 <body>
-  <!-- The U along the bottom: highlight colours up the left, book and place (or copy and share) along the floor,
-       gems and menu up the right -->
+  <!-- The bar: book and place, gems, menu; or copy and share with the highlight colours above, while a verse is picked -->
   <header id="bar" class="bar hidden">
     <div id="marks" class="marks hidden" role="toolbar" aria-label="Highlight colour"><button data-mark="1" aria-label="Sky"></button><button data-mark="2" aria-label="Gold"></button><button data-mark="3" aria-label="Mint"></button><button data-mark="4" aria-label="Pink"></button><button data-mark="5" aria-label="Peach"></button><button data-mark="6" aria-label="Lime"></button><button data-mark="0" aria-label="No highlight"></button></div>
     <div class="bar-nav">
@@ -27,7 +26,6 @@
         <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
       </button>
       <button id="bar-pos" class="pos-btn hidden" aria-label="Go to a chapter or verse in this book"></button>
-      <button id="af-btn" class="pos-btn af-btn hidden" aria-label="Read in Afrikaans">AF</button>
     </div>
     <div id="copybar" class="copybar hidden" role="toolbar" aria-label="Copy">
       <button data-copy="verse">Copy verse</button>
@@ -102,6 +100,10 @@
     <div class="row">
       <span class="gem-row"><i class="gem gem-nums"></i>Chapter and verse numbers</span>
       <button id="nums-toggle" class="switch" role="switch" aria-checked="false"><i></i></button>
+    </div>
+    <div id="af-row" class="row hidden">
+      <span>Language</span>
+      <span id="af-seg" class="sizer seg"><button data-af="" aria-pressed="true">English</button><button data-af="1" aria-pressed="false">Afrikaans</button></span>
     </div>
     <div class="row">
       <span>Cross references ↔</span>

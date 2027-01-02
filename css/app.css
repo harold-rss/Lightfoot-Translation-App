@@ -54,29 +54,23 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .eyebrow { font: 700 .7rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
 h1, h2 { font-family: var(--display); font-weight: 500; margin: 0; }
 
-/* ---- the U along the bottom (owner, 2026-12-28) ----
-   A floor across the bottom with an arm up each side: highlight colours left (while a verse is picked), gems
-   right with the menu in the corner. The floor holds book and place, or copy and share while picking. */
-.bar { --u: var(--bg); --arm: 54px;
-  position: fixed; inset: auto 0 0 0; z-index: 10; max-width: 680px; margin: 0 auto;
+/* ---- one bar along the bottom (owner, 2027-01-02; it replaced the U of 2026-12-28, whose arms covered words) ----
+   Book and place on the left, the four gems and the menu on the right. While a verse is picked: copy, references and
+   share, with the highlight colours in a row just above. */
+.bar { --u: var(--bg); position: fixed; inset: auto 0 0 0; z-index: 10; max-width: 680px; margin: 0 auto;
   height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--u); filter: drop-shadow(0 -3px 8px rgba(var(--clay-tint), .22)); transition: transform .15s; }
-.bar.away { transform: translateY(calc(100% + 230px)); } /* past the top of the tallest arm */
-.bar-nav { height: var(--bar-h); display: flex; align-items: center; justify-content: center; padding: 0 var(--arm) 0 10px; }
-.bar.picking .bar-nav { display: none; }
-.bar-side, .marks { position: absolute; bottom: env(safe-area-inset-bottom, 0px); width: var(--arm);
-  display: flex; flex-direction: column; align-items: center; background: var(--u); }
-.bar-side { right: 0; gap: 5px; padding: 8px 0 9px; border-radius: 22px 0 0 0; }
-.marks { left: 0; gap: 8px; padding: 12px 0 12px; border-radius: 0 22px 0 0; }
-/* the round inner corners where the arms meet the floor */
-.bar-side::before, .marks::before { content: ""; position: absolute; bottom: var(--bar-h); width: 18px; height: 18px; pointer-events: none; }
-.bar-side::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 17.5px, var(--u) 18px); }
-.marks::before { left: 100%; background: radial-gradient(circle at 100% 0, transparent 17.5px, var(--u) 18px); }
+  display: flex; align-items: center; gap: 8px; background: var(--u); border-top: 1px solid var(--line); transition: transform .15s; }
+.bar.away { transform: translateY(calc(100% + 24px)); } /* the gems' glow too */
+.bar-nav { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding-left: 10px; }
+.bar-side { flex: none; display: flex; align-items: center; gap: 6px; padding-right: 10px; }
+.bar.picking :is(.bar-nav, .bar-side) { display: none; }
+.marks { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; gap: 8px; padding: 10px 12px;
+  background: var(--u); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .book-btn { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; padding: 8px 6px; text-align: left;
   font: 500 1.15rem var(--display); }
 .book-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Chapter:verse is its own button beside the book (owner, 2026-12-16): it opens this book's chapters. */
-.pos-btn { flex: none; margin-left: 8px; padding: 9px 12px; border-radius: 14px; background: var(--lilac-soft);
+.pos-btn { flex: none; padding: 9px 12px; border-radius: 14px; background: var(--lilac-soft);
   color: var(--lilac-ink); font: 700 .95rem var(--body); font-variant-numeric: tabular-nums;
   box-shadow: var(--clay-tile), var(--underlight); }
 .pos-btn:active { box-shadow: var(--clay-press), 0 1px 0 rgba(var(--glow), .9), 0 0 12px rgba(var(--glow), .55); }
@@ -206,7 +200,7 @@ body.nums .vn { display: inline; font: 600 .58em var(--body); color: var(--stone
 
 /* ---- fast scroll rail ---- */
 .rail { position: fixed; right: 0; z-index: 9; width: 26px; pointer-events: none;
-  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 156px + env(safe-area-inset-bottom, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom, 0px));
   touch-action: none; opacity: 0; transition: opacity .25s; }
 .rail.on, .rail.drag { opacity: 1; transition: opacity .1s; pointer-events: auto; }
 .rail::before { content: ""; position: absolute; top: 0; bottom: 0; right: 6px; width: 3px; border-radius: 2px; background: var(--line); }
@@ -319,8 +313,8 @@ body.nums .cn.pulse { display: inline-block; animation-name: pulse-cn; }
 @media (prefers-reduced-motion: reduce) { .book-btn, .nav button, .grid button, .sizer button, .crumbs .chip { transition: none; } }
 
 /* Copy bar: long-press (or select) text in the reader, then copy the whole verse(s) or just the selection. */
-.copybar { height: var(--bar-h); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 var(--arm); }
-.marks.hidden + .bar-nav + .copybar { padding-left: 8px; } /* a long-press selection: no colours, so more room */
+.copybar { height: var(--bar-h); display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 0 10px; }
+.copybar button[data-copy="verse"] { flex: 1; }
 .copybar button { border: 0; padding: 9px 13px; border-radius: 18px; font-weight: 700; white-space: nowrap;
   background: var(--accent); color: var(--on-accent); box-shadow: var(--clay-btn); transition: transform .1s, box-shadow .1s; }
 .copybar button[data-copy="text"] { background: var(--lilac-soft); color: var(--lilac-ink); box-shadow: var(--clay-tile); }
@@ -382,8 +376,8 @@ html.dark .v[data-mark]:not(.picked):not(.flash) { color: #26242B; }
 html.dark .v[data-mark]:not(.picked):not(.flash) :is(.fn, .cn, .ref) { color: #4A3789; }
 html.dark .v[data-mark]:not(.picked):not(.flash) .nm { text-decoration-color: #1F4FA8; }
 html.dark .v[data-mark]:not(.picked):not(.flash) .nm.nw { text-decoration-color: #A64A06; }
-/* The highlight colours: the left arm of the U, up from the bottom corner, while a verse is picked (owner, 2026-12-28). */
-.marks button { width: 34px; height: 34px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }
+/* The highlight colours: a row above the bar while a verse is picked. */
+.marks button { flex: 1; height: 34px; padding: 0; border-radius: var(--cut); border: 2px solid var(--paper); box-shadow: var(--clay-tile); }
 .marks [data-mark="1"] { background: var(--mark-1); } .marks [data-mark="2"] { background: var(--mark-2); } .marks [data-mark="3"] { background: var(--mark-3); } .marks [data-mark="4"] { background: var(--mark-4); } .marks [data-mark="5"] { background: var(--mark-5); } .marks [data-mark="6"] { background: var(--mark-6); }
 .marks [data-mark="0"] { background: linear-gradient(135deg, var(--paper) 44%, var(--soft) 44% 56%, var(--paper) 56%); }
 .copybar .ic { padding: 9px 11px; background: var(--lilac-soft); color: var(--lilac-ink); }
@@ -409,7 +403,7 @@ body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: in
 .notes ol { list-style: none; padding-left: 0; }
 .notes .nl, #note-ref .nl { display: inline-block; min-width: 1.9em; font: 700 .8em var(--body); color: var(--lilac-ink); }
 #note-ref .nl { text-transform: none; min-width: 0; margin-right: .6em; }
-/* Names and Words (owner, 2026-12-18): two cut gems with no text in the right arm of the U, blue for the names of God, orange for
+/* Names and Words (owner, 2026-12-18): cut gems with no text in the bar, blue for the names of God, orange for
    the kept Hebrew words. Each is an SVG (GEM in js/app.js): an octagon with uneven bevel facets in three tones of one
    colour (light, mid, dark), a table facet, an angular white glare and a sparkle. Off and on are the same bright gem;
    on is a touch brighter, glows in its colour, and its glare and sparkle move. The menu has a row for each. */
@@ -418,18 +412,18 @@ body.names-meaning .na:not(.nw) .ng, body.words-meaning .na.nw .ng { display: in
 #words-btn[aria-pressed="true"] { --l: #FFDCA8; --m: #FFA234; --d: #D86E12; }
 .mean-btn, .gem { flex: none; padding: 0; border: 0; background: none; box-shadow: none; }
 .mean-btn svg, .gem svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bar .mean-btn { position: relative; width: 29px; height: 29px; transition: transform .1s, filter .15s;
+.bar .mean-btn { position: relative; width: 32px; height: 32px; transition: transform .1s, filter .15s;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28)); }
 .bar .mean-btn[aria-pressed="true"] { filter: drop-shadow(0 0 3px rgba(var(--c), .95)) drop-shadow(0 0 9px rgba(var(--c), .8)); }
 .bar .mean-btn:active { transform: translateY(2px) scale(.96); }
-.bar .mean-btn::after { content: ""; position: absolute; inset: -2.5px -12px; } /* the whole width of the arm takes the tap */
+.bar .mean-btn::after { content: ""; position: absolute; inset: -13px -3px; } /* the whole height of the bar takes the tap */
 .gem .on, .mean-btn .on, .mean-btn[aria-pressed="true"] .off { display: none; }
 .mean-btn[aria-pressed="true"] .on { display: inline; }
 .gem { display: inline-block; width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
 .gem-row { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 400px) {
-  .bar .book-btn { font-size: 1.05rem; }
-}
+.bar .book-btn { font-size: 1.05rem; padding: 8px 6px 8px 14px; }
+.bar.tight .book-btn { padding: 8px 10px; }
+.bar.tight .book-btn svg { display: none; }
 @media (prefers-reduced-motion: reduce) { .bar .mean-btn { transition: none; } }
 /* Chronological (owner, 2026-12-18): a brown crystal-glass toggle beside "The names of God", the same glass as the
    Names and Words buttons. On: books grouped by era in the order the events happened (CHRONO in js/app.js). */
@@ -525,7 +519,6 @@ body.strongs .sw .nm { text-decoration: none; }
 .sw-uses b { flex-basis: 100%; font: 700 .7rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
 .sw-uses span { padding: 5px 10px; border-radius: var(--cut); background: var(--lilac-soft); color: var(--lilac-ink); font: 500 .98rem var(--display); }
 .sw-uses i { font: 700 .72rem var(--body); opacity: .75; }
-/* Afrikaans: AF beside chapter:verse, only in books that have it. */
 .draft { font: 700 .72rem var(--body); letter-spacing: .06em; color: var(--lilac-ink); margin: 8px 0 0; }
 
 /* Green and blue in one crystal that turns (owner, 2026-12-29): half of each colour when the names stand as they are,

@@ -53,7 +53,6 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   The menu has Text size and, under it, Line spacing (5 steps, `SPACINGS`, saved per phone).
   The menu keeps each row to one line. Update and the app version share one row: "Update" on
   the left, the release name and time on the right (owner, 2026-12-07).
-- (Where this file says "the bar", it is the U's floor since 2026-12-28.)
 - One button in the bar ("Psalms 23:4") opens the go-to sheet: chapters of this book,
   chips "Psalms ⌄" (to the book list) and "Psalm 23 ⌄" (to the chapter grid), and a box that takes "ps 23 4", "Gen 3.14",
   "3.14" (owner, 2026-12-07: book and verse selector as one button).
@@ -83,14 +82,15 @@ for that repo alone (2026-12-12). A phone still set to the old repo is asked onc
   so you stay in the book and only change chapter or verse.
 - Highlights and share (owner, 2026-12-14; 2026-12-16): tapped verses can be coloured, then Share (the phone's share sheet;
   copies on a PC). Six colours, no purple: sky, gold, mint, pink, peach, lime or none (`--mark-1..6`). Marks are kept on the phone by chapter:verse (`marks` in IndexedDB meta).
-  The colours stand upright on the left (`#marks`) as soon as a verse is picked; one tap marks it (owner, 2026-12-28; the
-  bar beside highlighted verses, 2026-12-27, was a misreading and is gone). Dark colours made brighter 2026-12-27.
-- **The U along the bottom** (owner, 2026-12-28; there is no top bar any more): `#bar` is the floor, with an arm up each
-  side. Left arm `#marks`: the highlight colours, from the bottom corner up, only while a verse is picked. Floor: book and
-  chapter:verse (`.bar-nav`), or copy, share and X (`#copybar`) while picking (`.bar.picking`). Right arm `.bar-side`: the four
-  gems (verse numbers light blue, Strong's violet, names green and blue, words orange), the menu in the corner. Jumps land on the reading line (below).
-- The U hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
-  finger turned (`turnY`), not per scroll event (owner, 2026-12-28). `.bar.away` must move it past its tallest arm: raise that when a gem is added. It stays while verses are picked.
+  The colours show (`#marks`) as soon as a verse is picked; one tap marks it. Dark colours made brighter 2026-12-27.
+- **One bar along the bottom** (owner, 2027-01-02, picked from pictures; replaces the U of 2026-12-28, whose side arms covered words):
+  book and chapter:verse (`.bar-nav`), then the four gems (verse numbers light blue, Strong's violet, names green and blue, words
+  orange) and the menu (`.bar-side`). While picking (`.bar.picking`): copy, references, share and X (`#copybar`), with the highlight
+  colours (`#marks`) in a row just above. Nothing may stand over the text again.
+- `fitBar` (js/app.js) picks the book's name for the bar: full, short (`ABBR`), or short without its arrow, measured with the book's
+  longest chapter:verse so it never changes while scrolling. A new button in the bar means checking all 66 books at 360px.
+- The bar hides on any scroll down, slow too, and returns on any scroll up: 6px counted from where the
+  finger turned (`turnY`), not per scroll event (owner, 2026-12-28). It stays while verses are picked.
 - Scroll thumb (`#rail`): any scroll shows it with the chapter:verse in a bubble beside it; both fade 1.6 s after the finger holds still, in every book that
   scrolls (owner, 2026-12-29). The **reading line** is just under the row
   about 19% down the screen (`lineTop`, `rowFoot`, `posVerse`; the owner drew it twice). A verse becomes current when its own number crosses that line,
@@ -125,9 +125,8 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
   names, so turning one on turns the other off; both off shows the names themselves. They are one crystal (owner, 2026-12-29:
   "on a pivot since they're connected"; a seesaw of two crystals "looks weird"): `#names-btn.turn`, `data-face`. Each tap turns it: half
   green and half blue (names as they stand), green, blue. The menu has one row for the pair, `#names-seg`: Yahweh / LORD / He Is (the Words row: Spirit / Ruach / + more).
-- Light blue crystal (owner, 2026-12-29: "bring verses on or off into ui as a crystal, light blue opaque"): `#nums-btn`, on top of the arm, pale and
-  milky so it is not taken for the names' clear blue; the same switch as the menu's `#nums-toggle` (`flipNums`). Gems are 29px with 5px between, so
-  four take the height three did and cover no more text; each takes taps over the arm's whole width.
+- Light blue crystal (owner, 2026-12-29: "bring verses on or off into ui as a crystal, light blue opaque"): `#nums-btn`, the first gem in the bar, pale and
+  milky so it is not taken for the names' clear blue; the same switch as the menu's `#nums-toggle` (`flipNums`).
 - Crystal colour (owner, 2026-12-29): the interface takes the colour of the crystals that are on: `html[data-mood]`, set by
   `setMood` in js/app.js (call it after any crystal changes). Two mix: green+orange gold, blue+orange plum, green+violet teal,
   blue+violet indigo, orange+violet ruby; all three pearl with a rainbow edge; none the usual lilac. Menu row "Crystal colour":
@@ -145,8 +144,8 @@ falls back to the older names.md regex (`NOT_NAMES`, `ONLY_IN`).
 - Strong's (owner, 2026-12-29): violet crystal, body `strongs`. `strongs/NN-book.json` in the data repo ties character places in a verse
   to a number, `strongs/lexicon.json` explains it (STEPBible, CC BY 4.0, credit in the sheet). About 12 MB, fetched when first switched on
   (`getStrongs`), then with every Update. Places that do not fit the text on the phone are left out (`loadStrong`).
-- Afrikaans (owner, 2026-12-29): `af/` in the data repo (index, books, names overrides). `#af-btn` shows only in books listed in
-  `af/index.json` and names the language it goes to (EN while reading Afrikaans); a `draft: true` book says so under its title. Strong's is English text only.
+- Afrikaans (owner, 2026-12-29): `af/` in the data repo (index, books, names overrides). the menu's Language row (`#af-row`, in the bar until
+  2027-01-02) shows only in books listed in `af/index.json`; a `draft: true` book says so under its title. Strong's is English text only.
 - Extra folders (`strongs`, `af`) are kept in the IndexedDB store `extra`, synced by `syncExtra` in js/sync.js.
 - The Words button (owner, 2026-12-25: "button on should be the og language closest, button of just the english"): off is
   plain English for every `word: true` entry (spirit, teaching, emissary), on is its `translit` (ruach, torah, apostolos;
